@@ -6,7 +6,7 @@ import { refusedFor } from './change.ts'
 import { type InCopy, copyWith, within } from './copy.ts'
 import { type Data, type Mutable, type Named, inOneText, same, saidOf, tidy } from './data.ts'
 import type { NotAfter } from './definitions.ts'
-import { type Definition, type Line, type Refused, type RoleForm, type SessionForm, type Use, checkDefinition } from './form.ts'
+import { type Definition, type Limits, type Line, type Refused, type RoleForm, type SessionForm, type Use, checkDefinition } from './form.ts'
 import { grow } from './grow.ts'
 import type { Inside } from './inside.ts'
 import { limitsOf, no } from './limits.ts'
@@ -113,9 +113,9 @@ const definitionOf = async (w: Writing, name: string, means: string): Promise<De
   })
 }
 /** What is written of the session itself: what differs from what its definition says. */
-const sessionOf = async (on: Inside, of: string): Promise<SessionForm> => {
+const sessionOf = async (on: Inside, of: string, says = on.says): Promise<SessionForm> => {
   const whole = await on.reader.whole(of), below = typeof whole === 'string' ? {} : whole.definition.session ?? {}
-  const now = { ...on.says, speed: on.speed }, was: SessionForm = { speed: 1, ...below }
+  const now = { ...says, speed: on.speed }, was: SessionForm = { speed: 1, ...below }
   return { time: on.time, ...Object.fromEntries(Object.entries(now).filter(([name, x]) => !same(x, was[name as keyof SessionForm]))) }
 }
 
@@ -139,6 +139,9 @@ const ofAnother = (names: readonly string[], keeps: string | undefined): Refused
   return name === undefined ? undefined : no('role', `It has ${name} in it, which ${whose} keeps, and not for all whom this is for.`,
     `${whose} can keep it for them too: take that in, in its place. Or take ${name} out first.`)
 }
+/** What the session says, with no limit above what holds: whoever runs the server may have lowered one since it began, and what is kept is to start here. */
+const saysAsHeld = ({ says, limits }: Inside): Inside['says'] => (says.limits === undefined ? says
+  : { ...says, limits: Object.fromEntries(Object.entries(says.limits).map(([name, most]) => [name, Math.min(most, limits[name as keyof Limits] ?? most)])) })
 /** Makes the definition that keep writes, and checks what a start would check, with the same words (71). */
 export const kept = async (on: Inside, who: Who, from: { readonly rights: Rights; readonly role: InCopy }, root: string,
   sent: Keep): Promise<Refused | Definition> => {
@@ -159,7 +162,7 @@ export const kept = async (on: Inside, who: Who, from: { readonly rights: Rights
     ?? []).map(line => { const { by: _by, ...rest } = line; return own ? line : rest })
   const written = tidy<Definition>({
     ...await definitionOf(w, sent.as, sent.means), for: whomOf(sent),
-    session: root === '/' ? { ...await sessionOf(on, w.of.get('/')!), ...(own ? { 'last line': on.count } : {}),
+    session: root === '/' ? { ...await sessionOf(on, w.of.get('/')!, saysAsHeld(on)), ...(own ? { 'last line': on.count } : {}),
       ...(how !== 'none' && on.releases.length > 0 ? { releases: on.releases } : {}) } : undefined, written: lines.length > 0 ? lines : undefined,
   })
   const { faults } = checkDefinition(written)

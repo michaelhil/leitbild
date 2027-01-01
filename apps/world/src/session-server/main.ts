@@ -39,7 +39,7 @@ if (key === undefined) throw new Error('LETTING_IN_CHECKING_KEY is not set: with
 
 const source = resolve(import.meta.dir, '..'), engines = join(source, 'engines'), tell = (words: string): void => console.log(`${new Date().toISOString()} ${words}`)
 const folders = [engines, ...said.files.map(folder => resolve(folder))]
-const data = resolve(said.data), limits = await limitsSet(data, SERVER_LIMITS)
+const data = resolve(said.data), { limits, sessionLimits } = await limitsSet(data, SERVER_LIMITS, SESSION_LIMITS)
 const work = onFiles({ folders, has: limits.filesHave, held: limits.filesHeld, letGo: limits.filesLetGo, tell })
 const now = (): number => Math.round(performance.now()) / 1000, own = ownProgramsIn(limits, now)
 const code = await engineCodeIn(engines, limits, tell, work, own), lines = join(data, 'lines')
@@ -54,14 +54,14 @@ process.on('exit', () => { programs.end(); own.end() })
 // With no session held the translated code and what else the runtime keeps to be quick goes too. On a PC a used server so stands at 185 to 235 MB in place of
 // 205 to 290, and the northern grid beside its copy reaches 830 in place of 886; with two processors, as the server has, 872 in place of 923.
 const sessions = await holdSessions({
-  definitions, rights: await rightsOnDisk(data, tell), today: Date.now, code, files: filesIn(folders), programs, stamps: await stampsOf(resolve(source, '../../../DEPLOYMENT.json'), tell), sessionLimits: SESSION_LIMITS, limits, tell, logs: session => logLinesOnDisk(join(lines, session), tell),
+  definitions, rights: await rightsOnDisk(data, tell), today: Date.now, code, files: filesIn(folders), programs, stamps: await stampsOf(resolve(source, '../../../DEPLOYMENT.json'), tell), sessionLimits, limits, tell, logs: session => logLinesOnDisk(join(lines, session), tell),
   free: async () => { const disk = await statfs(data); return disk.bavail * disk.bsize },
   // For no time at all: whatever has come over the network and is due by now has its turn first, and no thousandth of a second is waited.
   now, memory: async () => process.memoryUsage().rss + await programs.memory() + await own.memory(), collects: isEmpty => { if (isEmpty) Bun.shrink(); Bun.gc(true) }, after: (seconds, does) => { if (seconds === 0) { const next = setImmediate(does); return () => clearImmediate(next) } const waits = setTimeout(does, seconds * 1000); return () => clearTimeout(waits) },
 })
 await sessions.sweep()
 const proofs = await checkingKey(key)
-const server = serve({ sessions, whoIs: request => whoIs(request, proofs, Date.now()), host: said.host, port, request: SESSION_LIMITS.request, answer: SESSION_LIMITS.answer, behind: limits.behind, tell, map: mapFilesIn(mapRootFromEnv()) })
+const server = serve({ sessions, whoIs: request => whoIs(request, proofs, Date.now()), host: said.host, port, request: sessionLimits.request, answer: sessionLimits.answer ?? Infinity, behind: limits.behind, tell, map: mapFilesIn(mapRootFromEnv()) })
 const ticks = setInterval(() => void sessions.tick(), 100), sweeps = setInterval(() => void sessions.sweep().catch(failure => tell(`the sweep failed: ${String(failure)}`)), 3_600_000)
 tell(`sessions at http://${said.host}:${server.port}${MESSAGES}; ${definitions.names('').length} definitions; code of engines: ${Object.keys(code).join(', ') || 'none'}`)
 // Code of an engine that fails beside what it was called for, such as in a timer of its own, is told and ends no session.

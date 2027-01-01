@@ -19,8 +19,8 @@ export type ServerGiven = {
   readonly whoIs: (request: Request) => Promise<Proven | Refused>
   readonly host: string
   readonly port: number
-  /** How many signs a message may have, how many an answer of a session, and how many may wait to be sent on one socket. */
-  readonly request: number
+  /** How many signs a message may have (undefined: that limit is switched off), how many an answer of a session, and how many may wait to be sent on one socket. */
+  readonly request: number | undefined
   readonly answer: number
   readonly behind: number
   readonly tell: (words: string) => void
@@ -34,11 +34,13 @@ type OfSocket = { readonly who: Proven; readonly isPassedOn: boolean; isOnItsWay
 export const MESSAGES = '/messages'
 /** For how many real seconds an answer may take. Whoever passes messages on waits for 60. */
 const ANSWERS_WITHIN = 60
+/** The bytes one message has at most, whatever the limits say: it is read whole. */
+const MOST_BYTES = 128 * 1024 * 1024
 /** What goes out on a socket is packed with what it sent before in mind, as far back as this: one answer of a look is much like the last. */
 const PACKED = { compress: '16KB', decompress: 'shared' } as const
 
 export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
-  const { sessions, whoIs, request: most, tell } = given
+  const { sessions, whoIs, request: most = Infinity, tell } = given, mostBytes = Math.min(4 * most, MOST_BYTES)
   /** The text of a message: too long, it is not read; no JSON, it is not understood. */
   const readFrom = (raw: string): { readonly message: unknown } | Refused => {
     if (raw.length > most) return no('limit', `A message has at most ${most} signs, and this one has ${raw.length}.`, 'Send less at once.')
@@ -65,7 +67,7 @@ export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
       : no('message', socket.isFor === 'look' ? 'This socket holds a look open.' : 'This socket is for requests.', 'Open one socket for each look that stays open, and another for requests.')
   }
   return Bun.serve<OfSocket>({
-    hostname: given.host, port: given.port, maxRequestBodySize: 4 * most, idleTimeout: ANSWERS_WITHIN,
+    hostname: given.host, port: given.port, maxRequestBodySize: mostBytes, idleTimeout: ANSWERS_WITHIN,
     fetch: async (request, server) => {
       const { pathname } = new URL(request.url)
       if (pathname === '/health') return Response.json({ status: 'ok' })
@@ -83,7 +85,7 @@ export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
       return Response.json('done' in read ? read : await answerTo(who, read.message))
     },
     websocket: {
-      data: {} as OfSocket, maxPayloadLength: 4 * most, backpressureLimit: given.behind, closeOnBackpressureLimit: true, perMessageDeflate: PACKED,
+      data: {} as OfSocket, maxPayloadLength: mostBytes, backpressureLimit: given.behind, closeOnBackpressureLimit: true, perMessageDeflate: PACKED,
       open: socket => {
         socket.data.sends = sendsOn({
           isFree: () => !socket.data.isOnItsWay && socket.getBufferedAmount() === 0,

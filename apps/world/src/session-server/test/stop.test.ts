@@ -12,6 +12,8 @@ afterEach(async () => { await runs?.kill().catch(() => undefined); await place.c
 
 test('on a stop signal every session rests, and goes on when the program is started again', async () => {
   const port = await freePort()
+  // What is set beside the sessions holds in the program.
+  await place.write('data/limits.json', '{"components": 5000, "requests": null}')
   runs = await program(place.folder, port)
   const { session } = await runs.send(one, { do: 'start', scenario: 'horten-moss-ferry' }) as Done
   await runs.send(one, { do: 'request', session: session!, component: '/desk', action: 'take' })
@@ -19,6 +21,9 @@ test('on a stop signal every session rests, and goes on when the program is star
   await Bun.sleep(700)
   const before = await runs.send(one, { do: 'look', session: session!, from: '/desk', component: '/' }) as Done
   expect(before.time!).toBeGreaterThan(10)
+  const { limits } = (before.seen as { session: { limits: object } }).session
+  expect(limits).toMatchObject({ components: 5000, lines: 50_000 })
+  expect(limits).not.toHaveProperty('requests')
   expect(await runs.stop()).toBe(0)
   expect(await runs.words()).not.toContain('could not')
   expect(existsSync(join(place.folder, 'data', 'definitions', 'session', `${session}#1.json`))).toBe(true)
