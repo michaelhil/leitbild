@@ -1,9 +1,9 @@
 {
   "form": "definition/1",
   "name": "engineering-grid",
-  "means": "The grid of Norway for research, open and standing still, with nothing about to happen in it. Read the demand, what is served and the balance of power, compare what would help if a line were lost, and work out the energy over a time you say yourself. Trying what a loss would do is a sum of the grid as it is now, and no forecast.",
+  "means": "The grid of Norway for research, open and standing still, with nothing about to happen in it: a winter night, with no line above its rating and no alarm. Read the demand, what is served and the balance of power, compare what would help if a line were lost, and work out the energy over a time you say yourself. Trying what a loss would do is a sum of the grid as it is now, and no forecast.",
   "at": { "lon": 8.2, "lat": 60.4, "up": 0 },
-  "session": { "time": 0, "speed": 0, "date": "2026-01-12T07:00:00.000Z" },
+  "session": { "time": 0, "speed": 0, "date": "2026-01-12T01:00:00.000Z" },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Engineering lab: Grid alternatives" },
     "tags": { "means": "What it is about, in a word or two each: a list of scenarios is chosen from by them.", "is": ["Power grid", "Engineering"] },

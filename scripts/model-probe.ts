@@ -45,7 +45,7 @@ const settings = settingArgs.map(arg => {
 if (!directory || !isAbsolute(directory) || settings.length === 0) {
   throw new Error('Usage: bun scripts/model-probe.ts <absolute-output-dir> <model@effort> [<model@effort> ...]')
 }
-const origin = process.env.LEITBILD_PROBE_ORIGIN ?? 'https://leitbild.app'
+const origin = process.env.LEITBILD_PROBE_ORIGIN ?? 'https://leitbild.ai'
 const budgetUsd = Number(process.env.LEITBILD_PROBE_BUDGET_USD ?? '3')
 if (!(budgetUsd > 0)) throw new Error('LEITBILD_PROBE_BUDGET_USD must be a positive number')
 const plantId = 'halden-2'

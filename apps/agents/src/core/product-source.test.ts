@@ -11,7 +11,7 @@ describe('product source reader', () => {
     expect(source.totalLines).toBeGreaterThan(1)
     expect(source.content).toContain('Leitbild')
 
-    const runtimeSource = await readProductSource('apps/world/src/plugins/process-plant/runtime/physics.ts', root)
+    const runtimeSource = await readProductSource('apps/world/src/engines/plant/laws/runtime/physics.ts', root)
     expect(runtimeSource.kind).toBe('source')
     expect(runtimeSource.authority).toBe('implementation')
     expect(runtimeSource.content.length).toBeGreaterThan(0)

@@ -4,7 +4,7 @@
   import type { PluginWindowToolsProps } from '../../../../core/plugins/protocol.ts'
   import { invokeSceneCapability } from '../../../../ui/scene-client.ts'
   import { runOnMount } from '../../../../ui/svelte-lifecycle.svelte.ts'
-  import { processPlantActionInvokeCommandKind } from '../../command-kinds.ts'
+  import { processPlantActionInvokeCommandKind } from '../../../../engines/plant/laws/command-kinds.ts'
   import type { ProcessPlantActionCatalogEntry, ProcessPlantArtifactKind } from '../plant-client.ts'
   import type { ProposalListEntry } from './operation/operation-presenter.ts'
   import OperationsLogDialog from './window/OperationsLogDialog.svelte'

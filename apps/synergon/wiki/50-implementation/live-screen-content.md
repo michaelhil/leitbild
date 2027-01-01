@@ -2,7 +2,7 @@
 title: Live screen content
 tldr: Screens of a scene show their built-in pictures until a simulation is started (the panel's Simulation section, or simulation.start), then live app pages (sessions of Leitbild scenes, Fieldwork's cameras, curved monitors included) or any web page; the scene stores what each screen shows, every viewer follows, people operate a screen with Use, and agents use the content.* and simulation.* commands.
 status: living
-updated: 2026-12-28
+updated: 2027-01-01
 tags: [implementation, viewer, server, agents, security, live-content]
 ---
 
@@ -127,7 +127,7 @@ Since 2026-12-05 **every scene opens with its built-in pictures**, a new session
 5. it adds the role `/screens`, which sees (`starts.sees`) and can request and change nothing;
 6. it sets the speed to 1: a new session stands still until then.
 
-Then `simulation.start` stores the session's name with `join`. Each screen frames `/views/<kind>/?session=<name>&component=<the view's component>&role=/screens&theme=dark`: a screen is never opened with the role that leads, and the settings refuse a page that would. *Restart* starts another session the same way. The first refusal ends it with the app's own sentences on the notice, and nothing is stored. A view without a kind has no page (the eight dashboards, kept with a note until the owner says whether they are given up): it is offered for no screen, and a screen a stored scene gave it keeps its built-in picture, as does every screen of a started item whose stored session is not one the app named.
+Then `simulation.start` stores the session's name with `join`. Each screen frames `/views/<kind>/?session=<name>&component=<the view's component>&role=/screens&theme=dark`: a screen is never opened with the role that leads, and the settings refuse a page that would. *Restart* starts another session the same way. The first refusal ends it with the app's own sentences on the notice, and nothing is stored. Leitbild's scenarios have no dashboard. The view with the id `dashboard` shows the nearest panel, and its label says which: the alarms of one unit, of the grid or of LFR-01, and the dispatch desk in the two dispatch scenarios. A view without a kind has no page (none of Leitbild's today): it is offered for no screen, and a screen a stored scene gave it keeps its built-in picture, as does every screen of a started item whose stored session is not one the app named.
 
 Start new and Join are one undoable edit each (`simulation.start`), with a note that offers *Undo*. **Placement:** the app's earlier source in the scene is replaced; a screen that showed this app keeps its view; the screens the **layout** names for this app get theirs where the item has that view; the item's other views are spread over the remaining free offered screens, asset by asset in scene order (largest first, then left to right), skipping screens the layout keeps for another app. Screens beyond the item's views keep their pictures; web pages, other apps' screens and hand-placed pages are left alone. *Stop* (`simulation.stop`) gives every screen of the app its built-in picture back. Joining stores the app session's id itself (`run: {session}` in the scene), so two rooms, or two installations, watch one session.
 
@@ -135,18 +135,18 @@ Start new and Join are one undoable edit each (`simulation.start`), with a note 
 
 | Asset | Screen | View |
 |---|---|---|
-| Operator desk A (`desk-a`) | `S_big_screen_L`, `S_big_screen_R`, `S_small_screen_1` to `_3` | Leitbild *Map*, *Dashboard* (for a started item, which has none: a view that is left), *Unit 1*, *Unit 2*, *Procedures 1* |
-| Operator desk B (`desk-b`) | the same five | Leitbild *Unit 2*, *Grid*, *Dashboard*, *Unit 1*, *Procedures 1* |
+| Operator desk A (`desk-a`) | `S_big_screen_L`, `S_big_screen_R`, `S_small_screen_1` to `_3` | Leitbild *Map*, the view `dashboard` (*Unit 1 alarms*), *Unit 1*, *Unit 2*, *Procedures 1* |
+| Operator desk B (`desk-b`) | the same five | Leitbild *Unit 2*, *Grid*, the view `dashboard`, *Unit 1*, *Procedures 1* |
 | Wall display (`wall-display`) | `S_screen` | Leitbild *Map* |
-| Station A, Station B | `S_ts_screen` (the touchscreen) | Leitbild *Procedures 1* (A), *Dashboard* (B) |
+| Station A, Station B | `S_ts_screen` (the touchscreen) | Leitbild *Procedures 1* (A), the view `dashboard` (B) |
 | Station A, Station B | `S_mon_screen` (the curved monitor) | Fieldwork *Camera: excavator EX-04* (A), *Camera: gantry crane GC-02* (B) |
 | LFR-01's control room: the desk of units 3 and 4 (`console-units-3-4`) | `S_screen_1` to `_3` | Leitbild's LFR-01: *Map*, *LFR-01 overview*, *LFR-01 procedures* |
-| LFR-01's control room: the supervisor's desk (`console-supervisor`) | `S_screen_2`, `S_screen_3` | LFR-01: *LFR-01 overview*, *Dashboard* (no page: the screen keeps its picture) |
+| LFR-01's control room: the supervisor's desk (`console-supervisor`) | `S_screen_2`, `S_screen_3` | LFR-01: *LFR-01 overview*, the view `dashboard` (*LFR-01 alarms*) |
 | LFR-01's control room: the first wall display (`display-1`) | `S_screen` | LFR-01: *LFR-01 overview* |
 
 So *Start new* with Leitbild's *Off-site power restoration* fills both desks, the touchscreens, the wall and, with a view the layout does not use, the freestanding display; Fieldwork then fills the two curved monitors. The supervisor desk's display faces up and keeps its built-in picture.
 
-**LFR-01 in its control room** (since 2026-12-27, when the plant became public on Leitbild). Leitbild's LFR-01 is one unit; the control room is built for six, and the unit is shown as unit 3. *Start new* with *LFR-01* in the scene *LFR-01, control room* (or in the station) lights three of the four screens of the middle desk, one of the supervisor's (two until the dashboard lost its page) and the wall display of units 1 to 3. The layout names all of the item's views, so none is spread further: the desks of the other units, the second wall display and the desk for the grid stay dark. Like every scene it opens dark, and nothing runs in Leitbild until someone starts it. A test starts it on the real scene (`server/live-content.test.ts`), so a renamed desk is noticed.
+**LFR-01 in its control room** (since 2026-12-27, when the plant became public on Leitbild). Leitbild's LFR-01 is one unit; the control room is built for six, and the unit is shown as unit 3. *Start new* with *LFR-01* in the scene *LFR-01, control room* (or in the station) lights three of the four screens of the middle desk, two of the supervisor's and the wall display of units 1 to 3. The layout names all of the item's views, so none is spread further: the desks of the other units, the second wall display and the desk for the grid stay dark. Like every scene it opens dark, and nothing runs in Leitbild until someone starts it. A test starts it on the real scene (`server/live-content.test.ts`), so a renamed desk is noticed.
 
 **Fieldwork is an app** since 2026-12-05 (`fieldwork`, origin `https://fieldwork.mightwork.ai`): one item, the quarry and transfer yard, with the views *Camera wall*, *Fleet map*, *Work queue* and one camera per machine (31). Its page is `/?room={session}&role=observer&view={view}&embed=1`, so the room's app session is a Fieldwork room. It left the public sites. (Until step 5 of the component library, a scene that showed Fieldwork pages had them turned into one Fieldwork source per room when it was read; step 5's scenes of parts never hold them, and that conversion is gone.) `SYNERGON_DEMO_CONTENT` is gone: no server starts a run by itself.
 

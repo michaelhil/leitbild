@@ -10,8 +10,8 @@ import { circuitKj } from '../src/engines/lead-plant/laws/sim/physics/lead-circu
 import { leadStoreKjPerK } from '../src/engines/lead-plant/laws/sim/physics/primary.ts'
 import { operate } from './fixtures/lfr-1-operate.ts'
 import { dampers, namedMoments, power, thirdDay, within, type Unit } from './fixtures/lfr-1-shut-down.ts'
-import { plantAnnunciation } from '../src/plugins/process-plant/observation/annunciation.ts'
-import { processPlantIcLifecycleIdFor } from '../src/plugins/process-plant/runtime/index.ts'
+import { plantAnnunciation } from '../src/engines/plant/laws/observation/annunciation.ts'
+import { processPlantIcLifecycleIdFor } from '../src/engines/plant/laws/runtime/index.ts'
 import { linesOf, wronglySaid } from './fixtures/lfr-1-said.ts'
 
 // What a shut-down unit says, in every situation in which it once said something untrue or asked for what could not be

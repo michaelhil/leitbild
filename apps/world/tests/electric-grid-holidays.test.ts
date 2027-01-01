@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
-import { buildLoadProfiles } from '../src/plugins/electric-grid/model-build/profiles.ts'
-import type { WeekProfileSnapshot } from '../src/plugins/electric-grid/model-build/inputs.ts'
+import { buildLoadProfiles } from '../src/grid-workshop/model-build/profiles.ts'
+import type { WeekProfileSnapshot } from '../src/grid-workshop/model-build/inputs.ts'
 import { dayOfDate, easterSunday, isNorwegianPublicHoliday, norwegianPublicHolidays, yearOfDay } from '../src/engines/grid/laws/runtime/norwegian-holidays.ts'
 import { priceAreas } from '../src/engines/grid/laws/schemas/grid-ids.ts'
 

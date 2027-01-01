@@ -59,7 +59,7 @@
   <div class="levers">{#each offered.drives as button (button.name)}{@render lever(button, '')}{/each}</div>
   {#if offered.works.length > 0}<div class="levers works">{#each offered.works as button (button.name)}{@render lever(button, letterOf(button))}{/each}</div>{/if}
 </div>
-<p class="quiet">Hold a button, or press one and use W A S D or the arrows; Space brakes.{#if offered.works.length > 0} The letters beside the other levers do the same. Let go, and it stays as high as it is.{/if}</p>
+<p class="quiet">Hold a button, or press one and use W A S D or the arrows; Space brakes.{#if offered.works.length > 0}{' '}The letters beside the other levers do the same. Let go, and it stays as high as it is.{/if}</p>
 <div class="stone">
   {#each actions as action (action)}<button type="button" onclick={() => { void request(work, action) }}>{action === 'dig' ? 'Dig' : 'Empty'}</button>{/each}
 </div>

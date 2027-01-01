@@ -4,15 +4,15 @@
 // Writes <out>/grid-norway.features.geojson and <out>/grid-norway.sidecar-manifest.json; refuses to overwrite.
 import { mkdir, rename, stat, writeFile } from 'node:fs/promises'
 import { join, relative, resolve } from 'node:path'
-import { gridNorwayDatasetId, gridNorwayOsmSourceId } from '../../src/plugins/electric-grid/datasets/grid-norway.ts'
+import { gridNorwayDatasetId, gridNorwayOsmSourceId } from '../../src/grid-workshop/datasets/grid-norway.ts'
 import {
   gridReferenceCategorySchema,
   gridReferenceFeatureSchema,
   gridReferenceSidecarManifestSchema,
   type GridReferenceCategory,
   type GridReferenceSidecarManifest,
-} from '../../src/plugins/electric-grid/schemas/grid-reference.ts'
-import { extractPinnedOsmPower, snapshotOfInspection } from '../../src/plugins/electric-grid/sources/osm-pbf-power.ts'
+} from '../../src/grid-workshop/schemas/grid-reference.ts'
+import { extractPinnedOsmPower, snapshotOfInspection } from '../../src/grid-workshop/sources/osm-pbf-power.ts'
 import { osmOdbl } from '../../src/reference-data/licences.ts'
 import type { FeatureCollection } from '../../src/reference-data/types.ts'
 

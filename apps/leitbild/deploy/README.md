@@ -16,6 +16,39 @@ validating, reloading and checking its site. Leitbild validates the full shared
 configuration and restores only its own snippet on validation, reload or public
 health failure. The shared root and other products' snippets remain untouched.
 
+# The Host's own user
+
+The Host runs as the system user `leitbild-host`, and its folder `/var/lib/leitbild/host` belongs to it. A server that was set up before
+this needs one step, `host-own-user.sh`, when a release that carries the new unit is live. `--install` refuses until then. Run from a
+clean checkout, over the administrator's login:
+
+    ssh <server> 'bash -s -- --check' < apps/leitbild/deploy/host-own-user.sh
+    ssh <server> 'bash -s -- --do'    < apps/leitbild/deploy/host-own-user.sh
+    ssh <server> 'bash -s -- --back'  < apps/leitbild/deploy/host-own-user.sh
+
+Only the Host stops and starts. The sessions run on, and an open page opens its look again by itself. Where something fails, the step goes back
+by itself.
+
+The step hands over the whole folder, whatever lies in it; `--check` lists it. What the Host is told in its environment stands in the files
+that its unit names as `EnvironmentFile`, under `/etc/leitbild`, root's and 0600.
+
+# The login that can only release
+
+`bun run deploy -- --release-login` releases over the user `leitbild-release`. Each of its keys starts one program of root's, whatever the
+client typed: `release-login-server.ts`, which lies on the server with `release-on-server.ts`, the same steps the administrator's login
+sends. It answers what is live, or takes an archive and releases it. It gives no shell and reads no file out, it installs no unit, and
+it refuses a release that changes the site's file of Caddy. Such a release, `--install`, and a change of the steps themselves go over the
+administrator's login.
+
+It has a key pair of its own, ed25519, in `~/.ssh/leitbild_release` on the machine that releases. To replace it: `--remove`, a new pair,
+`--put`. Once, and again each time a release says that its steps have changed, from a clean checkout:
+
+    tar -cf - -C apps/leitbild deploy/release-login.sh scripts/release-login-server.ts scripts/release-on-server.ts -C ~/.ssh leitbild_release.pub \
+      | ssh <server> 'd=$(mktemp -d) && tar -xf - --no-same-owner -C "$d" && bash "$d/deploy/release-login.sh" --check; s=$?; rm -rf -- "$d"; exit $s'
+
+and the same with `--put`; `--remove` takes it away. In `~/.ssh/config` of that machine: `Host leitbild-release`, `User leitbild-release`,
+`HostName` as for the server, `IdentityFile ~/.ssh/leitbild_release`, `IdentitiesOnly yes`.
+
 # The server of the sessions
 
 `leitbild-sessions.service` stands beside the other services and is added by hand once:
@@ -44,6 +77,15 @@ that reason, and a session that opens on a later day. So a person does it in thi
    is taken back would open them after all. What lay in the bin goes when its days are over, and they run on meanwhile.
 
 Limits set in `limits.json` do not hold in the older release either: a session that was to rest for longer than seven days is deleted there after seven.
+
+Release 26 (`0439c11bc`) and those before it do not start the server of the sessions while `limits.json` holds one of these names, which came later:
+`components`, `far in`, `lines`, `speed`, `text`, `request`, `answer`, `carried`, `requests`, `requests in`, `memory`, `engineHasToBegin`, `engineHas`,
+`answerTakes`, `waitsForRoom`, `enginesRequest`, `listed`. Before going back to one of them, keep a copy of the file and take these names out of it.
+
+A release reads `limits.json` with its own program before anything stops, and ends there, with nothing changed, where the file does not hold in it.
+To read it yourself after a change, on the server and before the restart that makes it hold:
+`cd /opt/leitbild/current/apps/world && sudo -u leitbild /opt/leitbild/runtime/bun run src/session-server/check-limits.ts /var/lib/leitbild/sessions`.
+`memory` is compared with the `MemoryMax` of the unit that is installed at that moment: where both are to go up, the unit goes first.
 
 To switch it off: take the key out of `host.env` and `agents.env`, stop and disable the service, remove its unit file and
 `sessions.env`, and restart `leitbild-host` and `leitbild-agents`. Its data stays in `/var/lib/leitbild/sessions`.

@@ -1,12 +1,12 @@
 // The alarms and trips of a unit: what the plant's protection holds, as variables of a component for each, and what can be requested of
 // them. Which come, when one can be reset and what it holds is the plant's own code, which this file only calls.
 import type { Data, Named, Refusal } from '@leitbild/scenario'
-import { expectedAfterGroup } from '../../plugins/process-plant/ic/alarm-philosophy.ts'
-import type { CompiledProcessPlant } from '../../plugins/process-plant/plant-compiler.ts'
-import { resetContextFor } from '../../plugins/process-plant/operations/instance-ports.ts'
-import { actuationResets, resetRefusal } from '../../plugins/process-plant/operations/actuation-reset.ts'
-import { createProcessPlantProtectionRunner, type ProcessPlantIcRule, type ProcessPlantIcSnapshot, type ProcessPlantProtectionRunner, type ProcessPlantRuntime } from '../../plugins/process-plant/runtime/index.ts'
-import type { ProcessPlantRuntimeInstance } from '../../plugins/process-plant/runtime-instance.ts'
+import { expectedAfterGroup } from './laws/ic/alarm-philosophy.ts'
+import type { CompiledProcessPlant } from './laws/plant-compiler.ts'
+import { resetContextFor } from './laws/operations/instance-ports.ts'
+import { actuationResets, resetRefusal } from './laws/operations/actuation-reset.ts'
+import { createProcessPlantProtectionRunner, type ProcessPlantIcRule, type ProcessPlantIcSnapshot, type ProcessPlantProtectionRunner, type ProcessPlantRuntime } from './laws/runtime/index.ts'
+import type { ProcessPlantRuntimeInstance } from './laws/runtime-instance.ts'
 import standing from './standing-times.json'
 
 /** For how many seconds an alarm that is expected after a trip stands at most in an ordinary one, by its rule, or that it stays: measured (tools/write-standing-times.ts). */

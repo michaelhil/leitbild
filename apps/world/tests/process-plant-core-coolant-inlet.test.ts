@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 import { compileProcessPlant, createPwrReferencePlantDefinition, type VariablePath } from '../src/plugins/process-plant/index.ts'
-import { componentVariablePath, processLinkVariablePath } from '../src/plugins/process-plant/runtime/behavior-contract.ts'
-import { initialComponentValueFor } from '../src/plugins/process-plant/runtime/component-initial-values.ts'
-import { reactorCoreCoolantInlet } from '../src/plugins/process-plant/runtime/core-coolant-inlet.ts'
-import { createProcessPlantVariableTable } from '../src/plugins/process-plant/runtime/variable-table.ts'
-import { liquidEnthalpyKjPerKg } from '../src/plugins/process-plant/runtime/water-properties.ts'
-import { reactorCoreNetInflowKgPerS } from '../src/plugins/process-plant/runtime/primary-loop-hydraulics.ts'
+import { componentVariablePath, processLinkVariablePath } from '../src/engines/plant/laws/runtime/behavior-contract.ts'
+import { initialComponentValueFor } from '../src/engines/plant/laws/runtime/component-initial-values.ts'
+import { reactorCoreCoolantInlet } from '../src/engines/plant/laws/runtime/core-coolant-inlet.ts'
+import { createProcessPlantVariableTable } from '../src/engines/plant/laws/runtime/variable-table.ts'
+import { liquidEnthalpyKjPerKg } from '../src/engines/plant/laws/runtime/water-properties.ts'
+import { reactorCoreNetInflowKgPerS } from '../src/engines/plant/laws/runtime/primary-loop-hydraulics.ts'
 
 const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'core-inlet', loopCount: 4 }))
 const core = system.graph.components.find(component => component.kind === 'reactorCore')!

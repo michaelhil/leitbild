@@ -8,8 +8,8 @@ import { processPlantPluginView } from '../src/plugins/process-plant/ui-plugin.t
 import type { PluginProcedureContribution } from '../src/core/plugins/protocol.ts'
 import { configureActiveWorkspace } from '../src/ui/workspace-context.ts'
 import { answerProcessPlantQuery, compileProcessPlant, createProcessPlantRampRunner, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
-import { createProcessPlantRuntimePerformance } from '../src/plugins/process-plant/runtime-instance.ts'
-import type { RequestedSignalValueView } from '../src/plugins/process-plant/queries/signal-units.ts'
+import { createProcessPlantRuntimePerformance } from '../src/engines/plant/laws/runtime-instance.ts'
+import type { RequestedSignalValueView } from '../src/engines/plant/laws/queries/signal-units.ts'
 import { parseProcedureMarkdown } from '../src/features/procedures/procmd.ts'
 import { procedureTestSource } from './procedure-fixtures.ts'
 

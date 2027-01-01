@@ -1,4 +1,4 @@
-import type { CompiledProcessPlant } from '../plant-compiler.ts'
+import type { CompiledProcessPlant } from '../../../engines/plant/laws/plant-compiler.ts'
 import type { SceneId } from '../../../core/model/index.ts'
 import { createProcessPlantScheduleRunner, type ProcessPlantScheduleConfig } from './schedule.ts'
 import { createProcessPlantTelemetryRecorder, type ProcessPlantTelemetryConfig, type ProcessPlantTelemetrySeries } from './telemetry.ts'
@@ -6,10 +6,10 @@ import {
   createProcessPlantProtectionRunner,
   type ProcessPlantIcConfig,
   type ProcessPlantIcSnapshot,
-} from '../runtime/ic/control-protection.ts'
-import { createProcessPlantRuntime } from '../runtime/runtime.ts'
-import type { ProcessPlantRuntime, ProcessPlantRuntimeSnapshot } from '../runtime/model.ts'
-import type { PwrTransientDiagnostics } from '../runtime/pwr-transient-kernel.ts'
+} from '../../../engines/plant/laws/runtime/ic/control-protection.ts'
+import { createProcessPlantRuntime } from '../../../engines/plant/laws/runtime/runtime.ts'
+import type { ProcessPlantRuntime, ProcessPlantRuntimeSnapshot } from '../../../engines/plant/laws/runtime/model.ts'
+import type { PwrTransientDiagnostics } from '../../../engines/plant/laws/runtime/pwr-transient-kernel.ts'
 
 export interface ProcessPlantTestbed {
   readonly runtime: ProcessPlantRuntime

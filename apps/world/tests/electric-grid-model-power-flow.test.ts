@@ -3,10 +3,10 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { norwayGridModelRef } from '../src/engines/grid/laws/definition-refs.ts'
 import { gridLoadProfiles } from '../src/engines/grid/laws/definitions.ts'
-import { gridGoldenSchema } from '../src/plugins/electric-grid/schemas/grid-golden.ts'
+import { gridGoldenSchema } from '../src/grid-workshop/schemas/grid-golden.ts'
 import { validateGridModel } from '../src/engines/grid/laws/schemas/grid-model.ts'
 import { gridOperatingPointTargetsForModel, validateGridOperatingPoint } from '../src/engines/grid/laws/schemas/grid-operating-point.ts'
-import { branchLoadingMva, solveOperatingPointFlow } from '../src/plugins/electric-grid/model-build/operating-point-flow.ts'
+import { branchLoadingMva, solveOperatingPointFlow } from '../src/grid-workshop/model-build/operating-point-flow.ts'
 
 // Gate for the committed generated Norway model: at each committed Operating Point the AC load flow
 // of every energised island converges, every bus voltage stays within the golden band, no branch

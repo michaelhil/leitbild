@@ -230,7 +230,7 @@ test('one that reads before it sends does its work here, and in a worker waits u
   await define('adder apart', undefined, { reads: 'early' })
   const apart = await begun(undefined, 5)
   await running!.pass(1)
-  expect((await apart.look('/a')).engine.stands?.why).toBe('Its program did not answer within 5 seconds.')
+  expect((await apart.look('/a')).engine.stands?.why).toBe('Its program did not answer within 5 seconds, the most it has here.')
 }, 30_000)
 
 test('where the program is not there, or not the one that is named, nothing starts, in its words; in a session that goes on the engine stands and says so, and the rest goes on', async () => {
@@ -331,7 +331,7 @@ test.each(['adder', 'adder apart'])('with the code "%s" one that says nothing ma
   await request('/b', 'set', { parameters: { says: 'nothing' } })
   running!.giveUpAfter(1)
   await running!.pass(1)
-  expect((await look('/b')).engine.stands?.why).toBe('Its program did not answer within 25 seconds.')
+  expect((await look('/b')).engine.stands?.why).toBe('Its program did not answer within 25 seconds, the most it has here.')
   expect(isThere(b.variables.id)).toBe(false)
 }, 30_000)
 
@@ -395,12 +395,12 @@ test('its memory counts under the mark: what the server has in use without it is
   server = mark - 2 * both
   expect((await starts()).done).toBe(true)
   server = mark - both / 2
-  expect(await starts()).toMatchObject({ done: false, because: 'limit', why: 'What runs on this server now leaves no room for this scenario.' })
+  expect(await starts()).toMatchObject({ done: false, because: 'limit', why: expect.stringContaining('leaves no room for this scenario: ') })
   await running.send(one, { do: 'request', session: session!, component: '/', from: '/desk', action: 'end' })
   expect((await starts()).done).toBe(true)
 }, 30_000)
 
-const FULL = { done: false, because: 'limit', why: 'What runs on this server now leaves no room for this scenario.' }
+const FULL = { done: false, because: 'limit', why: expect.stringContaining('leaves no room for this scenario: ') }
 test.each(['adder', 'adder apart'])('with the code "%s" a program that has not answered yet counts with what is set for that, also before it is there, and from its first answer with what is read', async code => {
   await define(code)
   // No size of a program is taken for known: the figure is far more than any has, and the mark lies between two sessions' and three's.

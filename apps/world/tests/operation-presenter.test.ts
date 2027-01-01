@@ -11,14 +11,14 @@ import {
   type ProcessVariableValue,
   type VariablePath,
 } from '../src/plugins/process-plant/index.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
-import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
-import { formatQuantity } from '../src/plugins/process-plant/quantity-text.ts'
-import { followAllowanceMs } from '../src/plugins/process-plant/operations/control-settings.ts'
-import { offeredOption, plantControlsFor, type ItemControls, type PlantControls } from '../src/plugins/process-plant/operations/controls.ts'
-import { listedControlsFor, listedResetsFor, proposalPortsFor } from '../src/plugins/process-plant/operations/instance-ports.ts'
-import { decideProposal, emptyProposalBook, proposeOperation, reviewProposal, type ProposalPorts } from '../src/plugins/process-plant/operations/proposals.ts'
-import { pushbuttonProtection } from '../src/plugins/process-plant/operations/pushbutton-protection.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/engines/plant/laws/runtime-instance.ts'
+import { resolveProcessPlantSignalBinding } from '../src/engines/plant/laws/signals.ts'
+import { formatQuantity } from '../src/engines/plant/laws/quantity-text.ts'
+import { followAllowanceMs } from '../src/engines/plant/laws/operations/control-settings.ts'
+import { offeredOption, plantControlsFor, type ItemControls, type PlantControls } from '../src/engines/plant/laws/operations/controls.ts'
+import { listedControlsFor, listedResetsFor, proposalPortsFor } from '../src/engines/plant/laws/operations/instance-ports.ts'
+import { decideProposal, emptyProposalBook, proposeOperation, reviewProposal, type ProposalPorts } from '../src/engines/plant/laws/operations/proposals.ts'
+import { pushbuttonProtection } from '../src/engines/plant/laws/operations/pushbutton-protection.ts'
 import {
   actorName,
   ATTRIBUTION_MS,

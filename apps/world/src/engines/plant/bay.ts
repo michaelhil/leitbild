@@ -3,10 +3,10 @@
 //
 // A fault at the station's own side cuts it off: it stays cut off, whatever the grid has there, until the supply is ordered back.
 import type { Data, Named, Read, Variables } from '@leitbild/scenario'
-import { processPlantElectricalBoundaries, processPlantElectricalPortsAt } from '../../plugins/process-plant/electrical-ports.ts'
-import type { VariablePath } from '../../plugins/process-plant/graph/index.ts'
-import type { ProcessPlantRuntimeInstance } from '../../plugins/process-plant/runtime-instance.ts'
-import type { OffsiteIsolation } from '../../plugins/process-plant/sim/offsite-isolation.ts'
+import { processPlantElectricalBoundaries, processPlantElectricalPortsAt } from './laws/electrical-ports.ts'
+import type { VariablePath } from './laws/graph/index.ts'
+import type { ProcessPlantRuntimeInstance } from './laws/runtime-instance.ts'
+import type { OffsiteIsolation } from './laws/sim/offsite-isolation.ts'
 
 export const BAY = 'grid/bay'
 /** The law marks what it tells with an hour, and nobody reads it here. */

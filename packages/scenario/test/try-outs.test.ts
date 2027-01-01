@@ -243,7 +243,7 @@ test('the same scenario with its components in the opposite order has the same v
 })
 
 /** Two engines that request of each other. Each requests of the other whenever something is requested of it, and once more whenever it reads what came of that. */
-const ofEachOther = (realTime?: RealTime) => {
+const ofEachOther = (realTime?: RealTime, most?: number) => {
   const passes: EngineCode = () => {
     const pass = (read: Read) => [...(read.roles.length === 0 ? [{ component: `${read.engine}-hand`, action: 'take' }] : []), { from: `${read.engine}-hand`, component: read.engine === '/a' ? '/b' : '/a', action: 'pass' }]
     return { compute: (_to, read) => (read.requested.length > 0 ? { requests: pass(read) } : {}), carryOut: (_request, read) => ({ done: true, requests: pass(read) }) }
@@ -251,14 +251,21 @@ const ofEachOther = (realTime?: RealTime) => {
   return atDesk('a/one', [
     definition('x/passes', means, { engine: { code: 'passes', moves: [] }, actions: { pass: { means } } }), definition('x/hand', means, { role: { for: ['engine'], sees: ['.'], requests: ['a', 'b'] } }),
     scenario('a/one', { plant: { of: 'site/plant' }, a: { of: 'x/passes' }, b: { of: 'x/passes' }, 'a-hand': { of: 'x/hand' }, 'b-hand': { of: 'x/hand' } }, { session: { speed: 0 } })],
-  { code: { ...code, passes }, ...(realTime && { 'real time': realTime }) })
+  { code: { ...code, passes }, ...(realTime && { 'real time': realTime }), ...(most !== undefined && { 'engines request': most }) })
 }
+test('whoever runs the server says how often engines may request at a stretch, and what was not carried out is told', async () => {
+  const { session, port, to } = await ofEachOther(undefined, 6)
+  await to('pass', '/a')
+  await session.write()
+  const { contains } = (await port.read('session/try-1'))!, [why, more] = ['a', 'b'].flatMap(name => contains![name]!.engine?.stands?.why ?? [])
+  expect(more).toBeUndefined(); expect(why).toMatch(/^engines request at most 6 times at a stretch here, and its request was one more(; \d+ that waited behind it (was|were) not carried out either)?$/)
+})
 test('engines that request of each other: one of them stands at a hundred, and the session goes on', async () => {
   const { session, port, to, tryTo } = await ofEachOther()
   await to('pass', '/a')
   await session.write()
   const { contains } = (await port.read('session/try-1'))!, stand = ['a', 'b'].flatMap(name => contains![name]!.engine?.stands?.why ?? [])
-  expect(stand).toEqual(['it requests without end'])
+  expect(stand).toEqual([expect.stringMatching(/^engines request at most 100 times at a stretch here, and its request was one more/)])
   // Whoever is there is answered, and the time passes.
   done(await tryTo('start', PUMP))
   await to('set', '/', { session: { speed: 1 } })

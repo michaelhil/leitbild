@@ -30,7 +30,7 @@ describe("starting a session at the app", () => {
   test("the six steps for a scenario with /instructor and /exercise: let in, start, take the lead, open every view that has a shelf, the screens' role, speed 1", async () => {
     const p = page(app), r = await startAtApp(leitbild, item("halden-cold-leg-recirculation"), p.it);
     expect(r).toEqual({ ok: true, session: NAME });
-    expect(p.sent.map(s => s.url)).toEqual(["https://leitbild.app/letting-in", ...Array(6).fill("https://leitbild.app/messages")]);
+    expect(p.sent.map(s => s.url)).toEqual(["https://leitbild.ai/letting-in", ...Array(6).fill("https://leitbild.ai/messages")]);
     expect(p.sent[0]).toMatchObject({ proof: null, body: { proof: "in the answer" } });
     expect(p.sent.slice(1).every(s => s.proof === "Bearer p1")).toBe(true);
     expect(p.sent.slice(1).map(s => s.body)).toEqual([

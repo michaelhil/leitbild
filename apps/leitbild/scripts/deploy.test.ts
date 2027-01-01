@@ -14,9 +14,12 @@ import {
   referencedInspectionEntries,
   artifactTarArguments,
   releaseActivation,
+  openedInWords,
+  parseDeployArgs,
   remoteInput,
   unixProgram,
 } from './deploy.ts'
+import { releaseScript } from './release-on-server.ts'
 
 const workspaceRoot = resolve(import.meta.dir, '../../..')
 // On Windows Git's own shell, by its path: by name alone Windows may start another program that is called bash.
@@ -179,6 +182,54 @@ test('a release logs in twice, and a script and the file behind it arrive whole 
   const cut = Bun.spawn([bash, '-c', command], { stdin: new Blob(['echo ran']), stdout: 'pipe' })
   expect(await new Response(cut.stdout).text()).toBe('')
   expect(await cut.exited).not.toBe(0)
+})
+
+test('a release names the pages of the wiki that it opens to everybody, those that were closed first', () => {
+  expect(openedInWords([])).toBe('This release opens no page of the wiki to everybody that was not open before')
+  expect(openedInWords([{ path: 'a/new.md', was: 'not there' }, { path: 'b/plan.md', was: 'closed' }])).toBe([
+    'CLOSED UNTIL NOW, and open to everybody with this release (1):', '  b/plan.md', 'New pages of the wiki, open to everybody (1):', '  a/new.md',
+  ].join('\n'))
+})
+
+test('the login that can only release goes without --install, and its script takes no file of Caddy', async () => {
+  expect(parseDeployArgs(['--yes', '--release-login'])).toMatchObject({ yes: true, releaseLogin: true, install: false })
+  expect(() => parseDeployArgs(['--install', '--release-login'])).toThrow('administrator')
+  const release = { releaseId: 'one', knowledgeRevision: 'a'.repeat(40), dependencyPackagesDigest: 'b', lockChecksum: 'c', archiveChecksum: 'd', expectedActiveRelease: 'before', packages: PRODUCTION_DEPENDENCY_WORKSPACE_PATHS, manifestsOnly: INSTALL_MANIFEST_ONLY_WORKSPACE_PATHS }
+  for (const [install, login] of [[false, false], [true, false], [false, true]] as const) {
+    const script = releaseScript(release, '/tmp/one.tgz', install, login)
+    expect(script.includes('which this login may not')).toBe(login)
+    const shell = Bun.spawn([bash, '-n'], { stdin: new Blob([script]), stderr: 'pipe' })
+    expect(await new Response(shell.stderr).text()).toBe('')
+    expect(await shell.exited).toBe(0)
+  }
+})
+
+test('the Host has a user of its own, and the scripts for the server can be read by the shell', async () => {
+  const unit = (name: string) => Bun.file(resolve(workspaceRoot, `apps/leitbild/deploy/leitbild-${name}.service`)).text()
+  expect(await unit('host')).toMatch(/^User=leitbild-host\nGroup=leitbild-host$/m)
+  for (const name of ['world', 'agents', 'planning', 'sessions']) expect(await unit(name)).toMatch(/^User=leitbild\nGroup=leitbild$/m)
+  for (const name of ['host-own-user.sh', 'release-login.sh']) {
+    const shell = Bun.spawn([bash, '-n'], { stdin: Bun.file(resolve(workspaceRoot, 'apps/leitbild/deploy', name)), stderr: 'pipe' })
+    expect(await new Response(shell.stderr).text()).toBe('')
+    expect(await shell.exited).toBe(0)
+  }
+})
+
+test('host-own-user.sh takes the unit of a server that was set up before, and no unit in which anything else differs', async () => {
+  const directory = await mkdtemp(resolve(tmpdir(), 'leitbild-own-user-')), deploy = resolve(workspaceRoot, 'apps/leitbild/deploy')
+  try {
+    const carried = await readFile(resolve(deploy, 'leitbild-host.service'), 'utf8'), script = await readFile(resolve(deploy, 'host-own-user.sh'), 'utf8')
+    const before = carried.replace(/^#.*\n/gm, '').replace('User=leitbild-host\nGroup=leitbild-host', 'User=leitbild\nGroup=leitbild')
+    await mkdir(resolve(directory, 'apps/leitbild/deploy'), { recursive: true })
+    await writeFile(resolve(directory, 'apps/leitbild/deploy/leitbild-host.service'), carried)
+    await writeFile(resolve(directory, 'functions.sh'), script.slice(0, script.indexOf('case "${1:-}" in')))
+    for (const [unit, code] of [[before, 0], [before.replace(/^MemoryMax=.*$/m, 'MemoryMax=9G'), 1]] as const) {
+      await writeFile(resolve(directory, 'unit'), unit)
+      const shell = Bun.spawn([bash, '-c', 'at=$PWD; . ./functions.sh; CURRENT=$at UNIT=$at/unit; cd "$at"; live_carries_it'], { cwd: directory, stdout: 'pipe', stderr: 'pipe' })
+      expect(await new Response(shell.stderr).text()).toMatch(code === 0 ? /^$/ : /nothing was changed/)
+      expect(await shell.exited).toBe(code)
+    }
+  } finally { await rm(directory, { recursive: true, force: true }) }
 })
 
 test('Planning service keeps its writer and internal routing boundaries explicit', async () => {

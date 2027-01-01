@@ -8,8 +8,8 @@ import {
   createPwrReferencePlantDefinition,
   type VariablePath,
 } from '../src/plugins/process-plant/index.ts'
-import { validateProcessPlantControlWrite } from '../src/plugins/process-plant/control-write-validation.ts'
-import { coupledBoundaryEffect } from '../src/plugins/process-plant/sim/offsite-isolation.ts'
+import { validateProcessPlantControlWrite } from '../src/engines/plant/laws/control-write-validation.ts'
+import { coupledBoundaryEffect } from '../src/engines/plant/laws/sim/offsite-isolation.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
 
 guardPlantTests()

@@ -12,25 +12,25 @@ import {
   type ElhubMunicipalityHour,
   type ElhubPriceAreaHour,
   type ReferenceHourChoice,
-} from '../../src/plugins/electric-grid/sources/elhub-consumption.ts'
-import { fetchKartverketMunicipalities, type Municipality } from '../../src/plugins/electric-grid/sources/geonorge-municipalities.ts'
-import { fetchNveBiddingZones, priceAreasContaining, type BiddingZone } from '../../src/plugins/electric-grid/sources/nve-bidding-zones.ts'
+} from '../../src/grid-workshop/sources/elhub-consumption.ts'
+import { fetchKartverketMunicipalities, type Municipality } from '../../src/grid-workshop/sources/geonorge-municipalities.ts'
+import { fetchNveBiddingZones, priceAreasContaining, type BiddingZone } from '../../src/grid-workshop/sources/nve-bidding-zones.ts'
 import {
   fetchNveProductionStats,
   joinHydroPlants,
   joinWindFarms,
   type NveHydroPlant,
   type NveWindFarm,
-} from '../../src/plugins/electric-grid/sources/nve-production-stats.ts'
-import { fetchNveVannkraft } from '../../src/plugins/electric-grid/sources/nve-vannkraft.ts'
-import { fetchNveVindkraft } from '../../src/plugins/electric-grid/sources/nve-vindkraft.ts'
+} from '../../src/grid-workshop/sources/nve-production-stats.ts'
+import { fetchNveVannkraft } from '../../src/grid-workshop/sources/nve-vannkraft.ts'
+import { fetchNveVindkraft } from '../../src/grid-workshop/sources/nve-vindkraft.ts'
 import {
   defaultFetchContext,
   priceAreas,
   type PriceArea,
   type RawDocument,
   type SourceSnapshot,
-} from '../../src/plugins/electric-grid/sources/registry-fetch.ts'
+} from '../../src/grid-workshop/sources/registry-fetch.ts'
 
 // Fetches every registry and measurement source once, validates it, and writes raw responses to
 // <data-dir>/downloads/<source>/<YYYYMMDD>/ and validated JSON to <data-dir>/snapshots/<source>/<YYYYMMDD>/.

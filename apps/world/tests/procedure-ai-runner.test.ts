@@ -10,7 +10,7 @@ import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createProcedureSourceService } from '../src/features/procedures/source.ts'
 import { procedureRunReadViewSchema, procedureStepReadViewSchema, projectProcedureStepGuidance } from '../src/features/procedures/step-view.ts'
-import { processPlantProcedureSourceId as own } from '../src/plugins/process-plant/model.ts'
+import { processPlantProcedureSourceId as own } from '../src/engines/plant/laws/model.ts'
 import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testSceneAuthoring } from './helpers.ts'
 
 const registries: WorldWorkspaceRuntimeRegistry[] = []

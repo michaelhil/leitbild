@@ -44,7 +44,9 @@ test('one action changes what many components show, in one computing', async () 
 
 test('the weak corridor is found, a remedy is tried, and with it the trip leaves the loads served', async () => {
   const outage = 'lines/osm-ac345cb49df196e1', studies = `${NORWAY}/studies`, tie = 'lines/osm-0fb54dfbafcab6d8'
-  const alone = await running('nordland-corridor-security'), remedied = await running('nordland-corridor-security')
+  // At its real time: the station at Svartisen is raised first, and only then does the loss cut loads off.
+  const atItsTime = async () => { const one = await start(definitions, 'nordland-corridor-security'); await one.act('/', 'set', { session: { speed: 1 } }); return one }
+  const alone = await atItsTime(), remedied = await atItsTime()
   await remedied.pass(2)
   expect(await remedied.at(`${NORWAY}/${tie}`)).toMatchObject({ is: 'closed' })
   const screened = await remedied.act(studies, 'screen outages', { outages: [outage] })
@@ -53,7 +55,9 @@ test('the weak corridor is found, a remedy is tried, and with it the trip leaves
   expect(tried.tells.after.overloads).toBeLessThan(tried.tells.before.overloads)
   expect(await remedied.act(studies, 'try remedies', { remedies: { first: { component: 'lines/none', action: 'open' } } })).toMatchObject({ done: false, why: expect.stringContaining('no component "lines/none"') })
   expect(await remedied.act(`${NORWAY}/${tie}`, 'open')).toMatchObject({ done: true })
-  await alone.pass(40); await remedied.pass(38)
+  await alone.pass(595); await remedied.pass(593)
+  for (const one of [alone, remedied]) expect(await one.at(`${NORWAY}/balance`)).toMatchObject({ alarms: 0, 'not-served': 0 })
+  await alone.pass(45); await remedied.pass(45)
   const tripped = async (one: typeof alone) => Object.values((await one.look(`${NORWAY}/lines`)).seen!.contains as Named<{ variables: Named<Data> }>).filter(({ variables }) => variables.is === 'tripped').length
   expect(await remedied.at(`${NORWAY}/balance`)).toMatchObject({ 'not-served': 0 }); expect(await tripped(remedied)).toBe(0)
   expect((await alone.at(`${NORWAY}/balance`))['not-served'] as number).toBeGreaterThan(0); expect(await tripped(alone)).toBeGreaterThan(0)

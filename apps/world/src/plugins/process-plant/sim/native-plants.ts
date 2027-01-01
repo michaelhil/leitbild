@@ -1,9 +1,9 @@
-import type { ProcessPlantDefinition } from '../config.ts'
-import { resolveLd01UnitArtifact } from '../engine/artifact.ts'
-import { connectNativeProcessPlantEngine, ld01GridExchangeS, type NativeEngineFailure, type NativeProcessPlantEngine } from '../engine/native-engine.ts'
-import { runsOnNativeEngine } from '../engine/port.ts'
-import { compileProcessPlants, type CompiledProcessPlant } from '../plant-compiler.ts'
-import { restoredNativeCheckpointFor, restoredRuntimeCheckpointFor, restoredRuntimeStateEntryFor, type ProcessPlantRuntimeState, type ProcessPlantRuntimeStateEntry } from './runtime-state.ts'
+import type { ProcessPlantDefinition } from '../../../engines/plant/laws/config.ts'
+import { resolveLd01UnitArtifact } from '../../../engines/plant/laws/engine/artifact.ts'
+import { connectNativeProcessPlantEngine, ld01GridExchangeS, type NativeEngineFailure, type NativeProcessPlantEngine } from '../../../engines/plant/laws/engine/native-engine.ts'
+import { runsOnNativeEngine } from '../../../engines/plant/laws/engine/port.ts'
+import { compileProcessPlants, type CompiledProcessPlant } from '../../../engines/plant/laws/plant-compiler.ts'
+import { restoredNativeCheckpointFor, restoredRuntimeCheckpointFor, restoredRuntimeStateEntryFor, type ProcessPlantRuntimeState, type ProcessPlantRuntimeStateEntry } from '../../../engines/plant/laws/sim/runtime-state.ts'
 
 // A scene's Plants as its connect finds them: compiled, each LD-01 Plant with its native engine connected. A
 // fresh scene with an LD-01 Plant the engine cannot serve is refused (its creation refused it already). A restored

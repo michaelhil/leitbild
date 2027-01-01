@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { compileGridTopology } from '../src/plugins/electric-grid/topology/compile.ts'
-import type { TopologyCurationSet, TopologyInterconnectorTable } from '../src/plugins/electric-grid/topology/input.ts'
-import { adaptNodeSidecar } from '../src/plugins/electric-grid/topology/node-sidecar.ts'
-import type { TopologyBranch, TopologyResult } from '../src/plugins/electric-grid/topology/result.ts'
+import { compileGridTopology } from '../src/grid-workshop/topology/compile.ts'
+import type { TopologyCurationSet, TopologyInterconnectorTable } from '../src/grid-workshop/topology/input.ts'
+import { adaptNodeSidecar } from '../src/grid-workshop/topology/node-sidecar.ts'
+import type { TopologyBranch, TopologyResult } from '../src/grid-workshop/topology/result.ts'
 
 // Fixture areas (tests/fixtures/electric-grid/topology): A fjord triple span, tee and through-pass;
 // B voltage-less gap; C co-located levels, transformers, busbars, route relations; D HVDC landfall and

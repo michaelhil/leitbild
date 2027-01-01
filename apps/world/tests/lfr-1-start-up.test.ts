@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import type { ObjectId } from '../src/core/model/index.ts'
-import { readingWords } from '../src/plugins/process-plant/observation/reading-words.ts'
+import { readingWords } from '../src/engines/plant/laws/observation/reading-words.ts'
 import { discoverScenes } from '../src/scenes/definitions.ts'
 import { valueOf } from '../src/engines/lead-plant/laws/plant/values.ts'
 import { eventOrders } from '../src/engines/lead-plant/laws/sim/orders.ts'

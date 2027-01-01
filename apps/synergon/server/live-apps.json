@@ -16,8 +16,9 @@
           "views": [
             {
               "id": "dashboard",
-              "label": "Dashboard",
-              "note": "No page at Leitbild since its move to scenarios. Kept in the list until the owner says whether it is given up."
+              "label": "Unit 1 alarms",
+              "kind": "panel",
+              "at": "/exercise/halden-1/alarms"
             },
             {
               "id": "unit-1",
@@ -102,8 +103,9 @@
           "views": [
             {
               "id": "dashboard",
-              "label": "Dashboard",
-              "note": "No page at Leitbild since its move to scenarios. Kept in the list until the owner says whether it is given up."
+              "label": "Grid alarms",
+              "kind": "panel",
+              "at": "/exercise/norway/alarms"
             },
             {
               "id": "grid",
@@ -132,8 +134,9 @@
           "views": [
             {
               "id": "dashboard",
-              "label": "Dashboard",
-              "note": "No page at Leitbild since its move to scenarios. Kept in the list until the owner says whether it is given up."
+              "label": "Dispatch desk",
+              "kind": "panel",
+              "at": "/desk"
             },
             {
               "id": "map",
@@ -145,6 +148,7 @@
           "starts": {
             "leads": "/instructor",
             "sees": [
+              "desk",
               "exercise"
             ]
           }
@@ -156,8 +160,9 @@
           "views": [
             {
               "id": "dashboard",
-              "label": "Dashboard",
-              "note": "No page at Leitbild since its move to scenarios. Kept in the list until the owner says whether it is given up."
+              "label": "Unit 1 alarms",
+              "kind": "panel",
+              "at": "/halden-1/alarms"
             },
             {
               "id": "unit-1",
@@ -242,8 +247,9 @@
           "views": [
             {
               "id": "dashboard",
-              "label": "Dashboard",
-              "note": "No page at Leitbild since its move to scenarios. Kept in the list until the owner says whether it is given up."
+              "label": "Grid alarms",
+              "kind": "panel",
+              "at": "/exercise/norway/alarms"
             },
             {
               "id": "grid",
@@ -272,8 +278,9 @@
           "views": [
             {
               "id": "dashboard",
-              "label": "Dashboard",
-              "note": "No page at Leitbild since its move to scenarios. Kept in the list until the owner says whether it is given up."
+              "label": "Dispatch desk",
+              "kind": "panel",
+              "at": "/desk"
             },
             {
               "id": "map",
@@ -285,6 +292,7 @@
           "starts": {
             "leads": "/instructor",
             "sees": [
+              "desk",
               "exercise"
             ]
           }
@@ -296,8 +304,9 @@
           "views": [
             {
               "id": "dashboard",
-              "label": "Dashboard",
-              "note": "No page at Leitbild since its move to scenarios. Kept in the list until the owner says whether it is given up."
+              "label": "Unit 2 alarms",
+              "kind": "panel",
+              "at": "/exercise/halden-2/alarms"
             },
             {
               "id": "unit-2",
@@ -334,8 +343,9 @@
           "views": [
             {
               "id": "dashboard",
-              "label": "Dashboard",
-              "note": "No page at Leitbild since its move to scenarios. Kept in the list until the owner says whether it is given up."
+              "label": "LFR-01 alarms",
+              "kind": "panel",
+              "at": "/unit/alarms"
             },
             {
               "id": "unit-lfr-unit",

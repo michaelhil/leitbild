@@ -1,9 +1,9 @@
 import { engineeringOwnerInputSchema, engineeringProjectionCapability } from '../../simulation/engineering-inputs.ts'
 import { unavailableQueryReadScope } from '../../simulation/query-read-policy.ts'
-import type { ProcessPlantRuntimeInstance } from './runtime-instance.ts'
-import { isInjectedFault, processPlantSignalQuality, resolveProcessPlantSignalBinding } from './signals.ts'
-import { operatingPointReading } from './operating-point.ts'
-import { variablePathSchema } from './graph/model.ts'
+import type { ProcessPlantRuntimeInstance } from '../../engines/plant/laws/runtime-instance.ts'
+import { isInjectedFault, processPlantSignalQuality, resolveProcessPlantSignalBinding } from '../../engines/plant/laws/signals.ts'
+import { operatingPointReading } from '../../engines/plant/laws/operating-point.ts'
+import { variablePathSchema } from '../../engines/plant/laws/graph/model.ts'
 
 export const processPlantEngineeringCapability = engineeringProjectionCapability('world.process-plant.engineering-basis')
 const measurements = {

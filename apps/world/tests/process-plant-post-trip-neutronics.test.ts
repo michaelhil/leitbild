@@ -7,9 +7,9 @@ import {
   createPwrReferencePlantDefinition,
   type VariablePath,
 } from '../src/plugins/process-plant/index.ts'
-import { reactorNeutronics } from '../src/plugins/process-plant/graph/reactor-component-definitions.ts'
-import { reactorKineticsPowerStep } from '../src/plugins/process-plant/runtime/physics.ts'
-import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
+import { reactorNeutronics } from '../src/engines/plant/laws/graph/reactor-component-definitions.ts'
+import { reactorKineticsPowerStep } from '../src/engines/plant/laws/runtime/physics.ts'
+import { resolveProcessPlantSignalBinding } from '../src/engines/plant/laws/signals.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
 
 guardPlantTests()

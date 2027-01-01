@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
-import { priorityOrder } from '../src/plugins/process-plant/ic/alarm-philosophy.ts'
+import { priorityOrder } from '../src/engines/plant/laws/ic/alarm-philosophy.ts'
 import type { Observation } from '../src/core/observation/model.ts'
 import type { ObservationPort } from '../src/features/displays/observation/port.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'

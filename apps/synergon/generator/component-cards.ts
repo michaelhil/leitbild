@@ -133,7 +133,7 @@ function simulated(lib: Library, id: string): ComponentCard | undefined {
 
 /** The plant simulation's component types: Leitbild's World keeps them, and the house holds both apps, so they are read where they are, at
  *  build time. Only the types the solver knows by their kind; a whole plant is none. */
-const PLANT = join(ROOT, "..", "world", "src", "plugins", "process-plant", "library");
+const PLANT = join(ROOT, "..", "world", "src", "engines", "plant", "laws", "library");
 const plantKinds = () => new Set(readdirSync(PLANT).filter((id) => { const f = join(PLANT, id, "component.toml"); return existsSync(f) && /process-plant = \{ kind = "/.test(readFileSync(f, "utf8")); }));
 /** Every component the library can show: each asset's last edition, the shared components that no asset shows, then the types of the plant simulation.
  *  `only`: the editions are those of these assets, so the jobs of the others have no model here to be held against, and are left out. */

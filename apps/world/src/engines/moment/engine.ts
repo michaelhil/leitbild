@@ -5,7 +5,7 @@
 
 import { type Data, type EngineCode, type EngineRequest, type Named, type Use, same } from '@leitbild/scenario'
 import { type InFile, inFiles } from './in-files.ts'
-import { NO_ROLE, fromRole, halfSaid, requestIn, roleOf } from './requesting.ts'
+import { NO_ROLE, fromRole, halfSaid, notSent, requestIn, roleOf } from './requesting.ts'
 import { goesOn, speedSet } from './speed.ts'
 
 const MOMENT = 'tools/moment'
@@ -32,7 +32,7 @@ export const engine: EngineCode = async started => {
       if (to === read.computedTo) for (const { name, parameters: said } of before) {
         const why = said.time === undefined ? 'it says no time'
           : (said.time as number) < to ? `its time is ${said.time}, and it is ${to} now`
-          : halfSaid(said) ?? (said.component === undefined && said.say === undefined ? 'nothing happens in it' : undefined)
+          : halfSaid(said) ?? notSent(said, read) ?? (said.component === undefined && said.say === undefined ? 'nothing happens in it' : undefined)
         if (why !== undefined) return { done: false, why: `the moment ${name} cannot come: ${why}`, instead: 'Say a time that is still to come, and a component with an action, or a text under "say".' }
       }
       const own = read.component(read.engine)!.variables, came = own.came as number, found = own['names found'] === true, still = files.slice(came)

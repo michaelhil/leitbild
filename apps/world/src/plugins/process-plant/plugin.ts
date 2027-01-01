@@ -2,8 +2,8 @@ import { z } from 'zod'
 import type { GeoJsonPoint,IsoTimestamp,OperationalObject,PluginId } from '../../core/model/index.ts'
 import { geoPointFromLonLat,meters,objectIdSchema } from '../../core/model/index.ts'
 import type { PluginSceneThing, PluginSceneExpansionContext, PluginSceneItemContribution, PluginSceneItemSpec, WorldPlugin } from '../../core/plugins/protocol.ts'
-import { processPlantActionInvokeCommandKind } from './command-kinds.ts'
-import { processPlantControlWriteCommandKind } from './commands.ts'
+import { processPlantActionInvokeCommandKind } from '../../engines/plant/laws/command-kinds.ts'
+import { processPlantControlWriteCommandKind } from '../../engines/plant/laws/commands.ts'
 import {
   processPlantAiOperationSchema,
   processPlantAutomationSelectionSchema,
@@ -12,14 +12,14 @@ import {
   processPlantOperatingPointSelectionSchema,
   processPlantPluginConfigSchema,
   processPlantStartOverridesSchema,
-} from './config.ts'
-import { processPlantElectricalPortDefinitions } from './electrical-ports.ts'
-import { emptyProcessPlantProjection,processPlantPluginId,processPlantUnitPluginDataSchema,type ProcessPlantUnitPluginData } from './model.ts'
-import { compileProcessPlant } from './plant-compiler.ts'
+} from '../../engines/plant/laws/config.ts'
+import { processPlantElectricalPortDefinitions } from '../../engines/plant/laws/electrical-ports.ts'
+import { emptyProcessPlantProjection,processPlantPluginId,processPlantUnitPluginDataSchema,type ProcessPlantUnitPluginData } from '../../engines/plant/laws/model.ts'
+import { compileProcessPlant } from '../../engines/plant/laws/plant-compiler.ts'
 import { pwrReferenceProcedureIdentities } from './procedure-applicability.ts'
-import { processPlantPwrReferenceModelRef } from './plant-definitions.ts'
-import { processPlantRecordingProfiles, recordedPlantVariables } from './recording.ts'
-import { processPlantObservationCapabilityIds } from './observation/query.ts'
+import { processPlantPwrReferenceModelRef } from '../../engines/plant/laws/plant-definitions.ts'
+import { processPlantRecordingProfiles, recordedPlantVariables } from '../../engines/plant/laws/recording.ts'
+import { processPlantObservationCapabilityIds } from '../../engines/plant/laws/observation/query.ts'
 import { processPlantSimAdapterId } from './sim/constants.ts'
 import { processPlantPluginView } from './ui-plugin.ts'
 import { processPlantAnswers, processPlantPlays } from './form-answers.ts'

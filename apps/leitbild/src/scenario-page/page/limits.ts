@@ -18,8 +18,8 @@ export const valueInWords = ({ is, in: unit }: Pick<ListedLimit, 'is' | 'in'>): 
 
 /** Who can change a limit, in the order in which they are told. */
 const WHO: readonly { readonly by: ListedLimit['changed by']; readonly title: string; readonly means: string }[] = [
-  { by: 'whoever runs the server', title: 'Whoever runs the server can change these', means: 'Each can be set to another number, or switched off.' },
-  { by: 'a scenario', title: 'A scenario can set these lower', means: 'They hold for one session. The number here is the most a scenario may say.' },
+  { by: 'whoever runs the server', title: 'Whoever runs the server can change these', means: 'Each can be set to another number, and switched off unless it says otherwise.' },
+  { by: 'a scenario', title: 'A scenario can set these lower', means: 'They hold for one session. The number here is the most a scenario may say. Whoever runs the server can set it to another, or switch it off.' },
   { by: 'the program', title: 'These are changed in the program alone', means: 'They fit the machine it runs on, or how it works inside.' },
 ]
 export type LimitsBy = { readonly title: string; readonly means: string; readonly limits: readonly ListedLimit[] }

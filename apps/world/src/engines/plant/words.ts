@@ -1,7 +1,7 @@
 // The names a part of the plant has in the scenario model: of its variables and of what can be requested of it. The plant's own model
 // says its parts and their numbers; this file only gives them words, by one rule, so the definitions (tools/write-parts.ts) and the
 // engine always say the same.
-import type { CompiledComponent, CompiledPlantGraph, VariablePath } from '../../plugins/process-plant/graph/index.ts'
+import type { CompiledComponent, CompiledPlantGraph, VariablePath } from './laws/graph/index.ts'
 import type { Data } from '@leitbild/scenario'
 
 /** How a unit of the plant's model is said: the unit of the table, or words where the table has none. */

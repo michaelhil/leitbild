@@ -5,7 +5,7 @@ import { gridModelCatalogEntry } from '../../../engines/grid/laws/definition-ref
 import type { GridAssetLocation, GridModelDefinition } from '../../../engines/grid/laws/grid-model.ts'
 import { gridDataError, type GridDataIssue } from '../../../engines/grid/laws/schemas/data-issues.ts'
 import { transformerIdParts } from '../../../engines/grid/laws/schemas/grid-ids.ts'
-import { validateGridGeometryArtifact } from '../schemas/grid-geometry.ts'
+import { validateGridGeometryArtifact } from '../../../grid-workshop/schemas/grid-geometry.ts'
 import { defineGridQuery, gridFor, gridPayloadSchema, type ElectricGridQuery } from './common.ts'
 import { gridMapGeometryResultSchema, type GridMapGeometryWire } from './map-schemas.ts'
 

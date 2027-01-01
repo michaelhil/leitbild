@@ -16,9 +16,9 @@ import { encodeSample } from '../src/features/displays/compose/wire.ts'
 import { valueLook } from '../src/drawing/readout.ts'
 import { recordingSeriesIdFor, type ObjectId } from '../src/core/model/index.ts'
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
-import { plantDeclaration } from '../src/plugins/process-plant/observation/declarations.ts'
-import { recordedPlantVariables } from '../src/plugins/process-plant/recording.ts'
-import { lineStateSignals } from '../src/plugins/process-plant/observation/line-state.ts'
+import { plantDeclaration } from '../src/engines/plant/laws/observation/declarations.ts'
+import { recordedPlantVariables } from '../src/engines/plant/laws/recording.ts'
+import { lineStateSignals } from '../src/engines/plant/laws/observation/line-state.ts'
 
 // The window's column (plan v5 W4.2, W8.5; owner finding 1; #47, #48): each
 // lead row its short label, value and unit, its 10-min sparkline (the

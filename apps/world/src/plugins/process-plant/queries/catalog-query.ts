@@ -1,14 +1,14 @@
 import { z } from 'zod'
 import type { PluginRuntimeQuery } from '../../../simulation/protocol.ts'
 import { processPlantCatalog } from '../catalog-contributions.ts'
-import { processPlantActionCatalog } from '../actions.ts'
+import { processPlantActionCatalog } from '../../../engines/plant/laws/actions.ts'
 import { processPlantAssessmentCatalog } from '../assessments.ts'
-import { processPlantDefinitionCatalog } from '../plant-definitions.ts'
-import { processPlantRecordingProfiles } from '../recording.ts'
+import { processPlantDefinitionCatalog } from '../../../engines/plant/laws/plant-definitions.ts'
+import { processPlantRecordingProfiles } from '../../../engines/plant/laws/recording.ts'
 import {
   paginateProcessPlantSearch,
   processPlantSearchPaginationShape,
-} from './common.ts'
+} from '../../../engines/plant/laws/queries/common.ts'
 
 export const processPlantCatalogInputSchema = z.object({}).strict()
 export const processPlantActionsSearchInputSchema = z.object({

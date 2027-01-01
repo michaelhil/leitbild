@@ -1,8 +1,8 @@
 import type { IsoTimestamp, ObjectId, OperationalObject, Provenance } from '../../../core/model/index.ts'
 import type { PluginRuntimeEvent } from '../../../simulation/protocol.ts'
-import type { ProcessPlantRuntimeInstance } from '../runtime-instance.ts'
-import { processPlantIdForObject } from '../model.ts'
-import { processPlantProjectionKey, projectedProcessPlantUnit } from '../projection.ts'
+import type { ProcessPlantRuntimeInstance } from '../../../engines/plant/laws/runtime-instance.ts'
+import { processPlantIdForObject } from '../../../engines/plant/laws/model.ts'
+import { processPlantProjectionKey, projectedProcessPlantUnit } from '../../../engines/plant/laws/projection.ts'
 
 const unavailableFor = (unavailable: ReadonlyMap<string, { readonly reason: string }> | undefined, plantId: string): { readonly unavailable?: string } => {
   const entry = unavailable?.get(plantId)

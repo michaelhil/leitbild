@@ -368,7 +368,9 @@ describe("app sessions (the Leitbild wiki's world/scenes-and-sessions.md, screen
     expect(at("procedures-2")).toBe("/views/panel/?session=" + name + "&component=%2Fexercise%2Fhalden-2%2Fprocedures%2Fe-0&role=%2Fscreens&theme=dark");
     expect(at("grid")).toBe("/views/map/?session=" + name + "&component=%2Fexercise%2Fhalden-four-unit&role=%2Fscreens&theme=dark");
     // nothing to show: a view without a page, and a session that is not one the app named. The screen keeps its picture.
-    expect(at("dashboard")).toMatchObject({ ok: false, picture: true });
+    expect(at("dashboard")).toBe("/views/panel/?session=" + name + "&component=%2Fexercise%2Fhalden-1%2Falarms&role=%2Fscreens&theme=dark");
+    const bare = { ...started, views: [...started.views, { id: "later", label: "Later" }] };
+    expect(appPage(leitbild, bare, "later", name)).toMatchObject({ ok: false, picture: true });
     expect(appPage(leitbild, started, "unit-1", s)).toMatchObject({ ok: false, picture: true });
     expect(appPage(fieldwork, item, item.views[0]!.id, name)).toEqual({ ok: false, why: "not a session id" });
   });
@@ -986,9 +988,15 @@ describe("simulation.start and simulation.stop", () => {
     expect(started.length).toBe(8);
     expect(started.every(i => i.page === "/views/{kind}/?session={session}&component={component}&role={role}&theme=dark")).toBe(true);
     expect(leitbild).toMatchObject({ lettingIn: "/letting-in", messages: "/messages" });
-    expect(started.flatMap(i => pagedViews(i)).length).toBe(32);
-    // the views without a page are the dashboards, kept with a note until the owner says whether they are given up
-    expect(started.flatMap(i => i.views.filter(v => !v.kind).map(v => [v.id, typeof v.note]))).toEqual(started.map(() => ["dashboard", "string"]));
+    expect(started.flatMap(i => i.views).length).toBe(40);
+    expect(started.flatMap(i => i.views.filter(v => !v.kind))).toEqual([]);
+    // Leitbild's sessions have no dashboard: the view of that name is the nearest panel, and its label says which
+    expect(started.map(i => i.views.find(v => v.id === "dashboard")).map(v => [v!.label, v!.kind, v!.at])).toEqual([
+      ["Unit 1 alarms", "panel", "/exercise/halden-1/alarms"], ["Grid alarms", "panel", "/exercise/norway/alarms"], ["Dispatch desk", "panel", "/desk"],
+      ["Unit 1 alarms", "panel", "/halden-1/alarms"], ["Grid alarms", "panel", "/exercise/norway/alarms"], ["Dispatch desk", "panel", "/desk"],
+      ["Unit 2 alarms", "panel", "/exercise/halden-2/alarms"], ["LFR-01 alarms", "panel", "/unit/alarms"]]);
+    // a screen's role sees every component its views show: a name it may not see would leave the screen with a sentence
+    for (const i of started) for (const v of i.views) { const at = v.at ?? v.in!; expect([i.id, v.id, at === "/" || i.starts!.sees.some(s => s === "." || at === "/" + s || at.startsWith("/" + s + "/"))]).toEqual([i.id, v.id, true]); }
     // no screen is ever opened with the role that leads
     for (const i of started) for (const v of pagedViews(i)) {
       const page = appPage(leitbild, i, v.id, "0123-4567-89ab-cdef");
@@ -1003,16 +1011,16 @@ describe("simulation.start and simulation.stop", () => {
     for (const e of committed.demo!) expect(committed.apps.find(a => a.id === e.app)?.items.find(i => i.id === e.item)?.views.some(v => v.id === e.view)).toBe(true);
     expect(committed.demo!.filter(e => e.screen === "S_mon_screen").map(e => [e.part, e.app, e.view])).toEqual([["station-a", "fieldwork", "camera:EX-04"], ["station-b", "fieldwork", "camera:GC-02"]]);
   });
-  test("LFR-01 started in its control room goes on the middle desk, the supervisor's and the first wall display, and on no other screen; the dashboard's screen keeps its picture", () => {
+  test("LFR-01 started in its control room goes on the middle desk, the supervisor's and the first wall display, and on no other screen", () => {
     const room = standingScenes(lib.catalog).find(s => s.label === "LFR-01, control room")!;
     const context: ContentCtx = { content: { apps: loadLiveApps({ public: true }), mode: "public", self: SELF }, seen: new Map() };
     const r = roomCommand(openScene(room.id, room.label, room.assets), lib.catalog, { id: "simulation.start", args: { app: "leitbild", item: "lfr-01", join: "0123-4567-89ab-cdef" } }, 0, context).result as { assigned: { part: string; screen: string; view: string }[] };
     expect(r.assigned.map(a => [a.part, a.screen, a.view]).sort()).toEqual([
-      ["console-supervisor", "S_screen_2", "unit-lfr-unit"],
+      ["console-supervisor", "S_screen_2", "unit-lfr-unit"], ["console-supervisor", "S_screen_3", "dashboard"],
       ["console-units-3-4", "S_screen_1", "map"], ["console-units-3-4", "S_screen_2", "unit-lfr-unit"], ["console-units-3-4", "S_screen_3", "procedures-lfr-unit"],
       ["display-1", "S_screen", "unit-lfr-unit"]]);
   });
-  test("a started item: the page starts its session and join brings the name; without it the commands say so, and a view without a page goes on no screen", () => {
+  test("a started item: the page starts its session and join brings the name; without it the commands say so", () => {
     const context: ContentCtx = { content: { apps: loadLiveApps({ public: true }), mode: "public", self: SELF }, seen: new Map() }, d = demo(context);
     const item = "halden-offsite-power-restoration", name = "0123-4567-89ab-cdef", next = "zzzz-yyyy-xxxx-wwww";
     expect(d.refused("simulation.start", { app: "leitbild", item }).code).toBe("needs_session");
@@ -1022,11 +1030,8 @@ describe("simulation.start and simulation.stop", () => {
     expect(r).toMatchObject({ session: name, run: name });
     expect(d.content!.sources[item]).toMatchObject({ run: { session: name } });
     const placed = r.assigned.map((a: { part: string; screen: string; view: string }) => a.part + "/" + a.screen + ":" + a.view);
-    // the layout's views that have a page are where the layout says; the screens it gives the dashboard take a view that is left
-    expect(placed).toEqual(expect.arrayContaining(["desk-a/S_big_screen_L:map", "desk-a/S_small_screen_1:unit-1", "desk-a/S_small_screen_2:unit-2", "desk-a/S_small_screen_3:procedures-1", "wall-display/S_screen:map", "station-a/S_ts_screen:procedures-1"]));
-    expect(placed.some((p: string) => p.endsWith(":dashboard"))).toBe(false);
-    expect(placed.find((p: string) => p.startsWith("desk-a/S_big_screen_R:"))).toBeDefined();
-    expect(d.refused("content.show", { part: "desk-a", screen: "S_big_screen_R", source: item, view: "dashboard" }).code).toBe("unknown_view");
+    // every view is where the layout says
+    expect(placed).toEqual(expect.arrayContaining(["desk-a/S_big_screen_L:map", "desk-a/S_big_screen_R:dashboard", "desk-a/S_small_screen_1:unit-1", "desk-a/S_small_screen_2:unit-2", "desk-a/S_small_screen_3:procedures-1", "wall-display/S_screen:map", "station-a/S_ts_screen:procedures-1"]));
     // another view on a screen needs no call to the app
     d.run("content.show", { part: "desk-a", screen: "S_big_screen_R", source: item, view: "unit-3" });
     // a restart is a session the page started anew

@@ -123,7 +123,7 @@ test('one that never ends takes the others in its worker with it, each is told w
   const [first, second, apart] = [await counting!(reads('/a')) as Engine, await counting!(reads('/b')) as Engine, await other!(reads('/c')) as Engine]
   const said = (engine: Engine, name: string, more = {}): Promise<unknown> => (async () => engine.compute(1, reads(name, more)))().catch((failure: Error) => failure.message)
   expect(await Promise.all([said(first, '/a', { hangs: true }), said(second, '/b')])).toEqual([
-    'it was not done within 1 seconds, and its worker was stopped', 'an engine that shares its worker held it up: it was not done within 1 seconds, and its worker was stopped',
+    'it was not done within 1 seconds, the most it has here for one step; its worker was stopped', 'an engine that shares its worker held it up: it was not done within 1 seconds, the most it has here for one step; its worker was stopped',
   ])
   expect(await said(apart, '/c')).toEqual(gives('/c', 1, 1))
   const again = await counting!(reads('/b')) as Engine

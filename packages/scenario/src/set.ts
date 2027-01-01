@@ -82,7 +82,7 @@ const setSession = ({ on }: Doing, sent: SessionForm, anew: boolean): Refused | 
   const { time, speed, ...says } = sent, was = { ...on.says, speed: on.speed, time: on.time }
   if (time !== undefined && !anew) return no('data',
     '"session.time" is set only together with "of" of "/": the time runs, and is not set alone.', 'Set "of" of "/" to start again.')
-  const limits = limitsOf(on.given.limits ?? {}, { ...on.says, ...says, speed: 0 }),
+  const server = on.given.limits ?? {}, not = limitsOf(server, { ...says, speed: 0 }), limits = typeof not === 'string' ? not : limitsOf(server, { ...on.says, ...says, speed: 0 }, true),
     fast = tooFast(typeof limits === 'string' ? {} : limits, speed ?? 0)
   if (typeof limits === 'string') return no('limit', `"session" is refused: ${limits}.`, 'Say less than whoever runs the server.')
   if (fast !== undefined) return fast
@@ -185,6 +185,8 @@ const cameWith = (on: Inside, scenario: Definition): boolean => {
  *  of itself: then it is of the scenario it was of, and not of what it kept, which is let go in time. */
 const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Did> => {
   const { on, rights } = doing, { copy } = on, name = here.name, top = name === '/', { session, ...sent } = use
+  // Kept under the session's name.
+  const isOwn = plainName(use.of!).startsWith(`session/${on.name}/`)
   const itself = top && keptTime(use.of!)?.session === on.name ? await on.reader.read(use.of!) : undefined
   // Of "/", the answer and the line hold what it was set to and the times, and not all that was: that may be many thousand signs.
   const { told: carried, was: before } = top ? { told: '', was: {} } : await keepsOut(doing, here), around = copy.get(scenarioOf(name) ?? '')
@@ -194,11 +196,11 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
     const said = await on.reader.whole(itself ?? use.of!, itself ? undefined : doing.who)
     if (typeof said === 'string') return no('name', `${said}.`, 'Look at the definitions you may see.')
     own = said.definition
-    const says = own.session ?? {}, { time: _time, speed: _speed, 'last line': _lastLine, releases: _releases, ...rest } = says, limits = limitsOf(on.given.limits ?? {}, says)
+    const says = own.session ?? {}, { time: _time, speed: _speed, 'last line': _lastLine, releases: _releases, ...rest } = says, limits = limitsOf(on.given.limits ?? {}, says, isOwn)
     if (typeof limits === 'string') return no('limit', `${said.definition.name}: ${limits}.`, 'Mend the definition.')
     on.says = rest, on.limits = limits, on.time = says.time ?? 0
     // Set back, everything is as it was then but the speed: whoever goes back may have slowed down to act, and it stays so.
-    on.speed = itself ? Math.min(on.speed, limits.speed ?? Infinity) : says.speed ?? 1, on.runsAt = on.speed
+    on.speed = Math.min(itself ? on.speed : says.speed ?? 1, limits.speed ?? Infinity), on.runsAt = on.speed
     const set = session === undefined ? undefined : setSession(doing, session, true)
     if (set !== undefined && 'done' in set) return set
   }
@@ -211,8 +213,8 @@ const setOf = async (doing: Doing, here: InCopy, use: Use): Promise<Refused | Di
   if (grown.refused.length > 0) return refusedFor(rights.sees, grown.refused)
   putIn(copy, grown.here)
   if (own !== undefined) {
-    // Kept under the session's name it says its last line. Another scenario's lines say nothing of this session's.
-    const isOwn = plainName(use.of!).startsWith(`session/${on.name}/`), was: Undone = on.undone
+    // Its own says its last line. Another scenario's lines say nothing of this session's.
+    const was: Undone = on.undone
     doing.over = { was, kept: (isOwn ? own.session?.['last line'] : undefined) ?? (cameWith(on, own) ? on.firstLine - 1 : -1) }
     // An engine that starts now reads the lines that count from here on.
     on.undone = wentOver(doing.over, on.lines, on.count, on.count + 1)

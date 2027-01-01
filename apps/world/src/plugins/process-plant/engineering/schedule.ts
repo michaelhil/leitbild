@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { componentIdSchema, connectionIdSchema, processVariableValueSchema, variablePathSchema, type ComponentId, type ConnectionId, type VariablePath } from '../graph/index.ts'
-import { commandsForProcessPlantAction } from '../actions.ts'
-import type { CompiledProcessPlant } from '../plant-compiler.ts'
-import type { ProcessPlantRuntime } from '../runtime/model.ts'
+import { componentIdSchema, connectionIdSchema, processVariableValueSchema, variablePathSchema, type ComponentId, type ConnectionId, type VariablePath } from '../../../engines/plant/laws/graph/index.ts'
+import { commandsForProcessPlantAction } from '../../../engines/plant/laws/actions.ts'
+import type { CompiledProcessPlant } from '../../../engines/plant/laws/plant-compiler.ts'
+import type { ProcessPlantRuntime } from '../../../engines/plant/laws/runtime/model.ts'
 
 export type ProcessPlantScheduledAction =
   | {

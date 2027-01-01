@@ -8,7 +8,7 @@ import {
   gridVoltageStops,
   type GridMapPalette,
   type GridVoltageClassId,
-} from './grid-map-palette.ts'
+} from '../../../grid-workshop/datasets/grid-map-palette.ts'
 import {
   gridFootprintMinZoom,
   gridGeneratorMinZoom,
@@ -19,7 +19,7 @@ import {
   gridPlantOutputStops,
   gridSiteMinZoom,
   gridTransformerMinZoom,
-} from './grid-zoom-classes.ts'
+} from '../../../grid-workshop/datasets/grid-zoom-classes.ts'
 
 // Explicit, geometry-aware layers for the OSM-derived Norwegian grid. Classes
 // are hidden by `filter` (zoom-stepped) and layer `minzoom`, never by opacity.

@@ -32,7 +32,7 @@ export const insideOf = async (given: Given, who: Who): Promise<Inside | Refused
   const whole = await reader.whole(rested?.of ?? given.scenario, rests ? undefined : who)
   if (typeof whole === 'string') return refuse('name', whole)
   const own: Definition = rested ?? whole.definition, says: SessionForm = rested?.session ?? whole.definition.session ?? {}
-  const limits = limitsOf(given.limits ?? {}, rests ? { ...says, limits: whole.definition.session?.limits ?? {} } : says)
+  const limits = limitsOf(given.limits ?? {}, rests ? { ...says, limits: whole.definition.session?.limits ?? {} } : says, rests)
   if (typeof limits === 'string') return refuse('limit', limits)
   const time = says.time ?? 0, growing = { reader, time, brings: true, ...(rests ? { goesOn: true } : { who, limits }) }
   const grown = await grow({ ...growing, ...(rested ? { from: rested } : {}) }, '/', rested ? {} : { of: whole.definition.name })
@@ -46,7 +46,8 @@ export const insideOf = async (given: Given, who: Who): Promise<Inside | Refused
     return refuse('limit', `it brings ${lines.length} lines, and the session holds at most ${limits.lines}`)
   const linesHave = lines.reduce((sum, line) => sum + bytesOf(line), 0), most = given['lines have'] ?? Infinity
   if (linesHave > most && !rests) return refuse('limit', `its lines have ${linesHave} bytes, and those of a session at most ${most}`)
-  const { time: _time, speed = 1, 'started by': startedBy = who.agent, 'first line': firstLine = count + 1, 'runs at': _runsAt, 'last line': _lastLine, releases = [], ...rest } = says
+  const { time: _time, speed: itsSpeed = 1, 'started by': startedBy = who.agent, 'first line': firstLine = count + 1, 'runs at': _runsAt, 'last line': _lastLine, releases = [], ...rest } = says
+  const speed = Math.min(itsSpeed, limits.speed ?? Infinity)
   const goesBackTo = (rests ? await given.definitions.names(`session/${given.name}`) : []).flatMap(name => {
     const its = keptTime(name)
     return its === undefined ? [] : [{ name, time: its.time, left: its.time > time, carriedOut: [] }]

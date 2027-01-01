@@ -1,6 +1,6 @@
 import type { SceneId } from '../../../core/model/index.ts'
 import { workspaceApiPath } from '../../../ui/workspace-context.ts'
-import { displayValue, formatQuantity, formatValue } from '../quantity-text.ts'
+import { displayValue, formatQuantity, formatValue } from '../../../engines/plant/laws/quantity-text.ts'
 import { sparkline as drawnSparkline, type Sparkline } from '../../../drawing/sparkline.ts'
 
 // A recorded value's line: the scene's recorded points of a Plant value, how a

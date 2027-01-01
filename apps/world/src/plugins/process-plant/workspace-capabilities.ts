@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { PluginWorkspaceCapability } from '../../simulation/protocol.ts'
 import { rejectCapabilityInput } from '../../simulation/capability-rejection.ts'
-import { processPlantDefinitionCatalog } from './plant-definitions.ts'
+import { processPlantDefinitionCatalog } from '../../engines/plant/laws/plant-definitions.ts'
 
 const input = z.object({ modelRef: z.string().min(1).optional() }).strict()
 const definition = z.object({ id: z.string(), title: z.string(), description: z.string() }).strict()

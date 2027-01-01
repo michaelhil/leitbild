@@ -1,8 +1,8 @@
 import type { SceneId } from '../../../../../core/model/index.ts'
-import type { ProcessVariableValue, VariablePath } from '../../../graph/index.ts'
-import type { ListedItem, ListedReset } from '../../../operations/instance-ports.ts'
-import type { OperationRecord, ResetRecord } from '../../../operations/plant-operations.ts'
-import type { ProcessPlantProposal, ProposalDecision, ProposalReview } from '../../../operations/proposals.ts'
+import type { ProcessVariableValue, VariablePath } from '../../../../../engines/plant/laws/graph/index.ts'
+import type { ListedItem, ListedReset } from '../../../../../engines/plant/laws/operations/instance-ports.ts'
+import type { OperationRecord, ResetRecord } from '../../../../../engines/plant/laws/operations/plant-operations.ts'
+import type { ProcessPlantProposal, ProposalDecision, ProposalReview } from '../../../../../engines/plant/laws/operations/proposals.ts'
 import type { Observable, Observation } from '../../../../../core/observation/model.ts'
 import { invokeSceneCapability, querySceneCapability, type SceneRequestOptions } from '../../../../../ui/scene-client.ts'
 

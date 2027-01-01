@@ -19,6 +19,10 @@ install() {
 }
 sha256sum() { cat >/dev/null; test "$FAULT" != checksum; }
 sleep() { :; }
+sudo() {
+  printf 'as %s\\n' "$*" >> "$FIXTURE/commands"
+  if test "$FAULT" = limits; then echo '"lines" is 0, and a limit is a number above 0' >&2; return 1; fi
+}
 find() { if test "$FAULT" = retention; then return 41; else command find "$@"; fi; }
 mv() {
   if test "$1" = -Tf; then
@@ -100,7 +104,7 @@ curl() {
 // Execute the complete generated remote shell. All absolute host paths are mapped
 // into one disposable fixture; privileged/network commands are controlled functions.
 // mv only adapts Linux's atomic -T replacement to BSD -h on macOS.
-const fixture = async (fault: string, install = false, fresh = false) => {
+const fixture = async (fault: string, install = false, fresh = false, holds: 'files' | 'link' = 'files') => {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'leitbild-activation-')))
   const put = async (path: string, text: string) => {
     const target = join(root, path)
@@ -144,6 +148,7 @@ const fixture = async (fault: string, install = false, fresh = false) => {
   await put('package/apps/agents/package.json', '{}')
   await put('package/apps/planning/package.json', '{}')
   await put('package/DEPLOYMENT.json', JSON.stringify({ app: 'leitbild-platform', releaseId: 'next' }))
+  if (holds === 'link') await symlink('/etc/hosts', join(root, 'package/bun.lock'))
   const archive = join(root, 'archive.tgz')
   const tar = Bun.spawn(['tar', '-czf', archive, '-C', join(root, 'package'), '.'], { stdout: 'pipe', stderr: 'pipe' })
   expect(await tar.exited).toBe(0)
@@ -205,6 +210,28 @@ for (const install of [false, true]) {
     })
   }
 }
+
+test('an install asks for host-own-user.sh first where the folder of the Host is not of its user yet', async () => {
+  const f = await fixture('success', true)
+  try {
+    await f.put('state-data/host/workspaces.sqlite', 'what the Host keeps')
+    const result = await f.run("stat() { echo leitbild; }\n")
+    expect(result.code).toBe(1)
+    expect(result.stderr).toContain('host-own-user.sh first')
+    expect(await readlink(join(f.root, 'deploy/current'))).toBe(f.oldRelease)
+  } finally { await f.dispose() }
+})
+
+test('a release is plain files and folders: any other archive is refused before it is used', async () => {
+  const f = await fixture('success', false, false, 'link')
+  try {
+    const result = await f.run()
+    expect(result.code).toBe(1)
+    expect(result.stderr).toContain('neither a plain file nor a folder')
+    expect(await readlink(join(f.root, 'deploy/current'))).toBe(f.oldRelease)
+    expect(await readdir(join(f.root, 'deploy/releases'))).not.toContain('next')
+  } finally { await f.dispose() }
+})
 
 test('refuses a candidate when the active release changed during validation', async () => {
   const f = await fixture('stale')
@@ -335,6 +362,22 @@ for (const fault of ['success', 'sessions-health']) {
     } finally { await f.dispose() }
   })
 }
+
+test('limits that do not hold in the new release stop it while all still runs as before', async () => {
+  const f = await fixture('limits')
+  try {
+    await f.put(`systemd/${sessions}`, `previous ${sessions}\n`)
+    await f.put(`state/${sessions}.active`, 'active\n')
+    const result = await f.run(), commands = await readFile(join(f.root, 'commands'), 'utf8')
+    expect(result.code).toBe(1)
+    expect(result.stderr).toContain('"lines" is 0')
+    expect(result.stderr).toContain('Nothing was changed')
+    expect(result.stderr).not.toContain('restoring previous activation')
+    expect(commands).toContain(`as -u leitbild ${f.root}/deploy/runtime/bun run src/session-server/check-limits.ts ${f.root}/state-data/sessions`)
+    expect(commands).not.toMatch(/^(restart|stop|daemon-reload|reload) /m)
+    expect(await readlink(join(f.root, 'deploy/current'))).toBe(f.oldRelease)
+  } finally { await f.dispose() }
+})
 
 for (const fault of ['rollback-file', 'rollback-service', 'rollback-caddy']) {
   test(`reports original failure and incomplete rollback: ${fault}`, async () => {

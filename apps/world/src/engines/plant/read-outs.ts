@@ -1,13 +1,13 @@
 // What the plant's own model works out and no part of it has: what goes through a pipe, whether a cable is live, how its safety functions
 // stand, its operating mode. Each is a component of the plant beside its parts. Nothing is computed here: it is read of the plant.
 import type { Data, Named, Spec } from '@leitbild/scenario'
-import type { CompiledPlantGraph, CompiledProcessLink, VariablePath } from '../../plugins/process-plant/graph/index.ts'
-import { safetyFunctionReading } from '../../plugins/process-plant/observation/safety-function-reading.ts'
-import type { CompiledProcessPlant } from '../../plugins/process-plant/plant-compiler.ts'
-import type { ProcessPlantRuntimeInstance } from '../../plugins/process-plant/runtime-instance.ts'
-import { processPlantOperatingMode } from '../../plugins/process-plant/runtime/index.ts'
-import { evaluateSafetyFunctions } from '../../plugins/process-plant/safety-functions.ts'
-import { processPlantStatusReading } from '../../plugins/process-plant/status-signals.ts'
+import type { CompiledPlantGraph, CompiledProcessLink, VariablePath } from './laws/graph/index.ts'
+import { safetyFunctionReading } from './laws/observation/safety-function-reading.ts'
+import type { CompiledProcessPlant } from './laws/plant-compiler.ts'
+import type { ProcessPlantRuntimeInstance } from './laws/runtime-instance.ts'
+import { processPlantOperatingMode } from './laws/runtime/index.ts'
+import { evaluateSafetyFunctions } from './laws/safety-functions.ts'
+import { processPlantStatusReading } from './laws/status-signals.ts'
 import { kebab, localOf, type Word, wordOf } from './words.ts'
 
 /** What each of them is of, and what each sort of them is. */

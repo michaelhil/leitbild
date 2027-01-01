@@ -1,16 +1,16 @@
 {
   "form": "definition/1",
   "name": "nordland-corridor-security",
-  "means": "A winter weekday peak: Nordland's 420 kV corridor (Salten – Svartisen – Rana – Nedre Røssåga) carries about 390 MW of northern hydropower south through Svartisen – Rana. The grid operator runs the 132 kV network under Svartisen as radials, with the tie into Sjona switching station open, so that a 420 kV outage pushes no transit through it; in this exercise that tie, Smibelg – Sjona 132 kV, has been left closed after switching, so the Helgeland 132 kV network runs in parallel with the corridor. A few 132 kV lines elsewhere in Norway already run above their ratings and hold overload alarms, but Helgeland's are lightly loaded. The grid is not N-1 secure there: an outage of Svartisen – Rana 420 kV would push its flow onto the parallel Helgeland 132 kV network, loading Smibelg – Sjona and its neighbours far beyond the 150 % at which their instantaneous protection trips them. Ten minutes in, Svartisen – Rana trips. Find the weakness with N-1 screening, test remedial actions on a private copy of the solved grid, apply the one that works and verify it before the trip. Without preparation, protection splits the 132 kV network between Svartisen and Sjona and load is lost. There are no weather-driven faults.",
+  "means": "A winter night: Nordland's 420 kV corridor (Salten – Svartisen – Rana – Nedre Røssåga) carries about 270 MW of northern hydropower south through Svartisen – Rana, and about 335 MW once the hydropower station at Svartisen has been raised from 440 to 520 MW in the first two minutes. The grid operator runs the 132 kV network under Svartisen as radials, with the tie into Sjona switching station open, so that a 420 kV outage pushes no transit through it; in this exercise that tie, Smibelg – Sjona 132 kV, has been left closed after switching, so the Helgeland 132 kV network runs in parallel with the corridor. No line of Norway runs above its rating at the start, no alarm stands, and Helgeland's lines are lightly loaded. The grid is not N-1 secure there: an outage of Svartisen – Rana 420 kV would push its flow onto the parallel Helgeland 132 kV network, loading Smibelg – Sjona and its neighbours to about 150 % of their ratings at the start, and to more than 180 % once the station gives more; above 150 % their instantaneous protection trips them. Ten minutes in, Svartisen – Rana trips. Find the weakness with N-1 screening, test remedial actions on a private copy of the solved grid, apply the one that works and verify it before the trip. Without preparation, protection splits the 132 kV network between Svartisen and Sjona and load is lost. There are no weather-driven faults.",
   "at": { "lon": 13.9, "lat": 66.45, "up": 0 },
-  "session": { "time": 0, "speed": 0, "date": "2026-01-12T07:00:00.000Z" },
+  "session": { "time": 0, "speed": 0, "date": "2026-01-12T01:00:00.000Z" },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Northern grid: one line trip, two futures" },
     "tags": { "means": "What it is about, in a word or two each: a list of scenarios is chosen from by them.", "is": ["Power grid"] },
     "objectives": {
       "means": "What to reach in it.",
       "is": [
-        "Try the loss of every line (in the panel of the grid, or with the action screen outages of its studies). The base case already holds a few overloaded 132 kV lines in other regions, so look for outages that push branches over their ratings; identify the one that hits the Helgeland 132 kV network hardest.",
+        "Try the loss of every line (in the panel of the grid, or with the action screen outages of its studies). No line is overloaded at the start, so look for outages that push lines over their ratings; identify the one that hits the Helgeland 132 kV network hardest.",
         "Try remedies there, or with the action try remedies of the studies (redispatch, load shedding, opening or closing branches) and choose one after which that outage no longer pushes any Helgeland branch over its rating, without islanding load or adding base-case overloads.",
         "Request the chosen action of the component itself and confirm with a fresh screening that the outage no longer overloads the Helgeland network.",
         "When Svartisen – Rana trips at ten minutes, verify that no branch trips and that all load is still served."
@@ -56,6 +56,16 @@
             "action": "close"
           }
         },
+        "svartisen-station-gives-more": {
+          "of": "tools/moment",
+          "parameters": {
+            "time": 0,
+            "label": "The hydropower station at Svartisen is raised to 520 MW",
+            "component": "../exercise/norway/generators/nve-hydro-542",
+            "action": "dispatch",
+            "with": { "to": 520 }
+          }
+        },
         "svartisen-rana-trip": {
           "of": "tools/moment",
           "parameters": {
@@ -87,7 +97,7 @@
           "parameters": {
             "number": 1,
             "label": "Read the corridor",
-            "say": "In the panel of the grid, under “If a line is lost”, press “Try the loss of every line”: it tells which loss hits the grid hardest. Look at the lines of Nordland and at the alarms. The line from Svartisen to Rana trips ten minutes after the start. Time stands at the start: when you are ready, set Speed at the top to × 1."
+            "say": "In the panel of the grid, under “If a line is lost”, press “Try the loss of every line”: it tells which loss hits the grid hardest. Look at the lines of Nordland: each carries far less than it may, and no alarm stands. In the first two minutes the station at Svartisen is raised to 520 MW, and the same loss then hits harder. The line from Svartisen to Rana trips ten minutes after the start. Time stands at the start: when you are ready, set Speed at the top to × 1."
           }
         },
         "kept": {

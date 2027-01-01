@@ -10,7 +10,7 @@ import { createWorldModuleState } from '../src/core/workspaces/module-state.ts'
 import { createWorldWorkspaceRuntimeRegistry, type WorldWorkspaceRuntimeRegistry } from '../src/core/workspaces/runtime-registry.ts'
 import { createProcedureSourceService } from '../src/features/procedures/source.ts'
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
-import { processPlantProcedureSourceId } from '../src/plugins/process-plant/model.ts'
+import { processPlantProcedureSourceId } from '../src/engines/plant/laws/model.ts'
 import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testPlugins, testSceneAuthoring } from './helpers.ts'
 import { steadyPlantScene } from './steady-plant-run.ts'
 

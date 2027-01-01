@@ -2,21 +2,21 @@ import { beforeAll, describe, expect, test } from 'bun:test'
 import { mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createGridNorwayDataset } from '../src/plugins/electric-grid/datasets/grid-norway.ts'
-import { compileGridReferenceGraph } from '../src/plugins/electric-grid/reference-graph.ts'
+import { createGridNorwayDataset } from '../src/grid-workshop/datasets/grid-norway.ts'
+import { compileGridReferenceGraph } from '../src/grid-workshop/reference-graph.ts'
 import {
   gridReferenceFeatureSchema,
   gridReferenceSidecarManifestSchema,
   type GridReferenceFeatureProperties,
-} from '../src/plugins/electric-grid/schemas/grid-reference.ts'
+} from '../src/grid-workshop/schemas/grid-reference.ts'
 import {
   assertOsmPbfPin,
   extractOsmPower,
   inspectOsmPbf,
   osmPbfPowerSource,
   type OsmPowerExtraction,
-} from '../src/plugins/electric-grid/sources/osm-pbf-power.ts'
-import { parseFrequency, parseOutputMw, parseVoltage, systemsFor } from '../src/plugins/electric-grid/sources/osm-power-normalization.ts'
+} from '../src/grid-workshop/sources/osm-pbf-power.ts'
+import { parseFrequency, parseOutputMw, parseVoltage, systemsFor } from '../src/grid-workshop/sources/osm-power-normalization.ts'
 import { createFetchCache } from '../src/reference-data/fetch-cache.ts'
 import { buildDataset } from '../src/reference-data/pipeline.ts'
 import type { NormalizedFeature } from '../src/reference-data/types.ts'

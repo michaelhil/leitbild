@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import Ajv2020 from 'ajv/dist/2020.js'
 import { answerProcessPlantQuery, compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantRuntime, createProcessPlantRampRunner } from '../src/plugins/process-plant/index.ts'
-import { createProcessPlantRuntimePerformance } from '../src/plugins/process-plant/runtime-instance.ts'
+import { createProcessPlantRuntimePerformance } from '../src/engines/plant/laws/runtime-instance.ts'
 import { processPlantCapabilities } from '../src/plugins/process-plant/capabilities.ts'
 import { capabilityJsonSchema } from '../src/simulation/capabilities.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'

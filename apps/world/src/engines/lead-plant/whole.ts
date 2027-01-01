@@ -6,7 +6,7 @@ import { lfrPluginId, lfrStatusLabel, startingProjection, type LfrProjection } f
 import { operatingMode } from './laws/plant-kit.ts'
 import { projectUnit } from './laws/projection.ts'
 import type { LfrUnit } from './laws/sim/unit.ts'
-import { evaluateSafetyFunctions } from '../../plugins/process-plant/safety-functions.ts'
+import { evaluateSafetyFunctions } from '../plant/laws/safety-functions.ts'
 
 const EPOCH = '1970-01-01T00:00:00.000Z' as never
 const list = <T>(all: readonly T[] | undefined): Data => (all === undefined || all.length === 0 ? null : { list: all as unknown as Data })

@@ -7,8 +7,8 @@
 // is not named came in none of them.
 import { join } from 'node:path'
 import type { Data, Named } from '@leitbild/scenario'
-import { compileProcessPlant } from '../../../plugins/process-plant/plant-compiler.ts'
-import { createPwrReferencePlantDefinition } from '../../../plugins/process-plant/plant-definitions.ts'
+import { compileProcessPlant } from '../laws/plant-compiler.ts'
+import { createPwrReferencePlantDefinition } from '../laws/plant-definitions.ts'
 import { alarmRules } from '../alarms.ts'
 import { alone, joined, mast, start, store } from '../test/definitions.ts'
 

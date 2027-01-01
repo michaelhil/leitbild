@@ -3,7 +3,7 @@
 // What stands in it the engine tells nobody; what is wrong with it, it says as it starts, and stands.
 
 import { type Data, type Named, type Read, type Use, checkUse, fullName, inOneText, isPart } from '@leitbild/scenario'
-import { halfSaid } from './requesting.ts'
+import { halfSaid, notSent } from './requesting.ts'
 
 /** `said`: its parameters, with full names in them. `names`: the full names of the components that these name. */
 export type InFile = { readonly name: string; readonly use: Use; readonly said: Named<Data>; readonly names: readonly string[] }
@@ -27,10 +27,8 @@ const inFile = (name: string, x: unknown, { engine, computedTo, component }: Rea
   const written = [...(said.component === undefined ? [] : [said.component as string]), ...(said.show ?? []) as readonly string[]], full = written.map(one => fullName(engine, one))
   const none = full.indexOf(undefined)
   if (none >= 0) return `"${written[none]}" is no name of a component`
-  return {
-    name, use, names: full.map(one => one!.split('.')[0]!),
-    said: { ...said, ...(said.component === undefined ? {} : { component: full[0]! }), show: full.slice(said.component === undefined ? 0 : 1) as readonly string[] },
-  }
+  const whole: Named<Data> = { ...said, ...(said.component === undefined ? {} : { component: full[0]! }), show: full.slice(said.component === undefined ? 0 : 1) as readonly string[] }
+  return notSent(whole, { component }) ?? { name, use, names: full.map(one => one!.split('.')[0]!), said: whole }
 }
 
 /** Every moment in the files the definition of the engine names, in the order in which they come: of time, then of name. Or what is wrong. */

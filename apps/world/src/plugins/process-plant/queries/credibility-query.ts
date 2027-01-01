@@ -10,9 +10,9 @@ import {
   type ProcessPlantCredibilityArtifactCatalogEntry,
   type ProcessPlantCredibilityEvidenceCatalogEntry,
 } from '../catalog-contributions.ts'
-import type { CompiledPlantGraph } from '../graph/index.ts'
-import type { ProcessPlantRuntimeInstance } from '../runtime-instance.ts'
-import { requirePlant } from './common.ts'
+import type { CompiledPlantGraph } from '../../../engines/plant/laws/graph/index.ts'
+import type { ProcessPlantRuntimeInstance } from '../../../engines/plant/laws/runtime-instance.ts'
+import { requirePlant } from '../../../engines/plant/laws/queries/common.ts'
 
 export const credibilityListPayloadSchema = z.object({
   plantId: idSchema,

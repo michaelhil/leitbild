@@ -18,7 +18,7 @@ import { createProcedureSourceService } from '../../../apps/world/src/features/p
 import { procedureRunReadViewSchema, projectProcedureStepGuidance, type ProcedureStepView } from '../../../apps/world/src/features/procedures/step-view.ts'
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../../../apps/world/src/plugins/process-plant/index.ts'
 import { decodeProcessPlantSampleTimeRuns, expandProcessPlantProcedureEvidence, readProcessPlantProcedureEvidence,
-  type ProcessPlantProcedureEvidenceFrame, type ProcessPlantSampleTimeRun } from '../../../apps/world/src/plugins/process-plant/procedure-evidence-facts.ts'
+  type ProcessPlantProcedureEvidenceFrame, type ProcessPlantSampleTimeRun } from '../../../apps/world/src/engines/plant/laws/procedure-evidence-facts.ts'
 import { builtinScene } from '../../../apps/world/src/scenes/definitions.ts'
 import { createTestPluginRuntimeAdapters, createTestSceneRuntimeResolver, testPlugins, testSceneAuthoring } from '../../../apps/world/tests/helpers.ts'
 

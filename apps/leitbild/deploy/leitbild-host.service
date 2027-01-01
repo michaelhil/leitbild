@@ -9,8 +9,9 @@ Requires=leitbild-world.service leitbild-agents.service leitbild-planning.servic
 
 [Service]
 Type=simple
-User=leitbild
-Group=leitbild
+# A user of its own; a server that was set up before this line needs host-own-user.sh once.
+User=leitbild-host
+Group=leitbild-host
 WorkingDirectory=/opt/leitbild/current/apps/leitbild
 Environment=PORT=3100
 Environment=BIND_HOST=127.0.0.1

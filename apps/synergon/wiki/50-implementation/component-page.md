@@ -260,7 +260,7 @@ block as high as its highest point, which arm and chest may touch: near live par
 
 ## The types of the plant simulation
 
-The component types Leitbild's plant simulation solves are read where Leitbild keeps them (`apps/world/src/plugins/process-plant/library` of the house), those the solver knows by their kind. They have no shape, and so are not in the gallery. A card shows what the
+The component types Leitbild's plant simulation solves are read where Leitbild keeps them (`apps/world/src/engines/plant/laws/library` of the house), those the solver knows by their kind. They have no shape, and so are not in the gallery. A card shows what the
 simulation falls back on where a plant says nothing, and what each plant has to state. The units are read from the names
 (`liquidDensityKgPerM3`). None of these values has a recorded source, and the page says so at each one. Types that only pass on another
 simulator's readings are left out.

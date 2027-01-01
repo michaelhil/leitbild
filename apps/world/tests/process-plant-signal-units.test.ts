@@ -6,9 +6,9 @@ import {
   createProcessPlantRuntime,
   createPwrReferencePlantDefinition,
 } from '../src/plugins/process-plant/index.ts'
-import { createProcessPlantRuntimePerformance } from '../src/plugins/process-plant/runtime-instance.ts'
+import { createProcessPlantRuntimePerformance } from '../src/engines/plant/laws/runtime-instance.ts'
 import { processPlantCapabilities } from '../src/plugins/process-plant/capabilities.ts'
-import { requestedSignalValueView, type RequestedSignalValueView } from '../src/plugins/process-plant/queries/signal-units.ts'
+import { requestedSignalValueView, type RequestedSignalValueView } from '../src/engines/plant/laws/queries/signal-units.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

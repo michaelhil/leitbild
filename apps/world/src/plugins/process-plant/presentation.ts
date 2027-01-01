@@ -6,7 +6,7 @@ import {
   processPlantUnitPluginDataSchema,
   type ProcessPlantUnitPluginData,
   type ProcessPlantUnitProjection,
-} from './model.ts'
+} from '../../engines/plant/laws/model.ts'
 
 // A Plant whose runtime is pending is drawn grey, as an object the plugin does not know is.
 // A known Plant keeps one colour whatever its tone: its status is a word and its

@@ -5216,3 +5216,9 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **What:** the map and the sessions of the Norway page (`worlds/norway/public.json`), the screens from Leitbild and the site that plays Leitbild's scenes (`server/live-apps.json`), and the guide for
   programs. `askedAt` keeps both addresses, and so does the list of pages that may show the Norway page: a page that stood open before the move is still at leitbild.app.
 - **Noticed once:** a Leitbild page shown on a Synergon screen has a new visitor's name there, because a browser keeps the name by address.
+
+## 2027-01-01 · A screen that had the dashboard shows the nearest panel
+
+- **Why:** Leitbild's sessions of scenarios have no dashboard, and the screens given that view would have kept their built-in picture: four in the demo room, one on LFR-01's supervisor's desk.
+- **What:** the view `dashboard` of the eight scenarios is now a panel: the alarms of unit 1 (of unit 2 in the cold-leg recirculation), of the grid or of LFR-01, and the dispatch desk in the two
+  dispatch scenarios, where the screens' role sees the desk too. Its label says which. All 40 views have a page. Not released: it waits with the rest of the started items for Leitbild's change-over.

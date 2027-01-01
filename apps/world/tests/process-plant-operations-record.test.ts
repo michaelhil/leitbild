@@ -10,9 +10,9 @@ import {
   processPlantControlWriteCommandKind,
   type VariablePath,
 } from '../src/plugins/process-plant/index.ts'
-import { OPERATIONS_KEPT, createPlantOperations, type OperationRecord } from '../src/plugins/process-plant/operations/plant-operations.ts'
-import { proposeOperation, type ProposalPorts } from '../src/plugins/process-plant/operations/proposals.ts'
-import { processPlantRuntimeStateSchema } from '../src/plugins/process-plant/sim/runtime-state.ts'
+import { OPERATIONS_KEPT, createPlantOperations, type OperationRecord } from '../src/engines/plant/laws/operations/plant-operations.ts'
+import { proposeOperation, type ProposalPorts } from '../src/engines/plant/laws/operations/proposals.ts'
+import { processPlantRuntimeStateSchema } from '../src/engines/plant/laws/sim/runtime-state.ts'
 import { scenes } from './fixtures/scenes.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
