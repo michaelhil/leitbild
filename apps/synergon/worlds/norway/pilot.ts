@@ -19,7 +19,7 @@ export class Pilot implements Way {
   begin(world: World, at: Spot) { this.at = { ...at }; this.yaw = Math.PI / 2 - at.turn; this.high = this.who().high; this.pace = [0, 0, 0]; this.level = this.ground(world, at.east, at.north) ?? 0; this.chase.ahead(); }
   step(world: World, dt: number, h: Hands): Look {
     const real = dt, a = this.at, car = this.who().car!, { up: lift = 0, round = 0, ahead = 0 } = this.brakes ? {} as Record<string, number> : h.at, climb = Math.max(-1, Math.min(1, lift)); let note = ""; if (this.waits) { dt = 0; note = "The scene is paused"; }
-    const k = Math.min(1, dt * SOON), up = this.high > 0 || climb > 0, want = [up ? ahead * AHEAD : 0, climb * UP, up ? -round * ROUND : 0]; if (!up && (ahead || round)) note = "It stands on the ground. E takes it up"; this.pace = this.pace.map((p, i) => p + (want[i]! - p) * (i ? Math.min(1, k * 2.5) : k)) as typeof this.pace;
+    const k = Math.min(1, dt * SOON), up = this.high > 0 || climb > 0, want = [up ? ahead * AHEAD : 0, climb * UP, up ? -round * ROUND : 0]; if (!up && (ahead || round)) note = "It stands on the ground. Hold I to take it up"; this.pace = this.pace.map((p, i) => p + (want[i]! - p) * (i ? Math.min(1, k * 2.5) : k)) as typeof this.pace;
     this.yaw += this.pace[2] * dt; const cos = Math.cos(this.yaw), sin = Math.sin(this.yaw), de = cos * this.pace[0] * dt, dn = sin * this.pace[0] * dt;
     // it stops in the air where the land ahead has not come yet
     if (this.ground(world, a.east + de * 30, a.north + dn * 30) === undefined) { this.pace[0] = 0; note = "the land ahead has not come yet"; } else { a.east += de; a.north += dn; }
