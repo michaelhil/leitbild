@@ -40,14 +40,14 @@ const reach = <E extends HTMLElement>(e: E, names: readonly string[]) => { for (
 /** One lever as it is drawn: the controls it carries, and where its knob stands for their values (right and down, -1 to 1). */
 interface Lever { at: HTMLElement; show(values: Readonly<Record<string, number>>): void; free(): void }
 /** A control, the axis it lies on, even across and odd down (the axes of a controller's sticks, two to a stick), and which way its last end is on the screen. */
-interface Along { c: Control; n: number; way: number }
+interface Along { c: Control; n: number; way: number; /** What a person finds on the controller for its last end, where it is pressed and lies on no stick. */ pad?: string }
 const axisOf = (c: Control) => { for (const end of [1, 0] as const) for (const k of c.by[end]) { const m = /^(-?)axis(\d)$/.exec(k); if (m) return { n: Number(m[2]), way: (end ? 1 : -1) * (m[1] ? -1 : 1) }; } return undefined; };
 /** One that lies on no axis stands upright, or across where its ends are the left and the right. */
 const lies = ({ ends }: Control) => ends.includes("Left") ? { n: 0, way: ends[0] === "Left" ? 1 : -1 } : { n: 1, way: -1 };
 /** What the other hands have of a lever, and what the simple way has: its arrows and digits, and its keys where the table gives it to the simple way too. */
 const part = (c: Control, easy: boolean): Control => { const has = (k: string) => EASY.test(k) || easy && !!c.simple && onKeyboard(k); return { ...c, by: [c.by[0].filter((k) => has(k) === easy), c.by[1].filter((k) => has(k) === easy)] }; };
 /** Where the simple way draws a lever: on the stick a guest's controller has for it, the arrows on the left one, or on the right one where the letters are `apart`. */
-const plainly = (c: Control, apart: boolean): Along => { const on = (by: readonly string[]) => { const stick = by.flatMap(stickOf); return !stick.length ? by : apart ? stick.map((k) => k.replace("0", "2").replace("1", "3")) : stick; }; return { c: part(c, true), ...(axisOf({ ...c, by: [on(c.by[0]), on(c.by[1])] }) ?? lies(c)) }; };
+const plainly = (c: Control, apart: boolean): Along => { const on = (by: readonly string[]) => { const stick = by.flatMap(stickOf); return !stick.length ? by : apart ? stick.map((k) => k.replace("0", "2").replace("1", "3")) : stick; }; const pad = c.by[1].map(padSign).find(Boolean); return { c: part(c, true), ...(axisOf({ ...c, by: [on(c.by[0]), on(c.by[1])] }) ?? lies(c)), ...(pad ? { pad } : {}) }; };
 
 function drawn(along: readonly Along[], input: DriveInput, easy = false): Lever {
   const kind = (e: PointerEvent) => e.pointerType === "mouse" ? "Mouse" as const : "Touch" as const, well = h("div", "dr-well"), hold = (pull: (e: PointerEvent, b: DOMRect) => void, free: (by: "Mouse" | "Touch") => void) => {
@@ -56,7 +56,7 @@ function drawn(along: readonly Along[], input: DriveInput, easy = false): Lever 
   };
   const tell = easy ? (by: readonly string[]) => letter(by, input.apart) : (by: readonly string[]) => signs(by), [first] = along;
   if (first!.c.from === 0 && (easy || !foot(first!.c))) {      // held as long as it is pressed, like a horn; in the simple way also a pedal, which goes down as a key moves it
-    const { c } = first!, b = button(short(c.label), () => {}, easy ? "dr-press dr-plain" : "dr-press"); b.dataset.signal = c.signal; b.append(...tell(c.by[1])); b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); input.pull(c.signal, 1, kind(e), easy); }; b.onlostpointercapture = (e) => input.pull(c.signal, undefined, kind(e)); return { at: b, show(v) { b.classList.toggle("dr-on", (v[c.signal] ?? 0) > .5); }, free() {} };
+    const { c } = first!, b = button(short(c.label), () => {}, easy ? "dr-press dr-plain" : "dr-press"); b.dataset.signal = c.signal; b.append(...tell(c.by[1]), ...(easy && first!.pad ? [h("kbd", "dr-pad", first!.pad)] : [])); b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); input.pull(c.signal, 1, kind(e), easy); }; b.onlostpointercapture = (e) => input.pull(c.signal, undefined, kind(e)); return { at: b, show(v) { b.classList.toggle("dr-on", (v[c.signal] ?? 0) > .5); }, free() {} };
   }
   if (along.length === 1 && first!.c.from === 0) {
     // a pedal: pressed as far as the finger is up it. For the mouse, which has no second hand, it can be held where it is

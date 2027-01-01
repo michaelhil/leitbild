@@ -1,7 +1,7 @@
 // One unmanned ground vehicle: what its two sides, its weight and the ground make of its levers, or of what it does by itself. It reads no clock, no file and no default: all it
 // knows arrives as values, and all that decides how it goes on stands in one plain record (Drive). SI units and radians; x east, y north, z up. Its own axes: ahead, left, up, from
 // the ground under its middle. Who drives it and why, camera, loads and notes are the mind's (../unmanned.ts). No vehicle is named here: a row (rows.ts) says what it has.
-import { refused, type Control, type Need, type Place, type Reading, type Run, type Setting, type Simulation, type Values } from "../../shared/simulation.ts";
+import { refused, type Control, type Need, type Place, type Reading, type Run, type Setting, type Settings, type Simulation, type Values } from "../../shared/simulation.ts";
 import { PLACE, world, type Where } from "../practice-place.ts";
 import { cameraLevers, LIST, mind, need, needsOf, OWN, readingsOf, self, switches, type Common, type Point, type Row, type Self, type State } from "../unmanned.ts";
 import { overlap, type Box } from "../wheel-loading/yard.ts";
@@ -95,6 +95,7 @@ export function vehicle(v: V, r: Vehicle, s: Drive, where: Where, table: ReturnT
     bars: (id, to) => id !== "mast" || to !== "up" ? undefined : lean() > v.mastSteep! ? "too steep here" : m.kg() ? "not with a load" : undefined,
   });
   /** The most it may carry on the ground it is on, kg. */ const soft = () => v.rough !== undefined && kind() > 1 ? v.rough : Infinity;
+  /** A gear moves nothing that is seen, so it is told. */ const set = (change: Settings) => { const was = s.set.slow; m.set(change); if (s.set.slow !== was) m.happened(s.set.slow === "on" ? `Slow gear: ${(v.top * v.slowly * 3.6).toFixed(1)} km/h at most.` : `Slow gear off: ${(v.top * 3.6).toFixed(0)} km/h at most.`); };
   const put = (id: string, to: string) => { if (s.set[id] !== to) s.set = { ...s.set, [id]: to }; };
   /** Share of all grip that scrubbing takes at a turn: all it can on the spot, little in a wide bend, where the wheels point nearly the way they go. */
   const scrubs = (turn: number) => p.scrub * Math.min(1, Math.atan2(Math.abs(turn) * r.arm * v.base, Math.abs(s.v)) / v.slides);
@@ -162,7 +163,7 @@ export function vehicle(v: V, r: Vehicle, s: Drive, where: Where, table: ReturnT
     };
   }
   return {
-    get time() { return m.now(); }, get settings() { return s.set; }, notes: () => s.notes, cannot: m.cannot, set: m.set, steer: m.steer, read, world: () => world(m.things()),
+    get time() { return m.now(); }, get settings() { return s.set; }, notes: () => s.notes, cannot: m.cannot, set, steer: m.steer, read, world: () => world(m.things()),
     go(seconds) { for (s.due += seconds; s.due >= STEP - 1e-9; s.due -= STEP) tick(); if (!Number.isFinite(s.x + s.y + s.z + s.yaw + s.v + s.turn + s.used + s.pan + s.tilt)) throw new Error("the simulation lost its numbers"); },
     /* what is left of a step is added, so that the picture does not judder */ place: () => ({ ...place(), x: s.x + s.v * Math.cos(s.yaw) * s.due, y: s.y + s.v * Math.sin(s.yaw) * s.due, yaw: s.yaw + s.turn * s.due }),
     /** Goes there and stands; the newest will counts. The host's and the tests' word, not a person's. */
