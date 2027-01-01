@@ -100,9 +100,11 @@ says_what_is() {
   say "Unit: user $(unit_user). Folder: $(folder_user), $(stat -c %a "$FOLDER"). Process: user $(stat -c %U "/proc/$(pid)")."
 }
 
+# What a unit says: its comments and empty lines count for nothing.
+says_of_unit() { grep -vE '^[[:space:]]*([#;]|$)'; }
 live_carries_it() {
   local carried=$CURRENT/apps/leitbild/deploy/$SERVICE
-  if ! unit_with "$NEW" | diff -u "$carried" - ; then
+  if ! diff -u <(says_of_unit < "$carried") <(unit_with "$NEW" | says_of_unit); then
     die "the live release's own unit is another one than this would make (above): release the change first, and see that nothing else in the unit differs"
   fi
 }

@@ -215,6 +215,23 @@ test('the Host has a user of its own, and the scripts for the server can be read
   }
 })
 
+test('host-own-user.sh takes the unit of a server that was set up before, and no unit in which anything else differs', async () => {
+  const directory = await mkdtemp(resolve(tmpdir(), 'leitbild-own-user-')), deploy = resolve(workspaceRoot, 'apps/leitbild/deploy')
+  try {
+    const carried = await readFile(resolve(deploy, 'leitbild-host.service'), 'utf8'), script = await readFile(resolve(deploy, 'host-own-user.sh'), 'utf8')
+    const before = carried.replace(/^#.*\n/gm, '').replace('User=leitbild-host\nGroup=leitbild-host', 'User=leitbild\nGroup=leitbild')
+    await mkdir(resolve(directory, 'apps/leitbild/deploy'), { recursive: true })
+    await writeFile(resolve(directory, 'apps/leitbild/deploy/leitbild-host.service'), carried)
+    await writeFile(resolve(directory, 'functions.sh'), script.slice(0, script.indexOf('case "${1:-}" in')))
+    for (const [unit, code] of [[before, 0], [before.replace(/^MemoryMax=.*$/m, 'MemoryMax=9G'), 1]] as const) {
+      await writeFile(resolve(directory, 'unit'), unit)
+      const shell = Bun.spawn([bash, '-c', 'at=$PWD; . ./functions.sh; CURRENT=$at UNIT=$at/unit; cd "$at"; live_carries_it'], { cwd: directory, stdout: 'pipe', stderr: 'pipe' })
+      expect(await new Response(shell.stderr).text()).toMatch(code === 0 ? /^$/ : /nothing was changed/)
+      expect(await shell.exited).toBe(code)
+    }
+  } finally { await rm(directory, { recursive: true, force: true }) }
+})
+
 test('Planning service keeps its writer and internal routing boundaries explicit', async () => {
   const read = (path: string) => Bun.file(resolve(workspaceRoot, 'apps/leitbild/deploy', path)).text()
   const unit = await read('leitbild-planning.service')
