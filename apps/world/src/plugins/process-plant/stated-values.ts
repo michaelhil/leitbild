@@ -1,8 +1,8 @@
-import { processPlantPwrReferenceModelRef } from './plant-definitions.ts'
-import type { PlantGraphSpec } from './graph/index.ts'
-import type { ProcessPlantProtectionConfig } from './runtime/ic/control-protection-model.ts'
-import { referenceCoolantPump } from './specs/reference-coolant-pump.ts'
-import { referenceSetpoints, statedIdMatches, statedKeyMatches, type StatedAddress, type StatedValue, type StatedValues } from './specs/reference-setpoints.ts'
+import { processPlantPwrReferenceModelRef } from '../../engines/plant/laws/plant-definitions.ts'
+import type { PlantGraphSpec } from '../../engines/plant/laws/graph/index.ts'
+import type { ProcessPlantProtectionConfig } from '../../engines/plant/laws/runtime/ic/control-protection-model.ts'
+import { referenceCoolantPump } from '../../engines/plant/laws/specs/reference-coolant-pump.ts'
+import { referenceSetpoints, statedIdMatches, statedKeyMatches, type StatedAddress, type StatedValue, type StatedValues } from '../../engines/plant/laws/specs/reference-setpoints.ts'
 
 /**
  * Stated values (component library programme, step 8): the numbers of a model that are stated once, with a class and

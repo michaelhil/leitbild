@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { variablePathSchema, type VariablePath } from '../graph/index.ts'
-import type { ProcessPlantRuntime, ProcessPlantVariableSnapshot } from '../runtime/model.ts'
-import type { ProcessPlantVariableHandle } from '../runtime/variable-table.ts'
+import { variablePathSchema, type VariablePath } from '../../../engines/plant/laws/graph/index.ts'
+import type { ProcessPlantRuntime, ProcessPlantVariableSnapshot } from '../../../engines/plant/laws/runtime/model.ts'
+import type { ProcessPlantVariableHandle } from '../../../engines/plant/laws/runtime/variable-table.ts'
 
 export interface ProcessPlantTelemetryPoint {
   readonly elapsedMs: number

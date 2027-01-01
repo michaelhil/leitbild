@@ -41,7 +41,7 @@ const runtimeReachedFrom = (entry: string): ReadonlyArray<string> =>
 
 describe('the plant simulator stays off the pages', () => {
   test('the walk finds the runtime where it is: World\'s derivation of a Plant\'s controls loads it', () => {
-    expect(runtimeReachedFrom('plugins/process-plant/operations/controls.ts').length).toBeGreaterThan(0)
+    expect(runtimeReachedFrom('engines/plant/laws/operations/controls.ts').length).toBeGreaterThan(0)
   })
 
   for (const [page, entry] of Object.entries(pages)) {

@@ -2,9 +2,9 @@ import { z } from 'zod'
 import { planningProjectionInputSchema, type PlanningFact, type PlanningFactBasis, type PlanningSubject } from '@leitbild/contracts'
 import { planningProjectionCapability } from '../../simulation/planning-facts.ts'
 import type { IsoTimestamp } from '../../core/model/time.ts'
-import type { ProcessPlantRuntimeInstance } from './runtime-instance.ts'
-import { variablePathSchema } from './graph/model.ts'
-import { isInjectedFault, processPlantSignalQuality } from './signals.ts'
+import type { ProcessPlantRuntimeInstance } from '../../engines/plant/laws/runtime-instance.ts'
+import { variablePathSchema } from '../../engines/plant/laws/graph/model.ts'
+import { isInjectedFault, processPlantSignalQuality } from '../../engines/plant/laws/signals.ts'
 
 export const processPlantPlanningCapability = planningProjectionCapability('world.process-plant.planning-basis')
 const locator = (plantId: string, componentId: string): string => `process-plant/${encodeURIComponent(plantId)}/${encodeURIComponent(componentId)}`

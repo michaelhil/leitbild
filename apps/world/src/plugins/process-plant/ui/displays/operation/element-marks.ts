@@ -1,6 +1,6 @@
 import type { ObjectId, SceneId } from '../../../../../core/model/index.ts'
 import type { PluginElementMarks } from '../../../../../core/plugins/protocol.ts'
-import type { ProcessPlantProposal } from '../../../operations/proposals.ts'
+import type { ProcessPlantProposal } from '../../../../../engines/plant/laws/operations/proposals.ts'
 import { operationClient, type OperationClient } from './operation-client.ts'
 
 // What a drawing in the display window marks on the Plant's items (plan v5

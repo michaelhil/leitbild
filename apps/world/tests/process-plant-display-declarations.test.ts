@@ -14,9 +14,9 @@ import {
   type PlantGraphSpec,
   type ProcessGraphPresentation,
 } from '../src/plugins/process-plant/index.ts'
-import { component, connect, plantGraph } from '../src/plugins/process-plant/graph/builder.ts'
-import { aspect } from '../src/plugins/process-plant/graph/semantics.ts'
-import { aspectStateWords } from '../src/plugins/process-plant/operations/controls.ts'
+import { component, connect, plantGraph } from '../src/engines/plant/laws/graph/builder.ts'
+import { aspect } from '../src/engines/plant/laws/graph/semantics.ts'
+import { aspectStateWords } from '../src/engines/plant/laws/operations/controls.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

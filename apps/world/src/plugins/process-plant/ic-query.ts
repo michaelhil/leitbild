@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import type { PluginRuntimeQuery } from '../../simulation/protocol.ts'
-import { processPlantIcRuleClassSchema, type ProcessPlantIcLifecycleState, type ProcessPlantIcRuleCatalogEntry, type ProcessPlantIcSnapshot } from './runtime/index.ts'
-import type { ProcessPlantRuntimeInstance } from './runtime-instance.ts'
-import { failure, paginateProcessPlantSearch, plantQuerySchema, requirePlant } from './queries/common.ts'
+import { processPlantIcRuleClassSchema, type ProcessPlantIcLifecycleState, type ProcessPlantIcRuleCatalogEntry, type ProcessPlantIcSnapshot } from '../../engines/plant/laws/runtime/index.ts'
+import type { ProcessPlantRuntimeInstance } from '../../engines/plant/laws/runtime-instance.ts'
+import { failure, paginateProcessPlantSearch, plantQuerySchema, requirePlant } from '../../engines/plant/laws/queries/common.ts'
 
 export const processPlantIcQueryKinds = [
   'world.process-plant.ic.status',

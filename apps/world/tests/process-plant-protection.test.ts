@@ -9,9 +9,9 @@ import {
   type ProcessPlantIcConfig,
   type VariablePath,
 } from '../src/plugins/process-plant/index.ts'
-import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
-import { validateProcessPlantControlWrite } from '../src/plugins/process-plant/control-write-validation.ts'
-import { icThresholdsForSignal } from '../src/plugins/process-plant/ic/thresholds.ts'
+import { resolveProcessPlantSignalBinding } from '../src/engines/plant/laws/signals.ts'
+import { validateProcessPlantControlWrite } from '../src/engines/plant/laws/control-write-validation.ts'
+import { icThresholdsForSignal } from '../src/engines/plant/laws/ic/thresholds.ts'
 import { guardPlantTests, PLANT_HANG_GUARD_MS } from './plant-hang-guard.ts'
 
 guardPlantTests()

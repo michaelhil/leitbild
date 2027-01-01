@@ -1,11 +1,11 @@
 import { afterAll, describe, expect, test } from 'bun:test'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { compileProcessPlant } from '../src/plugins/process-plant/plant-compiler.ts'
-import { ld01UnitArtifactEnv, resolveLd01UnitArtifact } from '../src/plugins/process-plant/engine/artifact.ts'
-import { ld01UnitAdvanceLimitS } from '../src/plugins/process-plant/engine/child.ts'
-import { connectNativeProcessPlantEngine, type NativeAdvanceReceipt, type NativeProcessPlantEngine } from '../src/plugins/process-plant/engine/native-engine.ts'
-import type { VariablePath } from '../src/plugins/process-plant/graph/index.ts'
+import { compileProcessPlant } from '../src/engines/plant/laws/plant-compiler.ts'
+import { ld01UnitArtifactEnv, resolveLd01UnitArtifact } from '../src/engines/plant/laws/engine/artifact.ts'
+import { ld01UnitAdvanceLimitS } from '../src/engines/plant/laws/engine/child.ts'
+import { connectNativeProcessPlantEngine, type NativeAdvanceReceipt, type NativeProcessPlantEngine } from '../src/engines/plant/laws/engine/native-engine.ts'
+import type { VariablePath } from '../src/engines/plant/laws/graph/index.ts'
 
 // NOT-EVIDENCE, ignored by default: the native engine against the real `ld01-unit` of the artifact
 // LD01_UNIT_ARTIFACT names (a local r4b artifact, never production). It runs only when LD01_UNIT_REAL_RECEIPTS

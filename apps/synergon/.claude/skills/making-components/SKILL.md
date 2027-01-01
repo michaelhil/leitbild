@@ -17,7 +17,7 @@ component as a **card**, built from its facts and its model. The example is `rea
 names it, not before. How the tools behave where they do not say so is in `traps.md`, beside this file, by step.
 
 - `<id>`: what the trade calls it, with hyphens (`medium-voltage-breaker`). No general word (`motor`), no name that
-  Leitbild's plant simulation has (`H/apps/world/src/plugins/process-plant/library`).
+  Leitbild's plant simulation has (`H/apps/world/src/engines/plant/laws/library`).
 - **One machine, one component.** Its motor and its seals are parts inside it (the rule: `H/packages/components/GUIDE.md`, "Shared components").
 - `H`: your worktree of the house, the repository both apps live in (main checkout `ChatGPT/Leitbild`): Synergon is
   `H/apps/synergon`, the facts are in `H/packages/components`. On a branch of its own, `bun install` once at its root; commit in

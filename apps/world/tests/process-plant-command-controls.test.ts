@@ -6,10 +6,10 @@ import {
   processPlantComponentRegistry,
 } from '../src/plugins/process-plant/index.ts'
 import { processPlantCapabilities } from '../src/plugins/process-plant/capabilities.ts'
-import { plantControlsFor } from '../src/plugins/process-plant/operations/controls.ts'
-import type { ListedItem, ListedReset } from '../src/plugins/process-plant/operations/instance-ports.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
-import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
+import { plantControlsFor } from '../src/engines/plant/laws/operations/controls.ts'
+import type { ListedItem, ListedReset } from '../src/engines/plant/laws/operations/instance-ports.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/engines/plant/laws/runtime-instance.ts'
+import { resolveProcessPlantSignalBinding } from '../src/engines/plant/laws/signals.ts'
 
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'command-controls', loopCount: 4 }))
 const capability = processPlantCapabilities.find(row => row.id === 'world.process-plant.controls.list')!

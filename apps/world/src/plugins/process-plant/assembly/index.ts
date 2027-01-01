@@ -1,1 +1,1 @@
-export * from './pwr-reference-assembly.ts'
+export * from '../../../engines/plant/laws/assembly/pwr-reference-assembly.ts'

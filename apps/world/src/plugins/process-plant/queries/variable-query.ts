@@ -1,13 +1,13 @@
 import { z } from 'zod'
 import { idSchema, matchesLiteralSearch } from '../../../core/model/index.ts'
 import type { PluginRuntimeQuery } from '../../../simulation/protocol.ts'
-import type { VariablePath } from '../graph/index.ts'
-import { processQuantitySchema, variableDisciplineSchema, variablePathSchema } from '../graph/index.ts'
-import type { ProcessPlantVariableSnapshot } from '../runtime/index.ts'
-import type { ProcessPlantRuntimeInstance } from '../runtime-instance.ts'
-import { isInjectedFault } from '../signals.ts'
+import type { VariablePath } from '../../../engines/plant/laws/graph/index.ts'
+import { processQuantitySchema, variableDisciplineSchema, variablePathSchema } from '../../../engines/plant/laws/graph/index.ts'
+import type { ProcessPlantVariableSnapshot } from '../../../engines/plant/laws/runtime/index.ts'
+import type { ProcessPlantRuntimeInstance } from '../../../engines/plant/laws/runtime-instance.ts'
+import { isInjectedFault } from '../../../engines/plant/laws/signals.ts'
 import { rejectCapabilityTarget } from '../../../simulation/capability-rejection.ts'
-import { capabilityTargetNotFound, paginateProcessPlantSearch, processPlantSearchPaginationShape, requirePlant } from './common.ts'
+import { capabilityTargetNotFound, paginateProcessPlantSearch, processPlantSearchPaginationShape, requirePlant } from '../../../engines/plant/laws/queries/common.ts'
 
 export const variablesReadQuerySchema = z.object({
   plantId: idSchema,

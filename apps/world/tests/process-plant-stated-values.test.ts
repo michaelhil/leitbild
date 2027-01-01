@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 import { body, COMMON, read, show } from '@shared/components'
 import { compileProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
-import { processPlantLibraryRoot } from '../src/plugins/process-plant/runtime/kind-defaults.ts'
+import { processPlantLibraryRoot } from '../src/engines/plant/laws/runtime/kind-defaults.ts'
 import { processPlantReadRecord } from '../src/plugins/process-plant/read-record.ts'
 import { statedOrderFindings, statedValuesFor, valuesAt } from '../src/plugins/process-plant/stated-values.ts'
 import { shippedScenes } from '../src/scenes/definitions.ts'
 import { builtinFeaturedSceneDefinitionsFor } from '../src/scenes/featured.ts'
-import { referenceCoolantPump } from '../src/plugins/process-plant/specs/reference-coolant-pump.ts'
-import { referenceSetpoints, setpoint } from '../src/plugins/process-plant/specs/reference-setpoints.ts'
-import { pwrReferenceTemplate, withStatedComponentValues } from '../src/plugins/process-plant/specs/pwr-reference-template.ts'
-import rawTemplate from '../src/plugins/process-plant/specs/pwr-reference-template.graph.json'
+import { referenceCoolantPump } from '../src/engines/plant/laws/specs/reference-coolant-pump.ts'
+import { referenceSetpoints, setpoint } from '../src/engines/plant/laws/specs/reference-setpoints.ts'
+import { pwrReferenceTemplate, withStatedComponentValues } from '../src/engines/plant/laws/specs/pwr-reference-template.ts'
+import rawTemplate from '../src/engines/plant/laws/specs/pwr-reference-template.graph.json'
 
 // Component library programme, step 8: the reference PWR's trip, relief and actuation setpoints are stated once each,
 // with the class "decided" and evidence, read from there by the graph and the automation, and ordered; the read record

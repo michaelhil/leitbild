@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
-import { compilePlantGraph } from '../src/plugins/process-plant/graph/compiler.ts'
-import { processPlantComponentRegistry } from '../src/plugins/process-plant/graph/component-registry.ts'
-import { bindLd01TagMap, convertLd01Channel, ld01ChannelIdOf, ld01CommandSchema, type Ld01Channel } from '../src/plugins/process-plant/engine/tag-map.ts'
-import { principalCircuits } from '../src/plugins/process-plant/equipment/circuits.ts'
+import { compilePlantGraph } from '../src/engines/plant/laws/graph/compiler.ts'
+import { processPlantComponentRegistry } from '../src/engines/plant/laws/graph/component-registry.ts'
+import { bindLd01TagMap, convertLd01Channel, ld01ChannelIdOf, ld01CommandSchema, type Ld01Channel } from '../src/engines/plant/laws/engine/tag-map.ts'
+import { principalCircuits } from '../src/engines/plant/laws/equipment/circuits.ts'
 import { compileOperatingGraph } from './reference-design-operating-graph'
 import { elec, ic, packet, unitOf } from './reference-design-operating-graph.fixture'
 

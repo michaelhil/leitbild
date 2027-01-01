@@ -1,13 +1,13 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import ts from 'typescript'
-import { processPlantComponentDefinitions } from './graph/component-registry.ts'
+import { processPlantComponentDefinitions } from '../../engines/plant/laws/graph/component-registry.ts'
 
 /**
- * What the read record (read-record.ts) learns from this plugin's own source, parsed with the TypeScript compiler, not
+ * What the read record (read-record.ts) learns from the source of the plant's laws, parsed with the TypeScript compiler, not
  * run: where each code default of the parameter helpers is and which kind it serves, where each schema default is,
  * which file defines each kind, and which file defines each I&C entry. It finds a default in a branch no run takes.
- * Sites are file and line under the plugin; the committed record keeps only the file.
+ * Sites are file and line under the folder of the laws; the committed record keeps only the file.
  */
 
 export type Site = { readonly file: string; readonly line: number }
@@ -49,7 +49,7 @@ export interface PluginSourceScan {
   readonly ids: ReadonlyArray<IdSite>
 }
 
-const pluginDir = import.meta.dir
+const lawsDir = join(import.meta.dir, '../../engines/plant/laws')
 const helperFile = 'runtime/component-helpers.ts'
 const icFile = /^specs\/reference-ic-[^/]+\.ts$/u
 const libraryHelper = 'libraryParameterNumber', kindDefaultHelper = 'kindDefault', kindDefaultsSource = 'runtime/kind-defaults.ts'
@@ -402,8 +402,8 @@ export const pluginSourceScan = (): PluginSourceScan => {
   const allKeys = new Set([...parameterKeys.values()].flatMap(keys => [...keys]))
   const helpers: HelperSite[] = [], ids: IdSite[] = []
   const schemaDefaults = new Map<string, Site[]>(), kindFiles = new Map<string, string[]>()
-  for (const file of [...new Bun.Glob('**/*.ts').scanSync({ cwd: pluginDir })].map(path => path.replaceAll('\\', '/')).filter(path => !path.endsWith('.test.ts')).sort()) {
-    const text = readFileSync(join(pluginDir, file), 'utf8')
+  for (const file of [...new Bun.Glob('**/*.ts').scanSync({ cwd: lawsDir })].map(path => path.replaceAll('\\', '/')).filter(path => !path.endsWith('.test.ts')).sort()) {
+    const text = readFileSync(join(lawsDir, file), 'utf8')
     if (file === helperFile || file === kindDefaultsSource) continue
     const [unseen] = unseenDefaults(text, allKeys)
     if (unseen !== undefined) throw new Error(`${file}:${unseen.line}: ${unseen.why}`)

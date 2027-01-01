@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { CompiledComponent } from '../src/plugins/process-plant/graph/index.ts'
+import type { CompiledComponent } from '../src/engines/plant/laws/graph/index.ts'
 import { pluginSourceScan } from '../src/plugins/process-plant/read-record-scan.ts'
-import { kindDefault, kindDefaultsFile, kindDefaultsOf, libraryName, processPlantKindDefaults } from '../src/plugins/process-plant/runtime/kind-defaults.ts'
-import { libraryParameterNumber } from '../src/plugins/process-plant/runtime/component-helpers.ts'
+import { kindDefault, kindDefaultsFile, kindDefaultsOf, libraryName, processPlantKindDefaults } from '../src/engines/plant/laws/runtime/kind-defaults.ts'
+import { libraryParameterNumber } from '../src/engines/plant/laws/runtime/component-helpers.ts'
 
 // Component library programme, step 8: the kinds' code defaults that are one number per kind and key live in the
 // plant library (library/<kind>/defaults.toml), with class and evidence; the solver reads them there by kind.
 
-const plugin = join(import.meta.dir, '../src/plugins/process-plant')
+const laws = join(import.meta.dir, '../src/engines/plant/laws')
 
 describe('kind defaults in the plant library', () => {
   test('every default is one finite number in its kind\'s defaults file, with evidence', () => {
@@ -29,7 +29,7 @@ describe('kind defaults in the plant library', () => {
       // refuses a component whose kind has none.
       const missing = site.kinds.length > 0 ? site.kinds.filter(kind => !kindDefaultsOf(kind).has(site.key)) : site.candidates.some(kind => kindDefaultsOf(kind).has(site.key)) ? [] : site.candidates
       expect(missing.length === 0 ? site.key : `${site.file}:${site.line} ${site.key}: ${missing.join(', ')} have none`).toBe(site.key)
-      expect(readFileSync(join(plugin, site.file), 'utf8').split('\n')[site.line - 1]).toMatch(/libraryParameterNumber\(|kindDefault\(/u)
+      expect(readFileSync(join(laws, site.file), 'utf8').split('\n')[site.line - 1]).toMatch(/libraryParameterNumber\(|kindDefault\(/u)
     }
     // A number written as a default in code for a kind is not in that kind's library too; for a call the scan cannot
     // attribute, not in the library of every kind it may serve.

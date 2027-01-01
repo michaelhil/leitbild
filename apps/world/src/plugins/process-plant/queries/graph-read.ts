@@ -1,10 +1,10 @@
 import { z } from 'zod'
 import { idSchema } from '../../../core/model/index.ts'
-import type { CompiledPlantGraph, CompiledProcessLink, ComponentId } from '../graph/index.ts'
-import { downstreamLinks, linkCarrier, upstreamLinks } from '../graph/index.ts'
-import { equipmentSuggestions } from '../equipment/items.ts'
+import type { CompiledPlantGraph, CompiledProcessLink, ComponentId } from '../../../engines/plant/laws/graph/index.ts'
+import { downstreamLinks, linkCarrier, upstreamLinks } from '../../../engines/plant/laws/graph/index.ts'
+import { equipmentSuggestions } from '../../../engines/plant/laws/equipment/items.ts'
 import { rejectCapabilityInput } from '../../../simulation/capability-rejection.ts'
-import { capabilityTargetNotFound, paginateProcessPlantSearch, processPlantSearchPaginationShape } from './common.ts'
+import { capabilityTargetNotFound, paginateProcessPlantSearch, processPlantSearchPaginationShape } from '../../../engines/plant/laws/queries/common.ts'
 
 // The compiled graph of a 4-loop PWR is about 0.8 MB of JSON, nearly all of it
 // component parameters and variable descriptors; its connections alone are

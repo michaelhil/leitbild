@@ -4,17 +4,17 @@
 // read from the plugin's catalog, its actions and the plants its reference model makes; nothing is written down twice.
 import { z } from 'zod'
 import type { PluginAnswers, PluginRole } from '../../core/plugins/protocol.ts'
-import { pwrReferenceParametersSchema } from './assembly/pwr-reference-assembly.ts'
-import { processPlantActions } from './actions.ts'
-import { processPlantAiOperationSchema, processPlantCoolingWaterSchema, processPlantStartOverridesSchema } from './config.ts'
-import { processPlantPluginId } from './model.ts'
-import { compileProcessPlant } from './plant-compiler.ts'
+import { pwrReferenceParametersSchema } from '../../engines/plant/laws/assembly/pwr-reference-assembly.ts'
+import { processPlantActions } from '../../engines/plant/laws/actions.ts'
+import { processPlantAiOperationSchema, processPlantCoolingWaterSchema, processPlantStartOverridesSchema } from '../../engines/plant/laws/config.ts'
+import { processPlantPluginId } from '../../engines/plant/laws/model.ts'
+import { compileProcessPlant } from '../../engines/plant/laws/plant-compiler.ts'
 import {
   processPlantDefinitionCatalog,
   processPlantPwrFullPowerOperatingPointRef,
   processPlantPwrReferenceAutomationRef,
   processPlantPwrReferenceModelRef,
-} from './plant-definitions.ts'
+} from '../../engines/plant/laws/plant-definitions.ts'
 
 /** The role of a plant of the reference model. */
 export const PLANT = 'power-plant'

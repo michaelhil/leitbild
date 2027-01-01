@@ -14,19 +14,19 @@ import {
   type ProcessSignalBinding,
   type VariablePath,
 } from '../src/plugins/process-plant/index.ts'
-import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
+import { resolveProcessPlantSignalBinding } from '../src/engines/plant/laws/signals.ts'
 import {
   declaredController,
   derivePlantControls,
   offeredOption,
   type ItemControls,
   type OfferedControl,
-} from '../src/plugins/process-plant/operations/controls.ts'
-import { optionStanding, ruleStatesFrom } from '../src/plugins/process-plant/operations/control-standing.ts'
-import { protectionHoldRefusal, throttledUnder } from '../src/plugins/process-plant/operations/command-guard.ts'
-import { itemCarrier, offVerb, operationConsequence } from '../src/plugins/process-plant/operations/consequence.ts'
+} from '../src/engines/plant/laws/operations/controls.ts'
+import { optionStanding, ruleStatesFrom } from '../src/engines/plant/laws/operations/control-standing.ts'
+import { protectionHoldRefusal, throttledUnder } from '../src/engines/plant/laws/operations/command-guard.ts'
+import { itemCarrier, offVerb, operationConsequence } from '../src/engines/plant/laws/operations/consequence.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
-import { operatorControllerBindings } from '../src/plugins/process-plant/graph/valve-controller.ts'
+import { operatorControllerBindings } from '../src/engines/plant/laws/graph/valve-controller.ts'
 
 guardPlantTests()
 

@@ -7,12 +7,12 @@ import {
   createPwrReferencePlantDefinition,
   type ProcessPlantIcSnapshot,
 } from '../src/plugins/process-plant/index.ts'
-import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
-import { actuationHold, againstActuation, protectionHoldRefusal, throttledUnder, validateOperatorWrite } from '../src/plugins/process-plant/operations/command-guard.ts'
-import { compileResolvedProcessPlant } from '../src/plugins/process-plant/plant-compiler.ts'
-import { processPlantComponentRegistry } from '../src/plugins/process-plant/graph/component-registry.ts'
-import { minimumFeedFlowKgPerS } from '../src/plugins/process-plant/specs/reference-ic-safety-functions.ts'
-import { processPlantAutomationDigest } from '../src/plugins/process-plant/evidence-frame.ts'
+import { resolveProcessPlantSignalBinding } from '../src/engines/plant/laws/signals.ts'
+import { actuationHold, againstActuation, protectionHoldRefusal, throttledUnder, validateOperatorWrite } from '../src/engines/plant/laws/operations/command-guard.ts'
+import { compileResolvedProcessPlant } from '../src/engines/plant/laws/plant-compiler.ts'
+import { processPlantComponentRegistry } from '../src/engines/plant/laws/graph/component-registry.ts'
+import { minimumFeedFlowKgPerS } from '../src/engines/plant/laws/specs/reference-ic-safety-functions.ts'
+import { processPlantAutomationDigest } from '../src/engines/plant/laws/evidence-frame.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

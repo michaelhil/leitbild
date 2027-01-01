@@ -4,22 +4,22 @@ import { existsSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { assembly, check, digest, read, show } from '@shared/components'
-import { processPlantComponentDefinitions } from '../src/plugins/process-plant/graph/component-registry.ts'
-import { ld01UnitArtifactEnv } from '../src/plugins/process-plant/engine/artifact.ts'
+import { processPlantComponentDefinitions } from '../src/engines/plant/laws/graph/component-registry.ts'
+import { ld01UnitArtifactEnv } from '../src/engines/plant/laws/engine/artifact.ts'
 import { builtinPlantDefinitions, handWrittenLibraryFile, plantFiles, plantFolder, plantLibraryFiles } from '../src/plugins/process-plant/library.ts'
-import { kindDefaultsFile, libraryName, processPlantLibraryRoot } from '../src/plugins/process-plant/runtime/kind-defaults.ts'
+import { kindDefaultsFile, libraryName, processPlantLibraryRoot } from '../src/engines/plant/laws/runtime/kind-defaults.ts'
 import { processPlantReadRecord, readRecordFullText, readRecordText } from '../src/plugins/process-plant/read-record.ts'
 import { helperCalls, pluginSourceScan, renamedHelperUses, unseenDefaults } from '../src/plugins/process-plant/read-record-scan.ts'
-import { kindDefault, kindDefaultsOf } from '../src/plugins/process-plant/runtime/kind-defaults.ts'
-import { compileResolvedProcessPlant } from '../src/plugins/process-plant/plant-compiler.ts'
-import { nativeUnitComponentRegistry } from '../src/plugins/process-plant/graph/native-unit-component-definitions.ts'
-import { createPwrReferencePlantDefinition } from '../src/plugins/process-plant/plant-definitions.ts'
-import { componentBehaviorDefinitions, componentInitialReconciliationDefinitions } from '../src/plugins/process-plant/runtime/behaviors/index.ts'
-import { componentInitialValueDefinitions } from '../src/plugins/process-plant/runtime/component-initial-values.ts'
+import { kindDefault, kindDefaultsOf } from '../src/engines/plant/laws/runtime/kind-defaults.ts'
+import { compileResolvedProcessPlant } from '../src/engines/plant/laws/plant-compiler.ts'
+import { nativeUnitComponentRegistry } from '../src/engines/plant/laws/graph/native-unit-component-definitions.ts'
+import { createPwrReferencePlantDefinition } from '../src/engines/plant/laws/plant-definitions.ts'
+import { componentBehaviorDefinitions, componentInitialReconciliationDefinitions } from '../src/engines/plant/laws/runtime/behaviors/index.ts'
+import { componentInitialValueDefinitions } from '../src/engines/plant/laws/runtime/component-initial-values.ts'
 import { worldPlugins } from '../src/app-assembly.ts'
 import type { CompiledScene } from '../src/core/model/compiled-scene.ts'
 import { compileScene } from '../src/core/scenes/compile.ts'
-import { processPlantIdForObject } from '../src/plugins/process-plant/model.ts'
+import { processPlantIdForObject } from '../src/engines/plant/laws/model.ts'
 import { createDirectRoutingAdapter } from '../src/routing/direct-adapter.ts'
 import { builtinScenes } from '../src/scenes/definitions.ts'
 import { compileOperatingGraph } from '../scripts/reference-design-operating-graph'
@@ -30,7 +30,7 @@ import { elec, ic, packet } from '../scripts/reference-design-operating-graph.fi
 // class, an LD-01 Plant is described from its artifact and takes nothing from outside it, and a second root of hand
 // parts adds to a generated kind.
 
-const plugin = join(import.meta.dir, '../src/plugins/process-plant')
+const laws = join(import.meta.dir, '../src/engines/plant/laws')
 /** World's shipped scenes, compiled: the plants they play. */
 const shipped = await Promise.all(builtinScenes.map(scene => compileScene(scene, worldPlugins, { routing: createDirectRoutingAdapter() })))
 /** The shipped scenes with each plant's operating point changed. */
@@ -64,9 +64,9 @@ const reference = (loopCount: number, operatingPoint: Record<string, unknown> = 
 describe('the plant library', () => {
   test('the committed files are a fresh generation', () => {
     const files = plantLibraryFiles(shipped)
-    const committed = [...new Bun.Glob('{library,read-records}/**/*').scanSync({ cwd: plugin, onlyFiles: true })].map(path => path.replaceAll('\\', '/')).filter(path => !handWrittenLibraryFile(path)).sort()
+    const committed = [...new Bun.Glob('{library,read-records}/**/*').scanSync({ cwd: laws, onlyFiles: true })].map(path => path.replaceAll('\\', '/')).filter(path => !handWrittenLibraryFile(path)).sort()
     expect(committed).toEqual([...files.keys()])
-    for (const [path, text] of files) expect(readFileSync(join(plugin, path), 'utf8') === text ? path : `${path} differs; run bun scripts/process-plant/plant-library.ts`).toBe(path)
+    for (const [path, text] of files) expect(readFileSync(join(laws, path), 'utf8') === text ? path : `${path} differs; run bun scripts/process-plant/plant-library.ts`).toBe(path)
   }, 120_000)
 
   test('it holds one component per registry kind and checks clean in the shared package', () => {

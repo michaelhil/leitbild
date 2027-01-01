@@ -9,9 +9,9 @@ import {
   type ProcessSignalTagId,
   type VariablePath,
 } from '../src/plugins/process-plant/index.ts'
-import { validateProcessPlantControlWrite } from '../src/plugins/process-plant/control-write-validation.ts'
-import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
-import { derivePlantControls, offeredOption } from '../src/plugins/process-plant/operations/controls.ts'
+import { validateProcessPlantControlWrite } from '../src/engines/plant/laws/control-write-validation.ts'
+import { resolveProcessPlantSignalBinding } from '../src/engines/plant/laws/signals.ts'
+import { derivePlantControls, offeredOption } from '../src/engines/plant/laws/operations/controls.ts'
 import {
   CLOSED_PROPOSALS_KEPT,
   PROPOSAL_EXTENSION_MS,
@@ -29,7 +29,7 @@ import {
   type ProposalClock,
   type ProposalPorts,
   type ProposeRequest,
-} from '../src/plugins/process-plant/operations/proposals.ts'
+} from '../src/engines/plant/laws/operations/proposals.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

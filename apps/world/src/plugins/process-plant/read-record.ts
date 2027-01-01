@@ -1,20 +1,20 @@
-import { kindDefaultsFile, kindDefaultsOf, libraryName } from './runtime/kind-defaults.ts'
+import { kindDefaultsFile, kindDefaultsOf, libraryName } from '../../engines/plant/laws/runtime/kind-defaults.ts'
 import { CLASSES } from '@shared/components'
 import { statedOrderFindings, statedValueAt, statedValuesFor, type OrderFinding } from './stated-values.ts'
-import type { StatedValue } from './specs/reference-setpoints.ts'
+import type { StatedValue } from '../../engines/plant/laws/specs/reference-setpoints.ts'
 import { readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import type { z } from 'zod'
-import type { ProcessPlantDefinition } from './config.ts'
-import type { CompiledPlantGraph, ComponentDefinition, ComponentKind } from './graph/index.ts'
-import { compilePlantGraph } from './graph/compiler.ts'
-import { processPlantComponentRegistry } from './graph/component-registry.ts'
-import { compileProcessPlant, type CompiledProcessPlant } from './plant-compiler.ts'
-import { resolveProcessPlantAutomation, resolveProcessPlantModel, resolveProcessPlantOperatingPoint } from './plant-definitions.ts'
-import { runsOnNativeEngine } from './engine/port.ts'
+import type { ProcessPlantDefinition } from '../../engines/plant/laws/config.ts'
+import type { CompiledPlantGraph, ComponentDefinition, ComponentKind } from '../../engines/plant/laws/graph/index.ts'
+import { compilePlantGraph } from '../../engines/plant/laws/graph/compiler.ts'
+import { processPlantComponentRegistry } from '../../engines/plant/laws/graph/component-registry.ts'
+import { compileProcessPlant, type CompiledProcessPlant } from '../../engines/plant/laws/plant-compiler.ts'
+import { resolveProcessPlantAutomation, resolveProcessPlantModel, resolveProcessPlantOperatingPoint } from '../../engines/plant/laws/plant-definitions.ts'
+import { runsOnNativeEngine } from '../../engines/plant/laws/engine/port.ts'
 import { idSites, pluginSourceScan, type Site } from './read-record-scan.ts'
-import { observeCodeDefaults } from './runtime/component-helpers.ts'
-import { createProcessPlantRuntime } from './runtime/runtime.ts'
+import { observeCodeDefaults } from '../../engines/plant/laws/runtime/component-helpers.ts'
+import { createProcessPlantRuntime } from '../../engines/plant/laws/runtime/runtime.ts'
 
 /**
  * The read record of one compiled Plant (component library programme, step 7): the numbers of its model, its I&C and
@@ -71,7 +71,8 @@ export interface ReadRecord {
 }
 
 
-const pluginDir = import.meta.dir
+/** The plant's laws, whose files the record names. */
+const lawsDir = join(import.meta.dir, '../../engines/plant/laws')
 const helpers = 'runtime/component-helpers.ts'
 
 type Seen = { readonly path: string; readonly present: boolean; readonly site?: Site }
@@ -83,7 +84,7 @@ const topFrame = (): Site | undefined => {
   for (const line of (new Error().stack ?? '').split('\n').slice(1)) {
     const match = /\(?((?:[A-Z]:)?[\\/][^()]+?):(\d+):\d+\)?\s*$/u.exec(line)
     if (match === null || match[1] === import.meta.path) continue
-    const file = /[\\/]node_modules[\\/]/u.test(match[1]!) ? match[1]! : relative(pluginDir, match[1]!)
+    const file = /[\\/]node_modules[\\/]/u.test(match[1]!) ? match[1]! : relative(lawsDir, match[1]!)
     return { file: file.replaceAll('\\', '/'), line: Number(match[2]) }
   }
   return undefined
@@ -378,14 +379,14 @@ export const processPlantReadRecord = (definition: ProcessPlantDefinition): Read
 /** Where a kind's library default is stated: its line in the kind's defaults file, under the plugin. */
 const kindDefaultSite = (kind: string, key: string): Site => {
   const file = `library/${libraryName(kind)}/${kindDefaultsFile}`
-  const line = readFileSync(join(pluginDir, file), 'utf8').split('\n').findIndex(text => text.startsWith(`${key} = `)) + 1
+  const line = readFileSync(join(lawsDir, file), 'utf8').split('\n').findIndex(text => text.startsWith(`${key} = `)) + 1
   if (line === 0) throw new Error(`${file} does not state ${key} on a line of its own`)
   return { file, line }
 }
 
 /** Where a stated value or order is written: the first line of the stating file that holds its words. */
 const statedSite = (file: string, words: string): Site => {
-  const line = readFileSync(join(pluginDir, file), 'utf8').split('\n').findIndex(text => text.includes(words)) + 1
+  const line = readFileSync(join(lawsDir, file), 'utf8').split('\n').findIndex(text => text.includes(words)) + 1
   if (line === 0) throw new Error(`${words} is not written in ${file}`)
   return { file, line }
 }

@@ -1,4 +1,4 @@
-import type { CompiledPlantGraph } from './graph/index.ts'
+import type { CompiledPlantGraph } from '../../engines/plant/laws/graph/index.ts'
 import { processPlantPwrReferenceCatalogContribution } from './pwr-reference-catalog-contribution.ts'
 
 export type ProcessPlantCredibilityArtifactLanguage = 'json' | 'svg'

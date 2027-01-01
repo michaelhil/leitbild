@@ -1,11 +1,11 @@
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { compileProcessPlant, createPwrReferencePlantDefinition, createProcessPlantRuntime, createProcessPlantProtectionRunner, type VariablePath } from '../../src/plugins/process-plant/index.ts'
-import { validateProcessPlantControlWrite } from '../../src/plugins/process-plant/control-write-validation.ts'
-import { rhrShutdownCoolingAdmission } from '../../src/plugins/process-plant/specs/reference-ic-shutdown-cooling.ts'
-import { saturationPressureMPaFromTemperatureC } from '../../src/plugins/process-plant/runtime/water-properties.ts'
-import { actuationResets } from '../../src/plugins/process-plant/operations/actuation-reset.ts'
-import { evaluateProcessPlantIcCondition } from '../../src/plugins/process-plant/runtime/ic/control-protection-conditions.ts'
+import { validateProcessPlantControlWrite } from '../../src/engines/plant/laws/control-write-validation.ts'
+import { rhrShutdownCoolingAdmission } from '../../src/engines/plant/laws/specs/reference-ic-shutdown-cooling.ts'
+import { saturationPressureMPaFromTemperatureC } from '../../src/engines/plant/laws/runtime/water-properties.ts'
+import { actuationResets } from '../../src/engines/plant/laws/operations/actuation-reset.ts'
+import { evaluateProcessPlantIcCondition } from '../../src/engines/plant/laws/runtime/ic/control-protection-conditions.ts'
 
 /** Standalone numerical qualification, not a scene, runtime controller,
  * operator procedure, continuous historian claim, or Agent execution proof.

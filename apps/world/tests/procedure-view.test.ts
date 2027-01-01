@@ -12,8 +12,8 @@ test('technical basis links keep the selected knowledge revision and executable 
   expect(procedureBlockLabel('rno')).toBe('Response not obtained')
   expect(procedureBlockLabel('unknown')).toBe('Unknown or unreliable indication')
   expect(procedureBlockLabel('basis')).toBe('Technical basis')
-  expect(procedureTextSegments('[Code](source:apps/world/src/plugins/process-plant/model.ts#L12)', [], source)).toEqual([
-    { kind: 'link', text: 'Code', href: '/api/knowledge/source?path=apps%2Fworld%2Fsrc%2Fplugins%2Fprocess-plant%2Fmodel.ts%23L12' },
+  expect(procedureTextSegments('[Code](source:apps/world/src/engines/plant/laws/model.ts#L12)', [], source)).toEqual([
+    { kind: 'link', text: 'Code', href: '/api/knowledge/source?path=apps%2Fworld%2Fsrc%2Fengines%2Fplant%2Flaws%2Fmodel.ts%23L12' },
   ])
 })
 

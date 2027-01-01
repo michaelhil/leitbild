@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 import { compileProcessPlant, createProcessPlantRuntime, createPwrReferencePlantDefinition, type VariablePath } from '../src/plugins/process-plant/index.ts'
-import { componentVariablePath, createBehaviorContext } from '../src/plugins/process-plant/runtime/behavior-contract.ts'
-import { reactorBehaviorDefinitions } from '../src/plugins/process-plant/runtime/behaviors/reactor-behaviors.ts'
-import { initialComponentValueFor } from '../src/plugins/process-plant/runtime/component-initial-values.ts'
-import { createProcessPlantVariableTable } from '../src/plugins/process-plant/runtime/variable-table.ts'
+import { componentVariablePath, createBehaviorContext } from '../src/engines/plant/laws/runtime/behavior-contract.ts'
+import { reactorBehaviorDefinitions } from '../src/engines/plant/laws/runtime/behaviors/reactor-behaviors.ts'
+import { initialComponentValueFor } from '../src/engines/plant/laws/runtime/component-initial-values.ts'
+import { createProcessPlantVariableTable } from '../src/engines/plant/laws/runtime/variable-table.ts'
 
 const system = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'shutdown-inventory', loopCount: 4 }))
 const vessel = system.graph.components.find(component => component.kind === 'reactorVessel')!

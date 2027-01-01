@@ -1,7 +1,7 @@
 import type { OperationalObject } from '../../core/model/index.ts'
 import type { PluginPhysicalTargetDescription } from '../../core/plugins/protocol.ts'
-import { processPlantPluginId, processPlantUnitPluginDataSchema } from './model.ts'
-import { compileProcessPlant, type CompiledProcessPlant } from './plant-compiler.ts'
+import { processPlantPluginId, processPlantUnitPluginDataSchema } from '../../engines/plant/laws/model.ts'
+import { compileProcessPlant, type CompiledProcessPlant } from '../../engines/plant/laws/plant-compiler.ts'
 import { createHash } from 'node:crypto'
 
 const descriptions = new Map<string, Omit<PluginPhysicalTargetDescription, 'objectId'>>()

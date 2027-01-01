@@ -1,10 +1,10 @@
 // The definitions that contain the alarms and the trips of a unit, from the rules of the plant's own protection.
 import type { Definition, Named, Use } from '@leitbild/scenario'
-import type { CompiledProcessPlant } from '../../../plugins/process-plant/plant-compiler.ts'
-import type { ProcessPlantIcRule } from '../../../plugins/process-plant/runtime/index.ts'
-import { resolveProcessPlantSignalBinding } from '../../../plugins/process-plant/signals.ts'
+import type { CompiledProcessPlant } from '../laws/plant-compiler.ts'
+import type { ProcessPlantIcRule } from '../laws/runtime/index.ts'
+import { resolveProcessPlantSignalBinding } from '../laws/signals.ts'
 import { ALARMS } from '../../alarms.ts'
-import { plantAlarmPriority } from '../../../plugins/process-plant/ic/alarm-philosophy.ts'
+import { plantAlarmPriority } from '../laws/ic/alarm-philosophy.ts'
 import { ALARM, alarmRules, isTrip, TRIP } from '../alarms.ts'
 import { kebab } from '../words.ts'
 

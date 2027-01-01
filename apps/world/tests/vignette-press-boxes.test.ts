@@ -8,8 +8,8 @@ import { TOPOLOGY_REACH, type TopologyRequest } from '../src/features/displays/t
 import { flowLayout } from '../src/features/displays/topology/flow-sizing.ts'
 
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
-import { plantDeclaration } from '../src/plugins/process-plant/observation/declarations.ts'
-import { servedPlantTopology } from '../src/plugins/process-plant/observation/topology.ts'
+import { plantDeclaration } from '../src/engines/plant/laws/observation/declarations.ts'
+import { servedPlantTopology } from '../src/engines/plant/laws/observation/topology.ts'
 import { BAR_PX, flowDrawing, lineHeight, type FlowDrawing } from '../src/drawing/flow-symbols.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 

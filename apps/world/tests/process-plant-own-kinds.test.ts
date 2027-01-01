@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
-import { ld01UnitArtifactEnv, resolveLd01UnitArtifact } from '../src/plugins/process-plant/engine/artifact.ts'
-import { nativeUnitComponentRegistry } from '../src/plugins/process-plant/graph/native-unit-component-definitions.ts'
-import { compileProcessPlant, compileResolvedProcessPlant, processPlantKindsOf, type CompiledProcessPlant } from '../src/plugins/process-plant/plant-compiler.ts'
-import { processPlantLd01KernelAutomationRef, processPlantLd01ModelRef, processPlantLd01SettledOperatingPointRef, processPlantPwrReferenceModelRef } from '../src/plugins/process-plant/plant-definitions.ts'
+import { ld01UnitArtifactEnv, resolveLd01UnitArtifact } from '../src/engines/plant/laws/engine/artifact.ts'
+import { nativeUnitComponentRegistry } from '../src/engines/plant/laws/graph/native-unit-component-definitions.ts'
+import { compileProcessPlant, compileResolvedProcessPlant, processPlantKindsOf, type CompiledProcessPlant } from '../src/engines/plant/laws/plant-compiler.ts'
+import { processPlantLd01KernelAutomationRef, processPlantLd01ModelRef, processPlantLd01SettledOperatingPointRef, processPlantPwrReferenceModelRef } from '../src/engines/plant/laws/plant-definitions.ts'
 
 // A Plant is made of the component kinds its own Model names. What compiling adds to a native unit's graph is only that a
 // reading is read, an order can be given and a list that is not there is empty: never a number, a limit or a word of another Plant.

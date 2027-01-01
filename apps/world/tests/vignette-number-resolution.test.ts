@@ -4,7 +4,7 @@ import { numberShown, numberText, observableSchema, type Observation } from '../
 import { assembleCard, valueItem } from '../src/features/displays/compose/card.ts'
 import type { VignetteSection } from '../src/features/displays/compose/model.ts'
 import { compileProcessPlant, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
-import { plantDeclaration } from '../src/plugins/process-plant/observation/declarations.ts'
+import { plantDeclaration } from '../src/engines/plant/laws/observation/declarations.ts'
 import { flowDrawing } from '../src/drawing/flow-symbols.ts'
 import { readingLook, valueLook } from '../src/drawing/readout.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'

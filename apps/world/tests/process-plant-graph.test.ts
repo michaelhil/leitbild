@@ -22,7 +22,7 @@ import {
   type PlantGraphSpec,
 } from '../src/plugins/process-plant/index.ts'
 import { scenes } from './fixtures/scenes.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/engines/plant/laws/runtime-instance.ts'
 import { processPlantCapabilities } from '../src/plugins/process-plant/capabilities.ts'
 import { capabilityJsonSchema } from '../src/simulation/capabilities.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
@@ -311,10 +311,10 @@ describe('process plant discovery', () => {
       readonly sourceFiles: ReadonlyArray<{ readonly path: string; readonly content: string }>
     }
     const core = result.components.find(component => component.id === 'core')
-    expect(core?.sourcePath).toBe('apps/world/src/plugins/process-plant/runtime/behaviors/reactor-behaviors.ts')
+    expect(core?.sourcePath).toBe('apps/world/src/engines/plant/laws/runtime/behaviors/reactor-behaviors.ts')
     const kineticsLink = core?.sourceLinks.find(link => link.symbol === 'reactorKineticsPowerStep')
     expect(kineticsLink).toMatchObject({
-      targetPath: 'apps/world/src/plugins/process-plant/runtime/physics.ts',
+      targetPath: 'apps/world/src/engines/plant/laws/runtime/physics.ts',
     })
     expect(kineticsLink?.targetLineIndex).toBeGreaterThanOrEqual(0)
     expect(result.sourceFiles.find(file => file.path === core?.sourcePath)?.content)

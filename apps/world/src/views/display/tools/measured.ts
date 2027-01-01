@@ -3,10 +3,10 @@
 // (engines/plant/read-outs.ts). For the others the tool runs the plant through a few mishaps and takes, of the two parts a line joins, a
 // variable that was the same as the line's own at every second read, and that was not the same all the time.
 // A line with none is drawn with no reading: nothing is guessed.
-import { commandsForProcessPlantAction } from '../../../plugins/process-plant/actions.ts'
-import type { VariablePath } from '../../../plugins/process-plant/graph/index.ts'
-import type { CompiledProcessPlant } from '../../../plugins/process-plant/plant-compiler.ts'
-import { createProcessPlantRuntimeInstances } from '../../../plugins/process-plant/sim/runtime-instance-factory.ts'
+import { commandsForProcessPlantAction } from '../../../engines/plant/laws/actions.ts'
+import type { VariablePath } from '../../../engines/plant/laws/graph/index.ts'
+import type { CompiledProcessPlant } from '../../../engines/plant/laws/plant-compiler.ts'
+import { createProcessPlantRuntimeInstances } from '../../../engines/plant/laws/sim/runtime-instance-factory.ts'
 
 type Write = { readonly path: string; readonly value: number | boolean }
 /** What is read of the plant: paths by name, a list for each second read. */

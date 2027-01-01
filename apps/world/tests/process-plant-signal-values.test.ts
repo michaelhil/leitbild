@@ -3,9 +3,9 @@ import { isoTimestampSchema } from '../src/core/model/index.ts'
 import { parseProcedureTagValue } from '../src/features/procedures/plugin-observations.ts'
 import { answerProcessPlantQuery, compileProcessPlant, createProcessPlantRampRunner, createProcessPlantRuntime, createPwrReferencePlantDefinition } from '../src/plugins/process-plant/index.ts'
 import { processPlantCapabilities } from '../src/plugins/process-plant/capabilities.ts'
-import { processSignalTagIdSchema, variablePathSchema } from '../src/plugins/process-plant/graph/index.ts'
-import { createPlantOperations } from '../src/plugins/process-plant/operations/plant-operations.ts'
-import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/plugins/process-plant/runtime-instance.ts'
+import { processSignalTagIdSchema, variablePathSchema } from '../src/engines/plant/laws/graph/index.ts'
+import { createPlantOperations } from '../src/engines/plant/laws/operations/plant-operations.ts'
+import { createProcessPlantRuntimePerformance, type ProcessPlantRuntimeInstance } from '../src/engines/plant/laws/runtime-instance.ts'
 
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'signal-values', loopCount: 4 }))
 const at = isoTimestampSchema.parse('2026-10-31T04:00:21.000Z')

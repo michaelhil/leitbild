@@ -8,15 +8,15 @@ import type { VignetteSection, VignetteValue } from '../../../features/displays/
 import type { ComposeScene } from '../../../features/displays/compose/resolve.ts'
 import { compileVignette } from '../../../features/displays/compose/view.ts'
 import { createObservationCache, createObservationPort } from '../../../features/displays/observation/port.ts'
-import type { VariablePath } from '../../../plugins/process-plant/graph/index.ts'
-import { plantDeclaration, type PlantRecording } from '../../../plugins/process-plant/observation/declarations.ts'
-import { answerProcessPlantObservationQuery } from '../../../plugins/process-plant/observation/query.ts'
-import type { CompiledProcessPlant } from '../../../plugins/process-plant/plant-compiler.ts'
-import { createPwrReferencePlantDefinition } from '../../../plugins/process-plant/plant-definitions.ts'
+import type { VariablePath } from '../../../engines/plant/laws/graph/index.ts'
+import { plantDeclaration, type PlantRecording } from '../../../engines/plant/laws/observation/declarations.ts'
+import { answerProcessPlantObservationQuery } from '../../../engines/plant/laws/observation/query.ts'
+import type { CompiledProcessPlant } from '../../../engines/plant/laws/plant-compiler.ts'
+import { createPwrReferencePlantDefinition } from '../../../engines/plant/laws/plant-definitions.ts'
 import { processPlantPlugin } from '../../../plugins/process-plant/plugin.ts'
-import { recordedPlantVariables } from '../../../plugins/process-plant/recording.ts'
+import { recordedPlantVariables } from '../../../engines/plant/laws/recording.ts'
 import { recordingSeriesIdFor } from '../../../core/model/index.ts'
-import { createProcessPlantRuntimeInstances } from '../../../plugins/process-plant/sim/runtime-instance-factory.ts'
+import { createProcessPlantRuntimeInstances } from '../../../engines/plant/laws/sim/runtime-instance-factory.ts'
 
 type Section<K extends VignetteSection['kind']> = Extract<VignetteSection, { kind: K }>
 export type Today = {

@@ -5,11 +5,11 @@ import {
   createPwrReferencePlantDefinition,
   type VariablePath,
 } from '../src/plugins/process-plant/index.ts'
-import { resolveProcessPlantSignalBinding } from '../src/plugins/process-plant/signals.ts'
-import { operatorControllerBindings } from '../src/plugins/process-plant/graph/valve-controller.ts'
-import { validateOperatorWrite } from '../src/plugins/process-plant/operations/command-guard.ts'
-import { followAllowanceMs } from '../src/plugins/process-plant/operations/control-settings.ts'
-import { derivePlantControls, offeredOption, type OfferedControl } from '../src/plugins/process-plant/operations/controls.ts'
+import { resolveProcessPlantSignalBinding } from '../src/engines/plant/laws/signals.ts'
+import { operatorControllerBindings } from '../src/engines/plant/laws/graph/valve-controller.ts'
+import { validateOperatorWrite } from '../src/engines/plant/laws/operations/command-guard.ts'
+import { followAllowanceMs } from '../src/engines/plant/laws/operations/control-settings.ts'
+import { derivePlantControls, offeredOption, type OfferedControl } from '../src/engines/plant/laws/operations/controls.ts'
 import { guardPlantTests } from './plant-hang-guard.ts'
 
 guardPlantTests()

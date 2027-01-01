@@ -1,17 +1,17 @@
 import { join } from 'node:path'
 import type { z } from 'zod'
 import type { CompiledScene } from '../../core/model/compiled-scene.ts'
-import { processPlantDefinitionSchema, type ProcessPlantDefinition } from './config.ts'
-import { processPlantIdForObject, processPlantUnitPluginDataSchema } from './model.ts'
-import type { ComponentDefinition } from './graph/index.ts'
-import { processPlantComponentDefinitions } from './graph/component-registry.ts'
+import { processPlantDefinitionSchema, type ProcessPlantDefinition } from '../../engines/plant/laws/config.ts'
+import { processPlantIdForObject, processPlantUnitPluginDataSchema } from '../../engines/plant/laws/model.ts'
+import type { ComponentDefinition } from '../../engines/plant/laws/graph/index.ts'
+import { processPlantComponentDefinitions } from '../../engines/plant/laws/graph/component-registry.ts'
 import { processPlantReadRecord, readRecordText, type ReadRecord } from './read-record.ts'
 import { pluginSourceScan } from './read-record-scan.ts'
 import { statedValuesFor, valuesAt } from './stated-values.ts'
-import { kindDefaultsFile, libraryName } from './runtime/kind-defaults.ts'
-import { runsOnNativeEngine } from './engine/port.ts'
-import { resolveLd01UnitArtifact } from './engine/artifact.ts'
-import { processPlantComponentBehaviorSourcePathByKind } from './runtime/behaviors/index.ts'
+import { kindDefaultsFile, libraryName } from '../../engines/plant/laws/runtime/kind-defaults.ts'
+import { runsOnNativeEngine } from '../../engines/plant/laws/engine/port.ts'
+import { resolveLd01UnitArtifact } from '../../engines/plant/laws/engine/artifact.ts'
+import { processPlantComponentBehaviorSourcePathByKind } from '../../engines/plant/laws/runtime/behaviors/index.ts'
 
 
 /**
@@ -72,7 +72,7 @@ const kindComponent = (definition: ComponentDefinition): Table => {
       kind: port.kind, dir: direction(port.direction),
       ...(port.circuit === undefined && port.demand === undefined ? {} : { carried: { 'process-plant': { ...(port.circuit === undefined ? {} : { circuit: port.circuit }), ...(port.demand === undefined ? {} : { demand: port.demand }) } } }),
     }])),
-    carried: { 'process-plant': { kind, ...(solvedIn === undefined ? {} : { 'solved-in': solvedIn.replace(/^.*\/plugins\/process-plant\//u, '') }) } },
+    carried: { 'process-plant': { kind, ...(solvedIn === undefined ? {} : { 'solved-in': solvedIn.replace(/^.*\/engines\/plant\/laws\//u, '') }) } },
   }
 }
 

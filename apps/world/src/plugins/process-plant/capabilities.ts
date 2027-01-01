@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { commandResultSchema, objectIdSchema } from '../../core/model/index.ts'
 import { defineObservationCapability } from '../../core/observation/capabilities.ts'
-import { processPlantObservationCapabilityIds } from './observation/query.ts'
+import { processPlantObservationCapabilityIds } from '../../engines/plant/laws/observation/query.ts'
 import {
   defineSimulationCommandCapability,
   defineSimulationQueryCapability,
@@ -21,14 +21,14 @@ import {
   processPlantControlWritePayloadSchema,
   processPlantIcLifecycleCommandKind,
   processPlantIcLifecyclePayloadSchema,
-} from './commands.ts'
+} from '../../engines/plant/laws/commands.ts'
 import { processPlantIcCatalogQuerySchema, processPlantIcQueryKinds } from './ic-query.ts'
-import { operationRecordSchema, resetRecordSchema } from './operations/plant-operations.ts'
-import { processPlantProposalSchema } from './operations/proposals.ts'
-import { operationConsequenceSchema } from './operations/consequence.ts'
+import { operationRecordSchema, resetRecordSchema } from '../../engines/plant/laws/operations/plant-operations.ts'
+import { processPlantProposalSchema } from '../../engines/plant/laws/operations/proposals.ts'
+import { operationConsequenceSchema } from '../../engines/plant/laws/operations/consequence.ts'
 import { processPlantQueryKinds } from './query.ts'
 import { processPlantEngineeringCapability } from './engineering-inputs.ts'
-import { processPlantActions } from './actions.ts'
+import { processPlantActions } from '../../engines/plant/laws/actions.ts'
 import { faultActionIds, writesFault } from './operations/fault-acts.ts'
 import { processPlantActionsSearchInputSchema, processPlantCatalogInputSchema } from './queries/catalog-query.ts'
 import {
@@ -44,14 +44,14 @@ import {
 } from './queries/credibility-query.ts'
 import { artifactReadQuerySchema, componentsSearchQuerySchema } from './queries/graph-query.ts'
 import { graphReadQuerySchema, graphReadResultSchema } from './queries/graph-read.ts'
-import { plantQuerySchema } from './queries/common.ts'
+import { plantQuerySchema } from '../../engines/plant/laws/queries/common.ts'
 import {
   procedureTagsValidateQuerySchema,
   signalsReadEvidenceSchema,
   signalsReadQuerySchema,
   signalsResolveQuerySchema,
   signalsSearchQuerySchema,
-} from './queries/signal-query.ts'
+} from '../../engines/plant/laws/queries/signal-query.ts'
 import { variablesReadQuerySchema, variablesSearchQuerySchema } from './queries/variable-query.ts'
 import { processPlantResponseQuerySchema } from './response-evidence.ts'
 import { processPlantPlanningCapability } from './planning-source.ts'

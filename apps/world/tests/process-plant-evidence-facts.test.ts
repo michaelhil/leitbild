@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
-import { decodeProcessPlantSampleTimeRuns, encodeProcessPlantSampleTimeRuns, processPlantSampleTimeRunSchema, normalizeProcessPlantProcedureEvidence, expandProcessPlantProcedureEvidence, readProcessPlantProcedureEvidence, type ProcessPlantProcedureEvidenceFrame } from '../src/plugins/process-plant/procedure-evidence-facts.ts'
-import type { ProcessPlantProcedureEvidence, ProcessPlantProcedureIcEvidence } from '../src/plugins/process-plant/condition-evidence.ts'
-import { variablePathSchema, processSignalTagIdSchema } from '../src/plugins/process-plant/graph/index.ts'
+import { decodeProcessPlantSampleTimeRuns, encodeProcessPlantSampleTimeRuns, processPlantSampleTimeRunSchema, normalizeProcessPlantProcedureEvidence, expandProcessPlantProcedureEvidence, readProcessPlantProcedureEvidence, type ProcessPlantProcedureEvidenceFrame } from '../src/engines/plant/laws/procedure-evidence-facts.ts'
+import type { ProcessPlantProcedureEvidence, ProcessPlantProcedureIcEvidence } from '../src/engines/plant/laws/condition-evidence.ts'
+import { variablePathSchema, processSignalTagIdSchema } from '../src/engines/plant/laws/graph/index.ts'
 
 describe('frame-local complete acquired facts', () => {
   const path = variablePathSchema.parse('pressure.value')

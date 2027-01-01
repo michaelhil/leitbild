@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { answerProcessPlantQuery, compileProcessPlant, createPwrReferencePlantDefinition } from '../index.ts'
 import { processPlantCapabilities } from '../capabilities.ts'
-import type { ProcessPlantRuntimeInstance } from '../runtime-instance.ts'
+import type { ProcessPlantRuntimeInstance } from '../../../engines/plant/laws/runtime-instance.ts'
 
 const plant = compileProcessPlant(createPwrReferencePlantDefinition({ id: 'graph-read' }))
 const plants = new Map([[plant.id, { plant } as ProcessPlantRuntimeInstance]])

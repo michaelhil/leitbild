@@ -3,11 +3,11 @@
 // instructor action that writes one. World withholds such commands from the
 // Scene's AI agents (SimulationCapability.withheldFromAgents); other instructor
 // events, a turbine trip or a loss of offsite power, the plant shows anyway.
-import { processPlantActions } from '../actions.ts'
-import { processPlantComponentDefinitions } from '../graph/component-registry.ts'
-import { linkVariableSemanticsFor } from '../graph/link-contracts.ts'
-import { createPwrReferencePlantDefinition } from '../plant-definitions.ts'
-import { compileProcessPlant } from '../plant-compiler.ts'
+import { processPlantActions } from '../../../engines/plant/laws/actions.ts'
+import { processPlantComponentDefinitions } from '../../../engines/plant/laws/graph/component-registry.ts'
+import { linkVariableSemanticsFor } from '../../../engines/plant/laws/graph/link-contracts.ts'
+import { createPwrReferencePlantDefinition } from '../../../engines/plant/laws/plant-definitions.ts'
+import { compileProcessPlant } from '../../../engines/plant/laws/plant-compiler.ts'
 
 /** A variable path's local part: what its component or line declares (`sgA.tubeLeakFraction` → `tubeLeakFraction`). */
 const localPath = (path: string): string => path.slice(path.indexOf('.') + 1)

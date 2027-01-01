@@ -21,7 +21,7 @@ export type UnitJudged = {
   readonly open: readonly Judged[]; readonly green: readonly string[]; readonly notJudged: readonly string[]
 }
 
-/** How much each asks for, in the plant's own order (plugins/process-plant/safety-functions.ts): what cannot be judged may be either, and stands
+/** How much each asks for, in the plant's own order (engines/plant/laws/safety-functions.ts): what cannot be judged may be either, and stands
  *  before what is only off its normal. */
 const RANKS: Readonly<Record<Status, number>> = { red: 5, orange: 4, unknown: 3, yellow: 2, green: 1, 'not-monitored': 0 }
 
