@@ -79,7 +79,7 @@
             {
               "id": "grid",
               "label": "Grid overview",
-              "kind": "map",
+              "kind": "panel",
               "at": "/exercise/halden-four-unit"
             },
             {
@@ -110,7 +110,7 @@
             {
               "id": "grid",
               "label": "Grid overview",
-              "kind": "map",
+              "kind": "panel",
               "at": "/exercise/norway"
             },
             {
@@ -223,7 +223,7 @@
             {
               "id": "grid",
               "label": "Grid overview",
-              "kind": "map",
+              "kind": "panel",
               "at": "/halden-four-unit"
             },
             {
@@ -254,7 +254,7 @@
             {
               "id": "grid",
               "label": "Grid overview",
-              "kind": "map",
+              "kind": "panel",
               "at": "/exercise/norway"
             },
             {

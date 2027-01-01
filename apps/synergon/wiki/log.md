@@ -5221,4 +5221,7 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 
 - **Why:** Leitbild's sessions of scenarios have no dashboard, and the screens given that view would have kept their built-in picture: four in the demo room, one on LFR-01's supervisor's desk.
 - **What:** the view `dashboard` of the eight scenarios is now a panel: the alarms of unit 1 (of unit 2 in the cold-leg recirculation), of the grid or of LFR-01, and the dispatch desk in the two
-  dispatch scenarios, where the screens' role sees the desk too. Its label says which. All 40 views have a page. Not released: it waits with the rest of the started items for Leitbild's change-over.
+  dispatch scenarios, where the screens' role sees the desk too. Its label says which. All 40 views have a page.
+- **The grid** is shown by its panel (frequency, balance, reserves, lines loaded most), no longer by a second map.
+- **Found by looking, and mended:** LFR-01 and the cold-leg recirculation begin with their overview open. Leitbild says what it is of with the number of its edition (`overview#1`), the start
+  did not expect that, and both scenarios ended there. All eight were started from a room against a local Leitbild, and every view was seen in a frame of this site. Not released: it waits with the rest of the started items for Leitbild's change-over.

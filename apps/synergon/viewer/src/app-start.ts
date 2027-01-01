@@ -69,7 +69,10 @@ export async function startAtApp(app: LiveApp, item: LiveItem, page: StartPage):
     if (a.done === true) return null;
     if (a.because !== "name") return refused(a);
     const there = await send({ do: "look", session, component: shelf.replace(/\/$/, "") + "/" + name, ...leads });
-    return !there ? silent : there.done === true && (there.seen as { of?: unknown } | null | undefined)?.of === of ? null : refused(a);
+    if (!there) return silent;
+    // the app says what it is of with the number of its edition: "lead-plant/displays/overview#1"
+    const its = (there.seen as { of?: unknown } | null | undefined)?.of;
+    return there.done === true && typeof its === "string" && its.split("#")[0] === of ? null : refused(a);
   };
   // two views may show one component: it is opened once
   const opened = [...new Map(pagedViews(item).filter(v => v.in !== undefined && v.of !== undefined).map(v => [v.in + "\n" + v.of, [v.in!, v.of!] as const])).values()];

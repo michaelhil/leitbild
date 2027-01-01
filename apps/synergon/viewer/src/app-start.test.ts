@@ -64,11 +64,11 @@ describe("starting a session at the app", () => {
   test("a view the scenario begins with is there already: the start looks whether it is the one meant, and goes on; another under that name ends it", async () => {
     const has = (of: string) => page(s => s.body.with?.name === "overview" ? { done: false, because: "name", why: "/unit/displays/overview is there already.", instead: "Give it another name, or set it." }
       : s.body.do === "look" ? { done: true, seen: { name: s.body.component, of } } : app(s));
-    const same = has("lead-plant/displays/overview"); expect(await startAtApp(leitbild, item("lfr-01"), same.it)).toEqual({ ok: true, session: NAME });
+    const same = has("lead-plant/displays/overview#1"); expect(await startAtApp(leitbild, item("lfr-01"), same.it)).toEqual({ ok: true, session: NAME });
     const bodies = same.sent.map(s => s.body), at = bodies.findIndex(b => b.do === "look");
     expect(bodies[at]).toEqual({ do: "look", session: NAME, component: "/unit/displays/overview", from: "/instructor" });
     expect(bodies[at + 1]).toMatchObject({ component: "/unit/procedures", action: "take in" }); expect(bodies.at(-1)).toMatchObject({ action: "set", with: { session: { speed: 1 } } });
-    const other = has("lead-plant/displays/core"); expect(await startAtApp(leitbild, item("lfr-01"), other.it)).toEqual({ ok: false, why: "/unit/displays/overview is there already. Give it another name, or set it." });
+    const other = has("lead-plant/displays/core#1"); expect(await startAtApp(leitbild, item("lfr-01"), other.it)).toEqual({ ok: false, why: "/unit/displays/overview is there already. Give it another name, or set it." });
     expect(other.sent.at(-1)!.body.do).toBe("look");
   });
   test("no role of the screens says when it is left: the session would let it go while they rest", async () => {

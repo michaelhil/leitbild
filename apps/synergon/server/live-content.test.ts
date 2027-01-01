@@ -366,7 +366,7 @@ describe("app sessions (the Leitbild wiki's world/scenes-and-sessions.md, screen
     const started = leitbild.items[0]!, name = "0123-4567-89ab-cdef", at = (view: string) => { const p = appPage(leitbild, started, view, name); return p.ok ? p.href.slice(leitbild.origin.length) : p; };
     expect(at("unit-1")).toBe("/views/display/?session=" + name + "&component=%2Fexercise%2Fhalden-1%2Fdisplays%2Foverview&role=%2Fscreens&theme=dark");
     expect(at("procedures-2")).toBe("/views/panel/?session=" + name + "&component=%2Fexercise%2Fhalden-2%2Fprocedures%2Fe-0&role=%2Fscreens&theme=dark");
-    expect(at("grid")).toBe("/views/map/?session=" + name + "&component=%2Fexercise%2Fhalden-four-unit&role=%2Fscreens&theme=dark");
+    expect(at("grid")).toBe("/views/panel/?session=" + name + "&component=%2Fexercise%2Fhalden-four-unit&role=%2Fscreens&theme=dark");
     // nothing to show: a view without a page, and a session that is not one the app named. The screen keeps its picture.
     expect(at("dashboard")).toBe("/views/panel/?session=" + name + "&component=%2Fexercise%2Fhalden-1%2Falarms&role=%2Fscreens&theme=dark");
     const bare = { ...started, views: [...started.views, { id: "later", label: "Later" }] };
