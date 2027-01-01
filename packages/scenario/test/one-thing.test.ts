@@ -1,4 +1,4 @@
-// A role that may one thing of a component and not the rest (42, 44): one action in "requests", one parameter in "changes".
+// A role that may a part of what a component does and not the rest (42, 44): one action in "requests", one parameter in "changes".
 import { expect, test } from 'bun:test'
 import { type Done, checkDefinition } from '../src/index.ts'
 import { ADA, ONE, TWO, atDesk, definition, done, from, handOf, refused, scenario } from './town.ts'
@@ -45,7 +45,8 @@ test('a look offers that one action and that one parameter', async () => {
   const whole = await seen('/amb')
   expect(whole['may be requested']).toContain('stop'); expect(whole['may be set']).toBeUndefined()
   // A word finds it only where it is offered.
-  expect(((await session.look(TWO, { from: '/desk', word: 'drive' })) as Done).seen).toContainEqual(expect.objectContaining({ name: '/amb', 'may be requested': ['start'] }))
+  const seen = ((await session.look(TWO, { from: '/desk', word: 'drive' })) as Done).seen as readonly { readonly name: string }[]
+  expect(seen.find(({ name }) => name === '/amb')).toMatchObject({ 'may be requested': ['start'] })
 })
 
 test('a role gives no more than that one thing, and gives that', async () => {

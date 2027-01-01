@@ -14,21 +14,21 @@ const machine = async (given: Partial<Given> = {}, refuses?: (request: Requested
       return { done: true, variables: { [request.component]: request.with } }
     },
   })
-  const lever = { 'springs to': 0, limits: [-1, 1], means }, all = { go: lever, turn: lever, brake: { ...lever, limits: [0, 1] }, gear: { sort: 'number', means } }
+  const lever = { sort: 'number', 'springs to': 0, limits: [-1, 1], means }, all = { go: lever, turn: lever, brake: { ...lever, limits: [0, 1] }, gear: { sort: 'number', means } }
   const begun = await atDesk('a/one', [
     definition('a/desk', means, { role: { for: ['person', 'ai'], sees: ['.'], requests: ['.'], changes: ['.'] } }),
     definition('a/drives', means, { engine: { code: 'drives', moves: ['a/car'] } }),
     definition('a/car', means, { variables: { go: { is: 0, means }, turn: { is: 0, means }, brake: { is: 0, means }, gear: { is: 0, means } }, actions: { drive: { means, with: all } } }),
     definition('a/pedals', means, { actions: { press: { means, with: all } } }),
-    scenario('a/one', { drives: { of: 'a/drives' }, car: { of: 'a/car' }, pedals: { of: 'a/pedals', link: { to: 'car', as: { press: 'drive' } } }, desk: { of: 'a/desk' }, seat: { of: 'a/desk' } }),
+    scenario('a/one', { drives: { of: 'a/drives' }, car: { of: 'a/car' }, pedals: { of: 'a/pedals', link: { to: 'car', as: { press: 'drive' } } }, desk: { of: 'a/desk' }, second: { of: 'a/desk' } }),
   ], { code: { ...code, drives }, ...given })
   const { session, variables } = begun
   done(await session.request(TWO, { component: '/desk', action: 'take' }))
-  done(await session.request(ADA, { component: '/seat', action: 'take' }))
+  done(await session.request(ADA, { component: '/second', action: 'take' }))
   const hand = (agent: string, role: string, component = '/car', action = 'drive') => (sent: Named<Data>, open: true | number | undefined = true, once = 'hand', until?: AbortSignal): Promise<Answer> =>
     session.request(agent as typeof ONE, { from: role, component, action, with: sent, once, ...(open === undefined ? {} : { open }) }, until)
   const stands = async (): Promise<readonly Data[]> => { const { go, turn, brake, gear } = await variables('/car'); return [go!, turn!, brake!, gear!] }
-  return { ...begun, told, stands, one: hand(ONE, from), two: hand(TWO, '/desk'), ada: hand(ADA, '/seat'), pedals: hand(ONE, from, '/pedals', 'press') }
+  return { ...begun, told, stands, one: hand(ONE, from), two: hand(TWO, '/desk'), ada: hand(ADA, '/second'), pedals: hand(ONE, from, '/pedals', 'press') }
 }
 
 test('a lever springs back when its request ends, also when whoever sent it is gone; what is no lever stays', async () => {
@@ -121,7 +121,7 @@ test('of several hands the one that moved a lever farthest counts, of two as far
   expect(await stands()).toEqual([0.5, 1, 0, 0])
   done(await two({ go: 0.5, turn: 1 }, undefined))
   expect(await stands()).toEqual([-0.2, 0, 0, 0])
-  // A hand that changes nothing when it goes asks the engine nothing.
+  // Of a hand that changes nothing when it goes the engine is told nothing.
   done(await two({ go: 0.1 }, true, 'small'))
   const many = told.length
   done(await two({ go: 0.1 }, undefined, 'small'))

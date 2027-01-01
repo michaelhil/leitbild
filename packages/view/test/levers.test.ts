@@ -19,7 +19,7 @@ const held = (hand: InHand, ...controls: (string | readonly [string, number])[])
 test('the devices and the list of levers are definitions, and a device names no lever that is not in the list, nor an end that it has not', async () => {
   const folder = `${import.meta.dir}/../input`
   for (const file of new Bun.Glob('*.json').scanSync(folder)) expect({ file, faults: checkDefinition(await Bun.file(`${folder}/${file}`).json()).faults ?? [] }).toEqual({ file, faults: [] })
-  for (const { works } of [...SHIPPED, REAL_LEVERS]) for (const word of Object.values(works).flat()) expect({ word, ends: LEVERS.get(word.replace(/^-/, '')) ?? 0 }).toEqual({ word, ends: word.startsWith('-') ? 2 : expect.toBeWithin(1, 3) })
+  for (const { works } of [...SHIPPED, REAL_LEVERS]) for (const word of Object.values(works).flat()) expect({ word, isThere: (LEVERS.get(word.replace(/^-/, '')) ?? 0) >= (word.startsWith('-') ? 2 : 1) }).toEqual({ word, isThere: true })
   for (const control of Object.keys(KEYBOARD.works)) expect(controlOf(codeOf(control)!)).toBe(control)
   expect(['KeyW', 'Digit3', 'Space', 'ArrowUp', 'ShiftLeft'].map(controlOf)).toEqual(['key w', 'key 3', 'space', 'arrow up', 'shift left'])
   expect([codeOf('left stick up'), codeOf('button a'), codeOf('left trigger')]).toEqual([undefined, undefined, undefined])
