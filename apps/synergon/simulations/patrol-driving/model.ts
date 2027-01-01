@@ -46,11 +46,11 @@ const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x
 
 /** The levers, in the order in which the record keeps them. */
 export const controls: readonly Control[] = [
-  { signal: "steer", label: "Steering wheel", ends: ["Right", "Left"], from: -1, by: [["KeyD", "axis0", "station:joy_L.x"], ["KeyA", "-axis0", "-station:joy_L.x"]] },
-  { signal: "throttle", label: "Accelerator", ends: ["Up", "Down"], from: 0, by: [[], ["KeyW", "button7", "station:pedal_3"]] },
-  { signal: "brake", label: "Brake", ends: ["Up", "Down"], from: 0, by: [[], ["Space", "button6", "station:pedal_2"]], simple: true },
-  { signal: "horn", label: "Horn", ends: ["Off", "On"], from: 0, by: [[], ["KeyH", "button1"]] },
-  // the simple way: where to; a careful driver moves wheel, pedals and direction
+  { signal: "steer", label: "Steering wheel", ends: ["Right", "Left"], from: -1, lever: "wheel", by: [["station:joy_L.x"], ["-station:joy_L.x"]] },
+  { signal: "throttle", label: "Accelerator", ends: ["Up", "Down"], from: 0, lever: "throttle", by: [[], ["station:pedal_3"]] },
+  { signal: "brake", label: "Brake", ends: ["Up", "Down"], from: 0, lever: "brake", by: [[], ["station:pedal_2"]], simple: true },
+  { signal: "horn", label: "Horn", ends: ["Off", "On"], from: 0, lever: "horn", by: [[], []], simple: true },
+  // the simple way: where to, by the arrows, which W A S D and a controller's left stick are there (packages/bar/input.ts); a careful driver moves wheel, pedals and direction
   { signal: "go", label: "Go", ends: ["Back", "Forward"], from: -1, by: [["ArrowDown"], ["ArrowUp"]], stick: "Drive", glyphs: ["drive-back", "drive-ahead"] },
   { signal: "turn", label: "Turn", ends: ["Right", "Left"], from: -1, by: [["ArrowRight"], ["ArrowLeft"]], stick: "Drive", glyphs: ["steer-right", "steer-left"] },
 ];
@@ -181,7 +181,7 @@ export function machine(r: Row, v: V, s: State): Run {
   };
 }
 
-export const choice = (id: string, label: string, ...options: [string, string, string[]?][]) => ({ id, label, options: options.map(([id, label, by]) => ({ id, label, ...(by ? { by } : {}) })) });
+export const choice = (id: string, label: string, ...options: [string, string, (string | string[])?][]) => ({ id, label, options: options.map(([id, label, by]) => ({ id, label, ...(typeof by === "string" ? { lever: by } : by ? { by } : {}) })) });
 export const sees = (id: string, label: string, unit: string, from: number, to: number, digits: number, more: object = {}) => ({ id, label, unit, from, to, digits, ...more }), moves = (id: string, label: string, unit: string, from: number, to: number, joint?: string) => sees(id, label, unit, from, to, 2, { unseen: true, ...(joint ? { joint } : {}) });
 /** A vehicle from its row: what the page knows of it, and a run from values and a start, or going on from what was kept. */
 export function driven(r: Row) {
@@ -189,8 +189,8 @@ export function driven(r: Row) {
   const simulation: Simulation = {
     label: r.label, about: r.about, note: r.note, misses: r.misses, needs: r.needs, controls,
     settings: [
-      choice("direction", "Direction", ["forward", "Forward", ["KeyF", "button5"]], ["neutral", "Neutral", ["KeyN", "button3"]], ["reverse", "Reverse", ["KeyR", "button4"]]),
-      choice("parking-brake", "Parking brake", ["on", "On", ["KeyP", "button2"]], ["off", "Off", ["KeyP", "button2"]]), ...r.settings,
+      choice("direction", "Direction", ["forward", "Forward", ["KeyF", "button5"]], ["neutral", "Neutral", ["KeyN", "button11"]], ["reverse", "Reverse", ["KeyR", "button4"]]),
+      choice("parking-brake", "Parking brake", ["on", "On", ["KeyP", "button10"]], ["off", "Off", ["KeyP", "button10"]]), ...r.settings,
     ],
     readings: [
       ...r.sees, moves("touches", "Hit something", "count", 0, 20), moves("slip", "Goes wide", "m/s2", 0, 10),
@@ -221,7 +221,7 @@ export const { simulation, open } = driven({
     dry: { label: "Dry road", text: "A straight of 350 m, a stop line, and a bend of 50 m radius. The task is not urgent: the blue lights are off." },
     wet: { label: "Wet road", wet: true, text: "The road is wet. It stops much later, and runs wide sooner." },
   },
-  settings: [{ short: "Blue", ...choice("blue", "Blue lights", ...(["off:Off", "on:On", "siren:With siren"].map((x) => [...x.split(":"), ["KeyB", "Digit1", "button12"]]) as [string, string, string[]][])) }],
+  settings: [{ short: "Blue", ...choice("blue", "Blue lights", ...(["off:Off", "on:On", "siren:With siren"].map((x) => [...x.split(":"), "own 1"]) as [string, string, string][])) }],
   says: { blue: { off: "Blue lights off: you drive like everybody else.", on: "Blue lights on: you ask others for free way.", siren: "Siren on (not heard here). Use it only where the lights are not enough." } },
   sees: [sees("speed", "Speed", "km/h", 0, 180, 0, { simple: true }), sees("stops", "Stops in, with a second to react", "m", 0, 200, 0, { short: "Stops in", simple: true }), sees("braking", "Of that with the foot on the brake", "m", 0, 160, 0, { short: "Braking" }), sees("used", "Grip in use", "%", 0, 100, 0, { short: "Grip", part: "wheel" })],
   moves: [moves("beat", "Cylinders that fire in a second", "Hz", 0, 200), moves("effort", "How hard the engine works, of what it can", "1", 0, 1)],

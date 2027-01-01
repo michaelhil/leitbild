@@ -30,7 +30,7 @@ export const { simulation, open } = driven({
     dry: { label: "Dry grass", text: "The path goes once round the course. The first green, with its flag, lies ahead, a little to the left." },
     wet: { label: "Wet grass", wet: true, text: "It has rained. It stops later, and runs wide if you turn too fast." },
   },
-  settings: [choice("windscreen", "Windscreen", ["up", "Up", ["KeyG", "Digit1", "button12"]], ["folded", "Folded", ["KeyG", "Digit1", "button12"]])],
+  settings: [choice("windscreen", "Windscreen", ["up", "Up", "own 1"], ["folded", "Folded", "own 1"])],
   says: { windscreen: { up: "The windscreen is up.", folded: "The windscreen is folded down: you have the wind in your face." } },
   sees: [sees("speed", "Speed", "km/h", 0, 30, 0, { simple: true }), sees("stops", "Stops in, with a second to react", "m", 0, 25, 0, { short: "Stops in", simple: true }), sees("used", "Grip in use", "%", 0, 100, 0, { short: "Grip", part: "wheel" }), sees("battery", "Power from the battery; below nought it is charged", "kW", -5, 8, 1, { short: "Power", part: "battery" })],
   moves: [

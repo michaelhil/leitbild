@@ -10,7 +10,7 @@
 import type { Control, Reading, Setting, Settings } from "../../shared/simulation.ts";
 import { keyCap, told } from "./words.ts";
 import { button, h, store, stored } from "./dom.ts";
-import { ARROW, DriveInput, EASY, onKeyboard, simpleWay, stickOf, type Wishes } from "./input.ts";
+import { ARROW, DriveInput, EASY, onKeyboard, stickOf, type Wishes } from "./input.ts";
 import css from "./bar.css" with { type: "text" };
 import { padSign } from "./gamepad.ts";
 import { type Glyph, icon, isGlyph } from "./icons.ts";
@@ -27,7 +27,8 @@ const short = (label: string) => label.split(",")[0]!;
 const foot = (c: Control) => c.by[1].map((k) => /pedal_(\d)/.exec(k)?.[1]).find(Boolean) ?? (c.by[1].some((k) => /^button[67]$/.test(k)) ? "9" : undefined);
 /** The hands that can be at work, and what each finds on its device under a name of the table. The line holds the signs of all; the style shows those of the hand in use. */
 const HANDS = ["pad", "keys", "easy"] as const, GLYPH: Record<string, string> = { ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "←", ArrowRight: "→", Space: "␣" }, WASD = Object.fromEntries(Object.entries(ARROW).map(([k, a]) => [a, k]));
-const sign = (hand: typeof HANDS[number], k: string) => hand === "pad" ? padSign(k) : EASY.test(k) === (hand === "easy") ? GLYPH[k] ?? keyCap([k]) : undefined;
+const sign = (hand: typeof HANDS[number], k: string) => hand === "pad" ? padSign(k) : (hand === "easy" ? EASY.test(k) : !k.startsWith("Arrow")) ? GLYPH[k] ?? keyCap([k]) : undefined;
+/** The same for a switch: its Space, which stops, is there in the simple way too. */ const SWITCH = (k: string) => k === "Space" ? "Digit␣" : k;
 /** What the simple way writes for a key: its letter, W A S D for the arrows, unless the letters are `apart`. */
 const letter = (by: readonly string[], apart: boolean) => { const k = by.find(onKeyboard); return k ? [h("kbd", "dr-easy", apart && k.startsWith("Arrow") ? GLYPH[k]! : keyCap([WASD[k] ?? k])!)] : []; };
 const signs = (by: readonly string[] = [], but?: string) => HANDS.flatMap((hand) => { const s = by.map((k) => sign(hand, k)).find(Boolean); return s && s !== but ? [h("kbd", "dr-" + hand, s)] : []; });
@@ -46,7 +47,7 @@ const lies = ({ ends }: Control) => ends.includes("Left") ? { n: 0, way: ends[0]
 /** What the other hands have of a lever, and what the simple way has: its arrows and digits, and its keys where the table gives it to the simple way too. */
 const part = (c: Control, easy: boolean): Control => { const has = (k: string) => EASY.test(k) || easy && !!c.simple && onKeyboard(k); return { ...c, by: [c.by[0].filter((k) => has(k) === easy), c.by[1].filter((k) => has(k) === easy)] }; };
 /** Where the simple way draws a lever: on the stick a guest's controller has for it, the arrows on the left one, or on the right one where the letters are `apart`. */
-const plainly = (real: Control, apart: boolean): Along => { const c = simpleWay(real), on = (by: readonly string[]) => { const stick = by.flatMap(stickOf); return !stick.length ? by : apart ? stick.map((k) => k.replace("0", "2").replace("1", "3")) : stick; }; return { c: part(c, true), ...(axisOf({ ...c, by: [on(c.by[0]), on(c.by[1])] }) ?? lies(c)) }; };
+const plainly = (c: Control, apart: boolean): Along => { const on = (by: readonly string[]) => { const stick = by.flatMap(stickOf); return !stick.length ? by : apart ? stick.map((k) => k.replace("0", "2").replace("1", "3")) : stick; }; return { c: part(c, true), ...(axisOf({ ...c, by: [on(c.by[0]), on(c.by[1])] }) ?? lies(c)) }; };
 
 function drawn(along: readonly Along[], input: DriveInput, easy = false): Lever {
   const kind = (e: PointerEvent) => e.pointerType === "mouse" ? "Mouse" as const : "Touch" as const, well = h("div", "dr-well"), hold = (pull: (e: PointerEvent, b: DOMRect) => void, free: (by: "Mouse" | "Touch") => void) => {
@@ -87,9 +88,9 @@ export interface Driven {
   /** Something on it has changed. */ fresh?(): void;
 }
 export function openBar(o: Driven) {
-  const { root, controls, guided = false } = o, simple = controls.some((c) => c.by.flat().some((k) => k.startsWith("Arrow"))), input = new DriveInput(controls, o.settings, { ...o.wishes, choose: (id, among) => choose(id, among) }, undefined, o.pace);
+  const { root, controls, guided = false } = o, simple = controls.some((c) => c.simple || c.by.flat().some((k) => k.startsWith("Arrow"))), input = new DriveInput(controls, o.settings, { ...o.wishes, choose: (id, among) => choose(id, among) }, undefined, o.pace);
   const reads = h("div", "dr-reads"), warn = h("strong"), place = h("b"), line = h("span"), next = fixed("KeyC", "button8"), says = h("div", "dr-says", warn, place, line, next), old = h("em", "dr-old", "Last known"); old.hidden = says.hidden = true; let wide = 1, high = 1, under = 0;
-  const switches = o.settings.filter((s) => s.options.some((x) => x.by?.length));
+  const switches = o.settings.filter((s) => s.options.some((x) => x.by?.length)).map((s): Setting => ({ ...s, options: s.options.map((x) => x.by ? { ...x, by: x.by.map(SWITCH) } : x) }));
   const choose = (id: string, among: readonly string[]) => o.wishes.choose(id, among[(among.indexOf(o.now()[id]!) + 1) % among.length]!);
   const cam = button("", () => o.wishes.view(), "dr-eye"), named = () => { if (!o.eye) return; const now = o.eye(), t = `View: ${now.label}. Press for ${now.next} (C)`; cam.replaceChildren(icon(now.icon)); cam.title = t; cam.setAttribute("aria-label", t); };
 
@@ -105,7 +106,7 @@ export function openBar(o: Driven) {
   // a setting of two positions is one button, named for the position it has a key for (not for "Off", where both have it); pressed, it goes there, or back. One of more, each with its key, is a row; where the
   // machine goes to some of them by itself, the others are a button each; where one key goes on to the next, one button, which says where it stands. The simple way goes only where its key goes:
   // whoever presses twice means it twice
-  const mark = (s: Setting, x: Setting["options"][number], among: readonly string[], but = x.label[0], ...text: (Node | string)[]) => { const easy = x.by?.find((n) => EASY.test(n)), b = button("", () => { input.wake(); choose(s.id, easy && root.dataset.hand === "easy" ? among.filter((id) => s.options.find((y) => y.id === id)!.by?.includes(easy)) : among); }), k = signs(x.by, but), ahead = (e: Element) => e.className === "dr-easy" || guided && e.className === "dr-pad"; b.append(...k.filter(ahead), ...text, ...k.filter((e) => !ahead(e))); b.dataset.set = s.id; b.dataset.to = x.id; if (easy) b.style.setProperty("--easy", easy.at(-1)!); b.setAttribute("aria-label", `${s.label}: ${x.label}`); b.title = b.getAttribute("aria-label")!; return b; }, picture = (s: Setting) => isGlyph(s.glyph) ? [h("span", "dr-pic", icon(s.glyph))] : [];
+  const mark = (s: Setting, x: Setting["options"][number], among: readonly string[], but = x.label[0], ...text: (Node | string)[]) => { const easy = x.by?.find((n) => EASY.test(n)), b = button("", () => { input.wake(); choose(s.id, easy && root.dataset.hand === "easy" ? among.filter((id) => s.options.find((y) => y.id === id)!.by?.includes(easy)) : among); }), k = signs(x.by, but), ahead = (e: Element) => e.className === "dr-easy" || guided && e.className === "dr-pad"; b.append(...k.filter(ahead), ...text, ...k.filter((e) => !ahead(e))); b.dataset.set = s.id; b.dataset.to = x.id; if (easy && /\d$/.test(easy)) b.style.setProperty("--easy", easy.at(-1)!); b.setAttribute("aria-label", `${s.label}: ${x.label}`); b.title = b.getAttribute("aria-label")!; return b; }, picture = (s: Setting) => isGlyph(s.glyph) ? [h("span", "dr-pic", icon(s.glyph))] : [];
   const keyed = (s: Setting) => s.options.filter((x) => x.by?.length), round = (s: Setting) => { const all = keyed(s); return s.options.length > 2 && all.length > 1 && all.every((x) => x.by![0] === all[0]!.by![0]); }, row = (s: Setting) => s.options.length > 2 && !round(s) && keyed(s).length === s.options.length;
   const each = switches.filter((s) => s.options.length > 2 && !round(s) && !row(s)).flatMap((s) => keyed(s).map((x) => reach(mark(s, x, [x.id], "", h("span", "dr-long", x.label), h("span", "dr-short", x.short ?? x.label)), x.by!))), rounds = switches.filter(round).map((s) => { const all = keyed(s), now = h("span", "dr-now"); return { s, all, now, b: reach(mark(s, all[0]!, all.map((x) => x.id), "", h("span", null, s.short ?? s.label), now), all[0]!.by!) }; });
   const many = switches.filter(row).map((s) => reach(h("div", "dr-switch", ...s.options.map((x) => mark(s, x, [x.id], undefined, h("b", null, x.label[0]!), h("span", null, x.label.slice(1))))), s.options.flatMap((x) => x.by ?? []))), two = switches.filter((s) => s.options.length === 2).map((s) => { const x = keyed(s).find((x) => x.label !== "Off") ?? keyed(s)[0]!, other = s.options.find((y) => y !== x)!; const b = mark(s, x, [x.id, other.id], undefined, ...picture(s), h("span", "dr-long", /^(On|Off)$/.test(x.label) ? s.label : x.label), h("span", "dr-short", s.short ?? s.label)), k = x.by?.find((n) => EASY.test(n));
@@ -117,8 +118,8 @@ export function openBar(o: Driven) {
   // a button that is clicked does not take the keyboard: Space and Enter stay what they are for the machine
   hud.addEventListener("mousedown", (e) => e.preventDefault());
   let asked = false; const open = (on: boolean, by = true) => { asked = by && on; hud.classList.toggle("dr-open", on); more.title = on ? "Smaller" : "All levers and switches"; more.setAttribute("aria-label", more.title); more.setAttribute("aria-expanded", String(on)); dress(); lie(); };
-  // the hand in use: the simple one while the overlay is closed, for the keys and the mouse, and in a lesson driven so for a controller too; opened, what moved a lever last
-  let worn = ""; const dress = () => { const pad = input.device === "Game controller", closed = simple && !hud.classList.contains("dr-open"), hand = closed && (guided || !pad) ? "easy" : pad ? "pad" : "keys", now = [hand, input.device, input.pad].join(); input.simple = closed; if (now === worn) return; worn = now; o.fresh?.(); root.classList.toggle("dr-padded", pad); if (root.dataset.hand !== hand) { root.dataset.hand = hand; named(); for (const b of marks) if (b.dataset.short) { b.title = b.dataset[hand === "easy" ? "short" : "long"]!; b.setAttribute("aria-label", b.title); } lie(); } };
+  // the hand in use: the simple one while the overlay is closed, for every device; opened, what moved a lever last
+  let worn = ""; const dress = () => { const pad = input.device === "Game controller", closed = simple && !hud.classList.contains("dr-open"), hand = closed ? "easy" : pad ? "pad" : "keys", now = [hand, input.device, input.pad].join(); input.simple = closed; if (now === worn) return; worn = now; o.fresh?.(); root.classList.toggle("dr-padded", pad); if (root.dataset.hand !== hand) { root.dataset.hand = hand; named(); for (const b of marks) if (b.dataset.short) { b.title = b.dataset[hand === "easy" ? "short" : "long"]!; b.setAttribute("aria-label", b.title); } lie(); } };
   // where it lies (its middle across, its foot up from the bottom, as parts of the picture) and how large it is: for a finger larger, and in a picture lower than LOW so much smaller that it leaves the picture most of its height; kept for the next time
   const usual = () => ({ x: .5, y: .018, k: Math.max(LEAST, Math.min(1.7, high / LOW, Math.max(matchMedia("(pointer: coarse)").matches ? 1.25 : .95, wide / 1350))) }); let at: { x: number; y: number; k?: number } = { x: .5, y: .018 };
   try { const was = JSON.parse(stored(KEPT) ?? "") as typeof at; if ([was.x, was.y].every(Number.isFinite)) at = was; } catch { /* as usual */ }

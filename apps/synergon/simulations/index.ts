@@ -1,7 +1,9 @@
 // The simulations there are, each by the component it runs. The code is fetched only when somebody opens one.
+import { keyed } from "../packages/bar/levers.ts";
 import type { Simulation } from "../shared/simulation.ts";
 
-export const SIMULATIONS: Readonly<Record<string, { name: string; load(): Promise<{ simulation: Simulation }> }>> = {
+type Loads = Readonly<Record<string, { name: string; load(): Promise<{ simulation: Simulation }> }>>;
+const ALL: Loads = {
   "motor-operated-gate-valve": { name: "valve-stroke", load: () => import("./valve-stroke/model.ts") },
   "pressurizer-relief-valve": { name: "stuck-relief", load: () => import("./stuck-relief/model.ts") },
   "reactor-coolant-pump": { name: "coolant-pump", load: () => import("./coolant-pump/model.ts") },
@@ -47,3 +49,5 @@ export const SIMULATIONS: Readonly<Record<string, { name: string; load(): Promis
   "lead-relief-system": { name: "foil-lets-go", load: () => import("./foil-lets-go/model.ts") },
   "spiral-tube-steam-generator": { name: "lead-freezes-on-tubes", load: () => import("./lead-freezes-on-tubes/model.ts") },
 };
+/** Each with the keys and the sticks of its levers, from the one list (packages/bar/levers.ts): a model says only what a lever does. */
+export const SIMULATIONS: Loads = Object.fromEntries(Object.entries(ALL).map(([id, { name, load }]) => [id, { name, load: async () => ({ simulation: keyed((await load()).simulation) }) }]));

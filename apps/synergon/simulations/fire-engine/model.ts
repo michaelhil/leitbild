@@ -32,11 +32,11 @@ const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x
 
 /** The levers, in the order in which the record keeps them. */
 export const controls: readonly Control[] = [
-  { signal: "steer", label: "Steering wheel", ends: ["Right", "Left"], from: -1, by: [["KeyD", "axis0", "station:joy_L.x"], ["KeyA", "-axis0", "-station:joy_L.x"]] },
-  { signal: "throttle", label: "Accelerator", ends: ["Up", "Down"], from: 0, by: [[], ["KeyW", "button7", "station:pedal_3"]] },
-  { signal: "brake", label: "Brake", ends: ["Up", "Down"], from: 0, by: [[], ["Space", "button6", "station:pedal_2"]], simple: true },
-  { signal: "horn", label: "Horn", ends: ["Off", "On"], from: 0, by: [[], ["KeyH", "button1"]] },
-  // the simple way: where to; a careful driver moves wheel, pedals and direction
+  { signal: "steer", label: "Steering wheel", ends: ["Right", "Left"], from: -1, lever: "wheel", by: [["station:joy_L.x"], ["-station:joy_L.x"]] },
+  { signal: "throttle", label: "Accelerator", ends: ["Up", "Down"], from: 0, lever: "throttle", by: [[], ["station:pedal_3"]] },
+  { signal: "brake", label: "Brake", ends: ["Up", "Down"], from: 0, lever: "brake", by: [[], ["station:pedal_2"]], simple: true },
+  { signal: "horn", label: "Horn", ends: ["Off", "On"], from: 0, lever: "horn", by: [[], []], simple: true },
+  // the simple way: where to, by the arrows, which W A S D and a controller's left stick are there (packages/bar/input.ts); a careful driver moves wheel, pedals and direction
   { signal: "go", label: "Go", ends: ["Back", "Forward"], from: -1, by: [["ArrowDown"], ["ArrowUp"]], stick: "Drive", glyphs: ["drive-back", "drive-ahead"] },
   { signal: "turn", label: "Turn", ends: ["Right", "Left"], from: -1, by: [["ArrowRight"], ["ArrowLeft"]], stick: "Drive", glyphs: ["steer-right", "steer-left"] },
 ];
@@ -185,7 +185,7 @@ const WORLD = world();
 /** A fire engine from values and a start, or going on from what was kept of it; on the practice road, or where other things stand. */
 export function open(values: Values, start: string, more: { solids?: readonly Box[]; kept?: State } = {}) { const v = given(values), state = more.kept ?? first(v, start); return { run: machine(v, more.solids ?? SOLIDS, state), state, v }; }
 
-const choice = (id: string, label: string, ...options: [string, string, string[]?][]) => ({ id, label, options: options.map(([id, label, by]) => ({ id, label, ...(by ? { by } : {}) })) });
+const choice = (id: string, label: string, ...options: [string, string, (string | string[])?][]) => ({ id, label, options: options.map(([id, label, by]) => ({ id, label, ...(typeof by === "string" ? { lever: by } : by ? { by } : {}) })) });
 const sees = (id: string, label: string, unit: string, from: number, to: number, digits: number, more: object = {}) => ({ id, label, unit, from, to, digits, ...more }), moves = (id: string, label: string, unit: string, from: number, to: number, joint?: string) => sees(id, label, unit, from, to, 2, { unseen: true, ...(joint ? { joint } : {}) });
 export const simulation: Simulation = {
   label: "Drive and pump",
@@ -203,12 +203,12 @@ export const simulation: Simulation = {
   ],
   needs, controls,
   settings: [
-    choice("direction", "Direction", ["forward", "Forward", ["KeyF", "button5"]], ["neutral", "Neutral", ["KeyN", "button3"]], ["reverse", "Reverse", ["KeyR", "button4"]]),
-    choice("parking-brake", "Parking brake", ["on", "On", ["KeyP", "button2"]], ["off", "Off", ["KeyP", "button2"]]),
-    { short: "Blue", ...choice("blue", "Blue lights", ["off", "Off", ["KeyB", "Digit1", "button12"]], ["on", "On", ["KeyB", "Digit1", "button12"]], ["siren", "With siren", ["KeyB", "Digit1", "button12"]]) },
-    choice("pump", "Pump", ["off", "Off", ["Digit2", "button13"]], ["on", "Runs", ["Digit2", "button13"]], ["one", "One nozzle", ["Digit2", "button13"]], ["two", "Two nozzles", ["Digit2", "button13"]]),
-    choice("crew", "Crew", ["out", "At work", ["Digit3", "button0"]], ["aboard", "On board", ["Digit3", "button0"]]),
-    { short: "Hydrant", ...choice("supply", "Water from", ["hydrant", "A hydrant", ["Digit4"]], ["tank", "The tank", ["Digit4"]]) },
+    choice("direction", "Direction", ["forward", "Forward", ["KeyF", "button5"]], ["neutral", "Neutral", ["KeyN", "button11"]], ["reverse", "Reverse", ["KeyR", "button4"]]),
+    choice("parking-brake", "Parking brake", ["on", "On", ["KeyP", "button10"]], ["off", "Off", ["KeyP", "button10"]]),
+    { short: "Blue", ...choice("blue", "Blue lights", ["off", "Off", "own 1"], ["on", "On", "own 1"], ["siren", "With siren", "own 1"]) },
+    choice("pump", "Pump", ["off", "Off", "own 2"], ["on", "Runs", "own 2"], ["one", "One nozzle", "own 2"], ["two", "Two nozzles", "own 2"]),
+    choice("crew", "Crew", ["out", "At work", "own 3"], ["aboard", "On board", "own 3"]),
+    { short: "Hydrant", ...choice("supply", "Water from", ["hydrant", "A hydrant", "own 4"], ["tank", "The tank", "own 4"]) },
   ],
   readings: [
     sees("speed", "Speed", "km/h", 0, 110, 0, { simple: true }), sees("stops", "Stops in, at best", "m", 0, 100, 0, { short: "Stops in" }), sees("water", "Water in the tank", "l", 0, 3000, 0, { short: "Water", part: "water-tank", simple: true }), sees("minutes", "Water lasts, nozzles open", "min", 0, 30, 1, { short: "Lasts", end: 30, part: "water-tank", simple: true }),

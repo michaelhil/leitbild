@@ -72,7 +72,7 @@ describe("what the drive check asks of the first vessel in the table", () => {
   }
   test("its table: the levers the check looks for, under names no other lever has, with a way to the right and none called back", () => {
     const all = [...controls.flatMap((c) => c.by.flat()), ...vesselRun({ states: [], sails: true }).settings.flatMap((s) => [...new Set(s.options.flatMap((o) => o.by ?? []))])]; expect(all.filter((k, i) => all.indexOf(k) < i)).toEqual([]);
-    expect(controls.find((c) => c.signal === "ahead")!.by[1]).toEqual(["KeyW", "button7"]); expect(controls.find((c) => c.signal === "steer")!.ends[0]).toBe("Right"); expect(controls.map((c) => c.ends[0])).not.toContain("Back");
+    expect(controls.find((c) => c.signal === "ahead")!.lever).toBe("thrust"); expect(controls.find((c) => c.signal === "steer")!.ends[0]).toBe("Right"); expect(controls.map((c) => c.ends[0])).not.toContain("Back");
   });
 });
 

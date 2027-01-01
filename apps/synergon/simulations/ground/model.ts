@@ -36,14 +36,14 @@ const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x
 /** Switches and levers: those of every unmanned machine, and its own. */
 const tables = (r: Vehicle) => ({
   settings: [...switches(r, "Who drives", STATES, { hold: "Stands, braked", down: "Tipped over" }),
-    { id: "slow", label: "Slow gear, a tenth", short: "Slow", options: [{ id: "off", label: "Off", by: ["KeyU", "button10"] }, { id: "on", label: "On", by: ["KeyU", "button10"] }] },
-    ...(r.mast ? [{ id: "mast", label: "Mast", options: [{ id: "down", label: "Down", by: ["KeyE", "Digit1", "button13"] }, { id: "up", label: "Up", by: ["KeyE", "Digit1", "button12"] }] }] : []),
-    ...(r.flippers ? [{ id: "flippers", label: "Flippers", options: [...[["back", "Back"], ["level", "Level"], ["climb", "Climb"], ["down", "Down"]].map(([id, label]) => ({ id: id!, label: label!, by: ["KeyY", "Digit2", "button0"] })), { id: "lever", label: "By their lever" }] }] : []),
+    { id: "slow", label: "Slow gear, a tenth", short: "Slow", options: [{ id: "off", label: "Off", lever: "own 6", by: ["button10"] }, { id: "on", label: "On", lever: "own 6", by: ["button10"] }] },
+    ...(r.mast ? [{ id: "mast", label: "Mast", options: [{ id: "down", label: "Down", lever: "own 1" }, { id: "up", label: "Up", lever: "own 1" }] }] : []),
+    ...(r.flippers ? [{ id: "flippers", label: "Flippers", options: [...[["back", "Back"], ["level", "Level"], ["climb", "Climb"], ["down", "Down"]].map(([id, label]) => ({ id: id!, label: label!, lever: "own 2" })), { id: "lever", label: "By their lever" }] }] : []),
     { id: "ground", label: "The ground is", short: "Ground", options: [{ id: "road", label: "Road" }, { id: "gravel", label: "Firm gravel" }, { id: "field", label: "Field" }, { id: "mud", label: "Mud or sand" }] },
   ] as Setting[],
   controls: [
-    { signal: "ahead", label: "Back and ahead", ends: ["Back", "Ahead"], from: -1, by: [["KeyS", "ArrowDown", "axis1"], ["KeyW", "ArrowUp", "-axis1"]] }, { signal: "turn", label: "Turn", ends: ["Right", "Left"], from: -1, by: [["KeyD", "ArrowRight", "axis0"], ["KeyA", "ArrowLeft", "-axis0"]] },
-    ...(r.flippers ? [{ signal: "flipper", label: "Flippers, down and up", ends: ["Down", "Up and back"], from: -1, by: [["KeyF", "axis3"], ["KeyR", "-axis3"]] }] : []), ...cameraLevers(r, [["axis2"], ["-axis2"]]),
+    { signal: "ahead", label: "Back and ahead", ends: ["Back", "Ahead"], from: -1, lever: "go", by: [[], []], simple: true, stick: "Drive" }, { signal: "turn", label: "Turn", ends: ["Right", "Left"], from: -1, lever: "turn", by: [[], []], simple: true, stick: "Drive" },
+    ...(r.flippers ? [{ signal: "flipper", label: "Flippers, down and up", ends: ["Down", "Up and back"], from: -1, lever: "lift", by: [[], []], simple: true, stick: "Flippers" }] : []), ...cameraLevers(r),
   ] as Control[],
 });
 

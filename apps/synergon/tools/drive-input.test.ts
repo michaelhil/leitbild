@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { readJobs } from "../generator/jobs.ts";
 import type { Setting } from "../shared/simulation.ts";
 import { SIMULATIONS } from "../simulations/index.ts";
-import { DriveInput, EASY, easyPad, FIXED, simply } from "../packages/bar/input.ts";
+import { DriveInput, EASY, easyPad, FIXED, simply, twoWays } from "../packages/bar/input.ts";
 import { padSign, PadReader } from "../packages/bar/gamepad.ts";
 import { isGlyph } from "../packages/bar/icons.ts";
 
@@ -36,8 +36,8 @@ test("where W A S D have levers of their own the arrows are others, both in the 
   // whoever only looks round does so with the arrows: no letter moves a camera
   i = make([{ signal: "camera-round", label: "Look", ends: ["Left", "Right"], from: -1, by: [["ArrowLeft"], ["ArrowRight"]], stick: "Look" }]); i.simple = true; go(); key("KeyD"); expect(go(.5)["camera-round"]).toBe(0); key("ArrowRight"); expect(go(.5)["camera-round"]).toBe(1);
 });
-test("in a lesson driven the simple way the stick and the triggers are the arrows, and A B X Y the digits; nothing else of the controller is left, and Escape is no switch", () => {
-  expect([["ArrowUp"], ["ArrowRight"], ["KeyF", "button5"], ["KeyO", "Digit1", "button13"], ["Digit4"], ["Escape"]].map(easyPad)).toEqual([["ArrowUp", "-axis1", "button7"], ["ArrowRight", "axis0"], ["KeyF"], ["KeyO", "Digit1", "button0"], ["Digit4", "button3"], []]);
+test("in a lesson driven the simple way the left stick is the arrows, its triggers go and stop, and its buttons are the digits; nothing else of the controller is left, and Escape is no switch", () => {
+  expect([["ArrowUp"], ["ArrowRight"], ["KeyF", "button5"], ["KeyO", "Digit1", "button13"], ["Digit4"], ["Escape"], ["Space", "button6"]].map(easyPad)).toEqual([["ArrowUp", "-axis1", "button7"], ["ArrowRight", "axis0"], ["KeyF"], ["KeyO", "Digit1", "button0"], ["Digit4", "button12"], [], ["Space", "button6"]]);
 });
 test("a key of the machine starts a run that waits, and acts at once; one held since before, or of nothing, does not", () => { on = false; go(); key("KeyC"); key("KeyX"); key("Escape"); expect([said, on]).toEqual([["view"], false]); said = []; key("KeyW"); expect(said).toEqual(["play true"]); expect(go(.5).go).toBe(1); window.dispatchEvent(new Event("blur")); go(); said = []; window.dispatchEvent(Object.assign(new Event("keydown"), { code: "KeyW", repeat: true })); expect([said, on]).toEqual([[], false]); key("KeyW", false); key("Digit2"); expect(said).toEqual(["play true", "carry:on"]); });
 test("A is first gear while it goes; Menu and Enter wait and go on", () => { set(pad()); set(pad(undefined, { 0: 1 })); set(pad()); set(pad(undefined, { 9: 1 })); key("Enter"); expect(said).toEqual(["gear:on", "play false", "play true"]); });
@@ -63,7 +63,9 @@ test("opened, every key is what the table says; a key that is down keeps what it
 });
 test("while it waits, W in the simple way starts it and drives it as the up arrow; a key of the real levers starts nothing there", () => { on = false; i.simple = true; go(); key("KeyK"); key("KeyP"); expect([said, on]).toEqual([[], false]); key("KeyW"); expect(said).toEqual(["play true"]); expect(go(.5).ahead).toBe(1); });
 test("a lesson is driven the simple way if one of its steps shows or waits for a lever on the arrow keys", () => { const step = (show: string[] | undefined, is: object): any => ({ id: "a", do: "", say: "", show, until: { for: 0, is } });
-  expect(simply([step(["lift"], {}), step(["ahead", "carry"], { speed: { least: 1 } })], controls)).toBe(true); expect(simply([step(undefined, { ahead: { least: .5 } })], controls)).toBe(true); expect(simply([step(["lift", "carry"], { steer: { least: .5 }, carry: "on" })], controls)).toBe(false); });
+  expect(simply([step(["lift"], {}), step(["ahead", "carry"], { speed: { least: 1 } })], controls)).toBe(true); expect(simply([step(undefined, { ahead: { least: .5 } })], controls)).toBe(true); expect(simply([step(["lift", "carry"], { steer: { least: .5 }, carry: "on" })], controls)).toBe(false);
+  // arrows that the house gives a lever only look: such a machine has one way, in its lessons too
+  const look: any = [{ signal: "look", label: "Look", ends: ["Down", "Up"], from: -1, lever: "look up", by: [["ArrowDown"], ["ArrowUp"]] }]; expect([twoWays(controls), twoWays(look), simply([step(["look"], {})], look)]).toEqual([true, false, false]); });
 
 // Every machine that is steered, whatever it is: what its table promises is there for each hand.
 const steered = (await Promise.all(Object.entries(SIMULATIONS).map(async ([id, s]) => ({ id, sim: (await s.load()).simulation })))).filter((m) => m.sim.controls), names = (s: Setting) => s.options.flatMap((o) => o.by ?? []);
@@ -72,7 +74,7 @@ test("no name in a table is there twice, but for the positions of one switch, an
 });
 test("every lever and switch a lesson waits for can be reached with a controller and with the keys, or, where it is driven the simple way, with the arrows and digits", () => {
   const jobs = readJobs(join(import.meta.dir, "../jobs")), out: string[] = []; let lessons = 0;
-  for (const { id, sim } of steered) for (const job of jobs.get(id) ?? []) if (job.begin) { lessons++; const hands: [string, (k: string) => boolean][] = simply(job.steps.map((s) => ({ ...s, until: { for: 0, is: s.until as any ?? {} } })), sim.controls!) ? [["the arrows and digits", (k) => EASY.test(k)]] : [["a controller", (k) => !!padSign(k)], ["the keys", (k) => /^(Key|Space|Escape)/.test(k)]]; for (const step of job.steps) for (const [name, to] of Object.entries((step.until ?? {}) as unknown as Record<string, string>)) {
+  for (const { id, sim } of steered) for (const job of jobs.get(id) ?? []) if (job.begin) { lessons++; const hands: [string, (k: string) => boolean][] = simply(job.steps.map((s) => ({ ...s, until: { for: 0, is: s.until as any ?? {} } })), sim.controls!) ? [["the arrows and digits", (k) => EASY.test(k)]] : [["a controller", (k) => !!padSign(k)], ["the keys", (k) => /^(Key|Digit|Space|Escape)/.test(k)]]; for (const step of job.steps) for (const [name, to] of Object.entries((step.until ?? {}) as unknown as Record<string, string>)) {
     const c = sim.controls!.find((x) => x.signal === name), s = sim.settings.find((x) => x.id === name), ways = c ? c.by.filter((by, end) => end || c.from < 0) : s ? s.options.filter((o) => o.id === to).map((o) => o.by ?? []) : [];
     if (c || s) for (const [hand, has] of hands) if (!ways.length || !ways.every((by) => by.some(has))) out.push(`${id}, ${job.id}, ${step.id}: ${name} ${to} has no name on ${hand}`);
   } }
@@ -81,9 +83,9 @@ test("every lever and switch a lesson waits for can be reached with a controller
 test("every picture a simulation's table names is one the viewer can draw", async () => {
   for (const { load } of Object.values(SIMULATIONS)) { const { simulation: { controls = [], settings } } = await load(); for (const name of [...controls.flatMap((c) => c.glyphs ?? []), ...settings.flatMap((x) => x.glyph ? [x.glyph] : [])]) expect([name, isGlyph(name)]).toEqual([name, true]); }
 });
-test("a lever the table gives the simple way the other way round: there I raises the loader's arms, in the full line it lowers them, as the real lever does; a controller keeps the real lever", async () => {
-  const { simulation: { controls: loader = [] } } = await SIMULATIONS["wheel-loader"]!.load(), lift = loader.find((c) => c.signal === "lift")!; expect([lift.ends, lift.simple]).toEqual([["Lower", "Raise"], "reversed"]);
-  i = make(loader); go(); i.simple = true; key("KeyI"); expect(go(.5).lift).toBe(1); key("KeyI", false); go(.5); key("KeyK"); expect(go(.5).lift).toBe(-1); key("KeyK", false); go(.5);
-  i.simple = false; key("KeyI"); expect(go(.5).lift).toBe(-1); key("KeyI", false); go(.5); key("KeyK"); expect(go(.5).lift).toBe(1); key("KeyK", false); go(.5);
-  i.simple = true; set(pad()); expect(set(pad([0, 0, 0, -1])).lift).toBe(-1);
+test("up is up: I and a stick pushed forward raise the loader's arms, closed and opened; closed, a controller's left stick drives it as the arrows do, and its left trigger stops it", async () => {
+  const { simulation: { controls: loader = [], settings: its } } = await SIMULATIONS["wheel-loader"]!.load(), lift = loader.find((c) => c.signal === "lift")!; expect([lift.ends, lift.by[1].includes("KeyI"), lift.by[1].includes("-axis3")]).toEqual([["Lower", "Raise"], true, true]); expect(twoWays(loader)).toBe(true);
+  i = make(loader); go(); for (const simple of [true, false]) { i.simple = simple; key("KeyI"); expect(go(.5).lift).toBe(1); key("KeyI", false); go(.5); key("KeyK"); expect(go(.5).lift).toBe(-1); key("KeyK", false); go(.5); }
+  for (const simple of [true, false]) { i.simple = simple; set(pad()); const v = set(pad([-1, -1, 0, -1])); expect([v.lift, v.go, v.turn, v.steer]).toEqual(simple ? [1, 1, 1, 0] : [1, 0, 0, 1]); set(pad()); const b = set(pad(undefined, { 6: 1, 7: 1 })); expect([b.brake, b.throttle]).toEqual(simple ? [1, 0] : [1, 1]); set(pad()); }
+  expect(its.find((s) => s.id === "return-to-dig")!.options.flatMap((o) => o.by ?? [])).toContain("Digit1");
 });
