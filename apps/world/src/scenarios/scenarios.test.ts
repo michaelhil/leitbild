@@ -10,6 +10,7 @@ import { hasLeadUnit, hasPlant, hasUnits, people, runsThrough, SCENARIOS, start,
 import { MOST_CALLS, MOST_UNITS } from '../engines/dispatch/setup.ts'
 import { AT_ONCE } from '../engines/fire/engine.ts'
 import { AREAS } from '../engines/monitor/engine.ts'
+import { notSent } from '../engines/moment/requesting.ts'
 import { MOST_STEPS } from '../engines/procedure/engine.ts'
 import { sailingOf } from '../engines/sea/route.ts'
 import { unitFaults } from './tools/units.ts'
@@ -51,6 +52,26 @@ test('whoever takes a role that has a panel of its own sees it: the role sees it
   }
   for (const one of people.values()) walk(one.contains, one.name)
   expect(blind).toEqual([])
+})
+
+test('what a moment or a step of a guide in a definition requests could be sent as it is written', () => {
+  const wrong: string[] = []
+  let requests = 0
+  const walk = (inside: Definition['contains'], from: string): void => {
+    for (const [name, use] of Object.entries(inside ?? {})) {
+      const said = use?.parameters as Named<Data> | undefined
+      if (said !== undefined && typeof said.component === 'string' && typeof said.action === 'string') {
+        requests += 1
+        // An engine has the name in full; here it is as it is written, from where the moment stands.
+        const why = notSent({ ...said, component: `/${said.component.replace(/^[./]+/, '')}` }, { component: () => undefined })
+        if (why !== undefined) wrong.push(`${from}: ${name}: ${why}`)
+      }
+      walk(use?.contains, `${from}: ${name}`)
+    }
+  }
+  for (const one of people.values()) walk(one.contains, one.name)
+  expect(wrong).toEqual([])
+  expect(requests).toBeGreaterThan(115)
 })
 
 test('no prepared scenario requests that its session starts again: not in a definition, not in a file of an engine, and not in the code of one', async () => {

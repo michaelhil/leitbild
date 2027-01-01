@@ -90,6 +90,8 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
     if (far > (by.limits?.['far in'] ?? Infinity)) return void refuse(name, `a component is at most ${by.limits!['far in']} far in another`, 'limit')
     // What the session kept of itself is let go in time: nothing may be of it, and "/" is only set back to it (76).
     if (isOfItself(use.of!)) return void refuse(name, `${use.of} is what a session kept of itself: only "/" of that session is set to it, or what was taken out is taken in again`, 'name')
+    // Nor of a session as it rests, whose number goes when it is written again. One that wakes is not placed by it, but by what it was written of.
+    if (/^session\/[^/#]+(#\d+)?$/.test(use.of!)) return void refuse(name, `${use.of} is a session as it rests, and nothing is of that: set "/" to a time that it goes back to, or to a scenario`, 'name')
     const said = use.of!, found = root ?? await whole(said)
     if (typeof found === 'string') return void refuse(name, found, 'name')
     const { definition, ofs, all } = found, says = [...uses, ...all.map((one): Text => ({ says: one as Use, kept: one.kept === true }))], own = ofs[0]!, engine = definition.engine, kept = laid(engine, use.engine)
@@ -121,7 +123,8 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
       engine: engine && tidy({
         code: engine.code, moves: engine.moves ?? [], files: engine.files ?? [], program: engine.program,
           'computed to': (by.goesOn ? kept?.['computed to'] : undefined) ?? by.time,
-        stands: by.goesOn ? kept?.stands : undefined, left: kept?.['computed to'] === undefined ? undefined : true as const,
+        // One that did not start when the session last went on is tried again: it may only have been late.
+        stands: by.goesOn && kept?.stands?.kept !== true ? kept?.stands : undefined, left: kept?.['computed to'] === undefined ? undefined : true as const,
       }),
       role: role && roleWith(role, by.goesOn ? role['taken by'] ?? [] : []),
     })

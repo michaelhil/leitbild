@@ -3,7 +3,7 @@
 // What it says now stands on its card, a component of its own: whoever is led sees the card and need not see the steps to come.
 
 import { type CarriedOut, type Data, type EngineCode, type EngineRequest, type Named, type Read, type ReadComponent, scenarioOf } from '@leitbild/scenario'
-import { NO_ROLE, fromRole, halfSaid, requestIn, roleOf } from '../moment/requesting.ts'
+import { NO_ROLE, fromRole, halfSaid, notSent, requestIn, roleOf } from '../moment/requesting.ts'
 
 type Here = ReadComponent & { readonly name: string }
 type Gave = { readonly variables: { [name: string]: Named<Data> }; readonly requests: EngineRequest[] }
@@ -73,7 +73,7 @@ export const engine: EngineCode = () => {
     compute: (to, read) => {
       // Asked at once after a change, it refuses a step that could never be over as it is written (36).
       if (to === read.computedTo) for (const step of stepsOf(read)) {
-        const why = fault(step) ?? step.contains.map(name => halfSaid(read.component(name)!.parameters)).find(half => half !== undefined)
+        const why = fault(step) ?? step.contains.map(name => { const said = read.component(name)!.parameters; return halfSaid(said) ?? notSent(said, read) }).find(not => not !== undefined)
         if (why !== undefined) return { done: false, why: `the step ${step.name} cannot be over as it is written: ${why}`, instead: 'A look at the definition tools/guide/step says what each parameter is.' }
       }
       const own = read.component(read.engine)!, role = roleOf(read), gave: Gave = { variables: {}, requests: [] }, step = currentOf(read)
