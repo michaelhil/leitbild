@@ -82,6 +82,10 @@ Release 26 (`0439c11bc`) and those before it do not start the server of the sess
 `components`, `far in`, `lines`, `speed`, `text`, `request`, `answer`, `carried`, `requests`, `requests in`, `memory`, `engineHasToBegin`, `engineHas`,
 `answerTakes`, `waitsForRoom`, `enginesRequest`, `listed`. Before going back to one of them, keep a copy of the file and take these names out of it.
 
+Release 27 (`a6d6fdee9`) knows all of these, but not `heldFor`: before going back to it, take that name out in the same way. It does not open a
+session begun in a later release either, nor one that was given new units or calls there: their definitions hold words it does not know. It leaves
+their files as they are, and they open again once the later release is live again.
+
 A release reads `limits.json` with its own program before anything stops, and ends there, with nothing changed, where the file does not hold in it.
 To read it yourself after a change, on the server and before the restart that makes it hold:
 `cd /opt/leitbild/current/apps/world && sudo -u leitbild /opt/leitbild/runtime/bun run src/session-server/check-limits.ts /var/lib/leitbild/sessions`.
