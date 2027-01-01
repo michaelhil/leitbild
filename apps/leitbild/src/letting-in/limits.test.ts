@@ -18,7 +18,7 @@ test('each limit says its name, a number with its unit, what it is for, and who 
     expect(limit.means).toMatch(/^How .+\.$/)
   }
   const is = Object.fromEntries(HOST_LIMITS.map(each => [each.name, [each.is, each.in]]))
-  expect(is).toMatchObject({ sockets: [PASSES.sockets, 'each'], bytesInLine: [PASSES.bytesInLine, 'bytes'], provesIn: [30, 'seconds'], answerTakes: [60, 'seconds'], proofHolds: [60, 'seconds'], heldProofHolds: [24 * 3600, 'seconds'], heldProofComesBack: [30 * 24 * 3600, 'seconds'] })
+  expect(is).toMatchObject({ sockets: [PASSES.sockets, 'each'], bytesInLine: [PASSES.bytesInLine, 'bytes'], provesIn: [30, 'seconds'], proofHolds: [60, 'seconds'], heldProofHolds: [24 * 3600, 'seconds'], heldProofComesBack: [30 * 24 * 3600, 'seconds'] })
 })
 
 test('anybody reads them, let in or not, and with nothing but a read', async () => {

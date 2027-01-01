@@ -45,17 +45,19 @@ const OF_THE_SERVER: { readonly [L in Exclude<keyof ServerLimits, 'startCounts' 
   rights: server('each', 'How many lines say who may come into one session.'),
   cameByOne: server('each', 'How many people come into a session by one link, or as one of everybody where places are counted.'),
   beginsWithin: server('seconds', 'How far ahead it can be said when a session opens.'),
-  memory: program('bytes', 'How much memory the server has in use before no more sessions start.'),
+  memory: server('bytes', 'How much memory the server has in use before no more sessions start or go on after a rest. Whoever is refused for it is told how much was missing. Where the system ends the program above some number, it is set below that.'),
   empty: program('bytes', 'How much memory the server has in use with no session.'),
   collectsAgain: program('seconds', 'How long the server waits before it frees memory again.'),
-  listed: program('each', 'How many entries one answer lists. It says how to ask for the rest.'),
+  listed: server('each', 'How many entries one answer lists. It says how to ask for the rest.'),
   writtenEvery: program('seconds', 'How often a session that runs is written to the disk: so much is lost at most when the server ends hard.'),
   keptEvery: program('seconds', 'How often, in its own time, a session keeps itself to be set back to.'),
   keptApart: program('seconds', 'How long, in real time, lies between two of them at least.'),
-  engineHas: program('seconds', 'How long an engine may take for one step. Then it stands, and the session says so.'),
-  engineHasToBegin: program('seconds', 'How long an engine may take to start.'),
+  engineHas: server('seconds', 'How long an engine may take for one step; where it shares a worker with those of other sessions, four fifths of that. Then it stands, and the session says so and what to do. It is less than the time for one answer, and is not switched off.'),
+  engineHasToBegin: server('seconds', 'How long an engine may take to start; one with a program of its own has the time for one step. Then it stands, and the session says so and what to do. It is less than the time for one answer, and is not switched off.'),
+  answerTakes: server('seconds', 'How long the answer to one message may take. After that whoever sent it is told so; what was requested may still be carried out. It is 240 at most and is not switched off: a browser gives up by itself after some 5 minutes, and says nothing.'),
+  enginesRequest: server('each', 'How many requests of engines one session carries out at a stretch. The engine whose request is one more stands, and the session says so and what to do. It is not switched off: engines that request of each other would hold the session for good.'),
   beginsAlone: program('seconds', 'How long a session starts alone before another starts beside it.'),
-  waitsForRoom: program('seconds', 'How long a start waits for one that starts beside it, where room is short.'),
+  waitsForRoom: server('seconds', 'How long a start waits for one that starts beside it, where room is short. Then it is refused, and says so. It is less than the time for one answer, and is not switched off.'),
   filesHave: program('seconds', 'How long the reading of large files may take for one answer.'),
   filesHeld: program('each', 'How many things made of large files are held ready.'),
   filesLetGo: program('seconds', 'After how long unused they are let go.'),
@@ -90,6 +92,25 @@ export const limitsTold = (limits: ServerLimits, session: Limits): readonly List
 const SET_HERE = Object.entries({ ...OF_THE_SERVER, ...OF_A_SESSION }).filter(([, its]) => its['changed by'] !== 'the program').map(([name]) => name)
 /** The bytes of one line of a log, counted from the largest that is written often: the log of a whole plant. */
 const LOG_LINE = 400
+/** Why these are not switched off. */
+const STAYS_ON: { readonly [name: string]: string } = {
+  'requests in': 'switch off "requests"', engineHas: 'an engine that never ends would hold its session for good, and nobody would be told why', engineHasToBegin: 'an engine that never starts would hold its session for good, and nobody would be told why',
+  waitsForRoom: 'whoever starts a session would wait and not be told why', answerTakes: 'a browser gives up by itself after some 5 minutes, and nobody would be told why',
+  enginesRequest: 'engines that request of each other would hold their session for good, and nobody would be told why',
+}
+/** The most `answerTakes` may be: below it a browser still waits, and so does what passes the answer on. */
+const ANSWER_AT_MOST = 240
+/** The bytes that the system counts for the program beside what the program counts itself (`limits.ts`). */
+const BESIDE = 110_000_000
+/** What else is wrong with the limits as they would hold. Each of these would keep something from somebody who is not told why. */
+const wouldBeSilent = (is: ServerLimits, set: readonly string[], unitHas: number): readonly string[] => [
+  ...(is.answerTakes > ANSWER_AT_MOST ? [`"answerTakes" is ${is.answerTakes}, and ${ANSWER_AT_MOST} is the most: a browser gives up by itself after some 5 minutes, and nobody would be told why`] : []),
+  ...(['engineHas', 'engineHasToBegin', 'waitsForRoom'] as const).filter(name => is[name] >= is.answerTakes)
+    .map(name => `"${name}" is ${is[name]}, and has to be less than "answerTakes", which is ${is.answerTakes}: else whoever waits is told that no answer came, and not why`),
+  ...(is.engineHas < 6 ? [`"engineHas" is ${is.engineHas}, and 6 is the least: an engine in a worker for all sessions is seen to be late in no less`] : []),
+  ...(is.memory <= is.empty ? [`"memory" is ${is.memory}, and the server has ${is.empty} in use with no session: none would start`] : []),
+  ...(set.includes('memory') && is.memory > unitHas - BESIDE ? [`"memory" is ${is.memory === Infinity ? 'switched off' : is.memory}, and ${unitHas - BESIDE} is the most here: the system ends the program at ${unitHas}, and every session would stop with it. Whoever sets it higher raises "MemoryMax" of the service first`] : []),
+]
 /** Why limits do not go together, or undefined. What a session may write down has to fit into a file that is read: else it grows, rests, and never goes on. */
 const notTogether = ({ linesBytes, fileBytes }: ServerLimits, { lines = Infinity }: Limits): string | undefined => {
   const grows = HELD_BACK.keep * linesBytes + LOG_LINE * lines, number = (x: number): string => (x === Infinity ? 'switched off' : String(x))
@@ -99,8 +120,8 @@ const notTogether = ({ linesBytes, fileBytes }: ServerLimits, { lines = Infinity
 }
 export type LimitsHeld = { readonly limits: ServerLimits; readonly sessionLimits: Limits }
 /** The limits as they hold: those of the program, and over them what whoever runs the server has set. With a name or a number that is wrong the server does not start:
- *  it would else hold to another limit than was said. All that is wrong is told at once. */
-export const limitsSet = async (data: string, limits: ServerLimits, session: Limits): Promise<LimitsHeld> => {
+ *  it would else hold to another limit than was said. All that is wrong is told at once. `unitHas`: the bytes at which the system ends the program (`unit.ts`). */
+export const limitsSet = async (data: string, limits: ServerLimits, session: Limits, unitHas = Infinity): Promise<LimitsHeld> => {
   const file = join(data, 'limits.json'), text = await readFile(file, 'utf8').catch(failure => { if ((failure as NodeJS.ErrnoException).code === 'ENOENT') return undefined; throw failure })
   if (text === undefined) return { limits, sessionLimits: session }
   const wrong = (faults: readonly string[]): Error => new Error(`${file}: ${faults.join('. ')}.`)
@@ -109,15 +130,17 @@ export const limitsSet = async (data: string, limits: ServerLimits, session: Lim
   if (typeof said !== 'object' || said === null || Array.isArray(said)) throw wrong(['it is no table of limits'])
   const all = Object.entries(said), not = all.flatMap(([name, is]) => {
     if (!SET_HERE.includes(name)) return [`"${name}" is no limit that is set here`]
-    if (name === 'requests in' && is === null) return ['"requests in" is not switched off by itself: switch off "requests"']
-    return is === null || typeof is === 'number' && Number.isFinite(is) && is > 0 ? [] : [`"${name}" is ${JSON.stringify(is)}, and a limit is a number above 0, or null where it is switched off`]
+    if (is === null && Object.hasOwn(STAYS_ON, name)) return [`"${name}" is not switched off: ${STAYS_ON[name]}`]
+    if (is !== null && !(typeof is === 'number' && Number.isFinite(is) && is > 0)) return [`"${name}" is ${JSON.stringify(is)}, and a limit is a number above 0, or null where it is switched off`]
+    return is !== null && !Number.isInteger(is) && LIMITS_TOLD[name as keyof typeof LIMITS_TOLD].in === 'each' ? [`"${name}" is ${is}, and it counts whole ones`] : []
   })
   if (not.length > 0) throw wrong(all.every(([name]) => SET_HERE.includes(name)) ? not : [...not, `These are set here: ${SET_HERE.join(', ')}`])
   const set = all.map(([name, is]) => [name, is ?? offOf(name)] as const), isOfSession = ([name]: readonly [string, number]): boolean => Object.hasOwn(OF_A_SESSION, name)
   const held: LimitsHeld = { limits: { ...limits, ...Object.fromEntries(set.filter(one => !isOfSession(one))) },
     // One that is switched off is left out: a look at "/" tells those that hold.
     sessionLimits: Object.fromEntries(Object.entries({ ...session, ...Object.fromEntries(set.filter(isOfSession)) }).filter(([, is]) => is !== Infinity)) }
-  const why = notTogether(held.limits, held.sessionLimits)
-  if (why !== undefined) throw wrong([why])
-  return held
+  const why = notTogether(held.limits, held.sessionLimits), faults = [...(why === undefined ? [] : [why]), ...wouldBeSilent(held.limits, Object.keys(said), unitHas)]
+  if (faults.length > 0) throw wrong(faults)
+  // What an engine works out of its files is part of its step: it is told in time where that takes too long.
+  return { ...held, limits: { ...held.limits, filesHave: Math.min(held.limits.filesHave, held.limits.engineHas * 0.8) } }
 }

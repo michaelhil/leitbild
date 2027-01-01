@@ -73,6 +73,9 @@ export const readFor = (on: Inside, engine: string, program = on.copy.get(engine
   }
 }
 
+/** Why an engine stands that was not done in time: which limit it is, and its number. */
+export const notInTime = (most: number, toBegin: boolean): string => `it was not done within ${most} seconds, the most it has here ${toBegin ? 'to begin' : 'for one step'}`
+
 /** Calls an engine's code and waits for it, for so many real seconds at most (37). Code that fails has refused (36), and so has an
  *  engine whose program ended by itself. */
 export const call = async <T extends object>(on: Inside, does: () => Soon<T | Refusal>, program?: HeldProgram,
@@ -89,7 +92,7 @@ export const call = async <T extends object>(on: Inside, does: () => Soon<T | Re
   if (port === undefined) return runs
   return new Promise(tell => {
     const most = port[has], stop = port.after(most, () => tell({ done: false,
-      why: program?.isWaitedFor() ? `Its program did not answer within ${most} seconds.` : `it was not done within ${most} seconds` }))
+      why: program?.isWaitedFor() ? `Its program did not answer within ${most} seconds, the most it has here.` : notInTime(most, has === 'an engine has to begin') }))
     void runs.then(gave => { stop(); tell(gave) })
   })
 }

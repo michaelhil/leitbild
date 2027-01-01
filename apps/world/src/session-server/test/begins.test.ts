@@ -39,12 +39,12 @@ test('one that takes 12 seconds to begin is waited for, and then steps; a step h
   const { stands, counted } = await look('/long')
   expect(stands).toBeUndefined(); expect(counted).toBeGreaterThan(0)
   await running!.pass(1)
-  expect((await look('/long')).stands).toBe('it was not done within 10 seconds')
+  expect((await look('/long')).stands).toBe('it was not done within 10 seconds, the most it has here for one step')
 }, 60_000)
 
 test('one that takes longer to begin than it has stands and says so, and the other beside it goes on', async () => {
   const look = await begun(3600, 0, { engineHas: 1, engineHasToBegin: 2 })
-  expect((await look('/long')).stands).toBe('it was not done within 2 seconds')
+  expect((await look('/long')).stands).toBe('it was not done within 2 seconds, the most it has here to begin')
   await running!.pass(1)
   expect((await look('/count')).counted).toBeGreaterThan(0.5)
 }, 30_000)

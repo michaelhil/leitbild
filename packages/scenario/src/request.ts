@@ -85,15 +85,17 @@ const shorter = (on: Inside, answer: Answer): Answer => {
 }
 /** What the engines requested is carried out once what they computed is written (61). It gives the engines that requested any. */
 export const requestsOfEngines = async (on: Inside): Promise<ReadonlySet<string>> => {
-  const asked = new Set<string>()
+  const asked = new Set<string>(), most = on.given['engines request'] ?? 100
   // An engine that requests again because of each answer, or engines that request of each other: one of them stands.
   for (let count = 0; on.waiting.length > 0; count += 1) {
     await letsOthers(on)
     const [engine, request] = on.waiting.shift()!
     asked.add(engine)
-    if (count < 100) { await carry(on, { agent: `engine ${engine}` }, request, true); continue }
+    if (count < most) { await carry(on, { agent: `engine ${engine}` }, request, true); continue }
+    // What waited is not carried out, and whoever looks is told so: nothing is left out in silence.
+    const left = on.waiting.length
     on.waiting.length = 0
-    letStand(on, engine, 'it requests without end')
+    letStand(on, engine, `engines request at most ${most} times at a stretch here, and its request was one more${left === 0 ? '' : `; ${left} that waited behind it ${left === 1 ? 'was' : 'were'} not carried out either`}`)
   }
   return asked
 }

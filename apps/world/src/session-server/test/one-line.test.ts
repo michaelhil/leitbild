@@ -80,7 +80,7 @@ test('a session whose engines request much as it begins holds up the start of no
   const first = running.sessions.send(one, { do: 'start', scenario: 'try/endless room' }).then(answer => { isThere = true; return answer })
   expect(await running.sessions.send(two, { do: 'start', scenario: 'try/room' })).toMatchObject({ done: true })
   expect(isThere).toBe(false)
-  expect(await first).toMatchObject({ done: true, faults: [{ component: '/endless', why: expect.stringContaining('it requests without end') }] })
+  expect(await first).toMatchObject({ done: true, faults: [{ component: '/endless', why: expect.stringContaining('engines request at most 100 times at a stretch here') }] })
 }, 20_000)
 test('sessions whose time runs compute one after the other, and whoever looks is answered between two of them', async () => {
   const quick = await begun(two, 'try/room')
@@ -133,7 +133,7 @@ test('one that needs long to begin holds up the start of no other, and what it i
   running = await start(place.folder, { beginsAlone: 0.2, waitsForRoom: 0.3, memory: 1000, startCounts: { any: 600, component: 0, worker: 0, listed: 0 } }, undefined, true)
   // Not for ever.
   const [slow] = await heavy()
-  expect([await room(), isThere]).toMatchObject([{ done: false, because: 'limit' }, false])
+  expect([await room(), isThere]).toMatchObject([{ done: false, because: 'limit', why: expect.stringContaining('It waited 0.3 seconds for another that starts.') }, false])
   expect([(await slow!).done, (await room()).done]).toEqual([true, true])
 }, 20_000)
 /** Four scenarios nobody has measured, each counted with 500 of the 1000, started at once. Each really takes `takes`, a tenth with each of its engines. */

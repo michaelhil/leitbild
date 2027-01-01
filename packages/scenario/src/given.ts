@@ -67,6 +67,8 @@ export type Given = {
   readonly limits?: Limits
   /** How many bytes the lines of the session have together at most, as they are written, those of its logs not counted. Left out: any number. */
   readonly 'lines have'?: number
+  /** How many requests of engines are carried out in one turn: the engine whose request is one more stands. Left out: a hundred. */
+  readonly 'engines request'?: number
   /** How many signs are written down of what was sent with a request that was refused. Left out: all. */
   readonly 'a refusal keeps'?: number
   /** Where the lines of the logs of this session lie. Left out: in memory. */

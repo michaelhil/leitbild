@@ -15,7 +15,7 @@ const ends = async (name: string, session: string): Promise<void> => {
   await running.send(person(name), { do: 'request', session, component: '/desk', action: 'take' })
   expect((await running.send(person(name), { do: 'request', session, from: '/desk', component: '/', action: 'end' })).done).toBe(true)
 }
-const FULL = { done: false, because: 'limit', why: 'What runs on this server now leaves no room for this scenario.', instead: 'Leave a session that you do not need, or try again in a while.' }
+const FULL = { done: false, because: 'limit', why: expect.stringContaining('What runs on this server now leaves no room for this scenario: '), instead: 'Close a session that you do not need: one that nobody looks at makes room after 10 seconds. Or try again in a while, or start a smaller scenario. Whoever runs this server can change the limit.' }
 
 test('thirty people at one address each start a session in two tabs, and none is refused', async () => {
   await begin()
@@ -316,4 +316,20 @@ test('a session with slow engines rests after 60 seconds by the clock too, and n
   expect(await is()).toBe('resting')
   expect((await running.send(person('one'), { do: 'look', session })).done).toBe(true)
   expect(await is()).toBe('running')
+})
+
+test('whoever finds no room is told which limit it is, how much is missing and how much there is', async () => {
+  await begin({ running: 1 })
+  await starts('a')
+  expect(await starts('b')).toMatchObject({ why: 'What runs on this server now leaves no room for this scenario: 1 run, and 1 is the most at once.' })
+  await running.close()
+  await begin({ memory: 1_000e6, startCounts: { any: 300e6, component: 0, worker: 0, listed: 0 } })
+  used = 200e6
+  await starts('a')
+  used = 800e6
+  expect(await starts('b')).toMatchObject({ because: 'limit', why: 'What runs on this server now leaves no room for this scenario: it needs up to 300 MB of memory, and of 1000 MB that sessions may have 800 MB are in use or kept for what runs.' })
+  await running.close()
+  await begin({ memory: 1_000e6 })
+  used = 1_100e6
+  expect(await starts('a')).toMatchObject({ because: 'limit', why: expect.stringContaining('1100 MB of memory are in use, and from 1000 MB on none starts') })
 })

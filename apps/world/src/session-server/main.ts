@@ -24,6 +24,7 @@ import { stampsOf } from './release.ts'
 import { rightsOnDisk } from './rights-on-disk.ts'
 import { MESSAGES, serve } from './server.ts'
 import { holdSessions } from './sessions.ts'
+import { memoryOfThis } from './unit.ts'
 import { mapFilesIn } from '../views/map-files.ts'
 import { mapRootFromEnv } from '../map/capabilities.ts'
 
@@ -39,7 +40,7 @@ if (key === undefined) throw new Error('LETTING_IN_CHECKING_KEY is not set: with
 
 const source = resolve(import.meta.dir, '..'), engines = join(source, 'engines'), tell = (words: string): void => console.log(`${new Date().toISOString()} ${words}`)
 const folders = [engines, ...said.files.map(folder => resolve(folder))]
-const data = resolve(said.data), { limits, sessionLimits } = await limitsSet(data, SERVER_LIMITS, SESSION_LIMITS)
+const data = resolve(said.data), { limits, sessionLimits } = await limitsSet(data, SERVER_LIMITS, SESSION_LIMITS, await memoryOfThis())
 const work = onFiles({ folders, has: limits.filesHave, held: limits.filesHeld, letGo: limits.filesLetGo, tell })
 const now = (): number => Math.round(performance.now()) / 1000, own = ownProgramsIn(limits, now)
 const code = await engineCodeIn(engines, limits, tell, work, own), lines = join(data, 'lines')
@@ -61,7 +62,7 @@ const sessions = await holdSessions({
 })
 await sessions.sweep()
 const proofs = await checkingKey(key)
-const server = serve({ sessions, whoIs: request => whoIs(request, proofs, Date.now()), host: said.host, port, request: sessionLimits.request, answer: sessionLimits.answer ?? Infinity, behind: limits.behind, tell, map: mapFilesIn(mapRootFromEnv()) })
+const server = serve({ sessions, whoIs: request => whoIs(request, proofs, Date.now()), host: said.host, port, request: sessionLimits.request, answer: sessionLimits.answer ?? Infinity, behind: limits.behind, answerTakes: limits.answerTakes, tell, map: mapFilesIn(mapRootFromEnv()) })
 const ticks = setInterval(() => void sessions.tick(), 100), sweeps = setInterval(() => void sessions.sweep().catch(failure => tell(`the sweep failed: ${String(failure)}`)), 3_600_000)
 tell(`sessions at http://${said.host}:${server.port}${MESSAGES}; ${definitions.names('').length} definitions; code of engines: ${Object.keys(code).join(', ') || 'none'}`)
 // Code of an engine that fails beside what it was called for, such as in a timer of its own, is told and ends no session.

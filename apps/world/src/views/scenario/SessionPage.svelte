@@ -426,6 +426,7 @@
     {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
     {#if back !== undefined}<div><button type="button" onclick={() => { if (back !== undefined) void changeIt(back) }}>Take it back</button> <span class="quiet">{back.component}</span></div>{/if}
     {#each faults as fault, at (at)}<p class="wrong">{fault.component}: {fault.why}</p>{/each}
+    {#if goesOn && faults.some(({ component }) => all.get(component)?.engine?.stands !== undefined)}<p role="status">What stands does nothing more, and all else goes on. To have it begin anew, go back to a time before that, or start the scenario again. If it stands again, tell whoever runs this server.</p>{/if}
 
     {#if roles.length > 0}
       <section aria-label="Roles">

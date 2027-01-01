@@ -302,7 +302,7 @@ test('33, 37: the time runs as fast as the engines can and says how fast; one th
     { code: { ...code, never }, 'real time': { now: () => 0, after: (_s, does) => { const id = setTimeout(does, 5); return () =>
       clearTimeout(id) }, 'an engine has': 1, 'an engine has to begin': 1 } })
   await stuck.session.pass(2)
-  expect((await stuck.seen('/engine')).engine?.stands).toEqual({ time: 0, why: 'it was not done within 1 seconds' })
+  expect((await stuck.seen('/engine')).engine?.stands).toEqual({ time: 0, why: 'it was not done within 1 seconds, the most it has here for one step' })
   expect((await stuck.variables(PUMP)).flow).toBe(20)
 })
 test('34: every engine reads the variables as they were before, so the order of engines changes nothing', async () => {

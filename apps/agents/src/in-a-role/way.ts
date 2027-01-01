@@ -11,8 +11,9 @@ export type Way = {
   open(message: LookMessage, told: (answer: Answer) => void, broken: (why: string) => void): () => void
 }
 
-/** How many real seconds an answer may take. */
-const ANSWER_TAKES = 60
+/** How many real seconds are waited for an answer. That server says itself when one takes too long, after 240 at the latest (`answerTakes` there): here only
+ *  a server that says nothing at all is given up. */
+const ANSWER_TAKES = 250
 
 /** `address`: where that server takes messages, as `http://127.0.0.1:4583/messages`. */
 export const wayTo = (address: string, proof: string): Way => {

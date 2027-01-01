@@ -6,7 +6,7 @@
 // no timer, no other reader and no other engine there. One that is not done in time is stopped, which nothing can do to code that works here; the others in its worker stop with it.
 
 import { MessageChannel, type MessagePort } from 'node:worker_threads'
-import { type CarriedOut, type Computed, type Data, type Engine, type EngineCode, type Named, type Read, type ReadComponent, type Refusal, type Variables, isRefusal } from '@leitbild/scenario'
+import { type CarriedOut, type Computed, type Data, type Engine, type EngineCode, type Named, type Read, type ReadComponent, type Refusal, type Variables, isRefusal, notInTime } from '@leitbild/scenario'
 import { BY_SERVER, type ByServer } from '../engines/ask-files.ts'
 import { type MayStart, OWN_PROGRAMS } from '../engines/own-programs.ts'
 
@@ -175,7 +175,7 @@ export const codeInWorker = (path: string, has: number, asking: () => Reads = ()
     const place = shared === undefined || shared.ended ? shared = opened() : shared, { id, own, call: calls } = putIn(place, path, started, asking())
     const call = (does: Call['does'], read?: Read, sent?: unknown): Promise<unknown> => {
       const most = does === 'start' && started.program === undefined ? toBegin : has
-      return calls(does, most, () => place.stop(`it was not done within ${most} seconds, and its worker was stopped`, id), read, sent)
+      return calls(does, most, () => place.stop(`${notInTime(most, does === 'start')}; its worker was stopped`, id), read, sent)
     }
     /** What of an engine need not be there, and is; or its refusal. */
     let may: readonly string[] | Refusal
@@ -213,12 +213,12 @@ export const codeInOneWorker = (path: string, has: number, asking: () => Reads =
     let carried: Variables = { [engine]: started.component(engine)!.variables }, isSaid = started.component(engine)!.variables[PREPARES] === true
 
     const call = (one: One, does: Call['does'], read?: Read, sent?: unknown): Promise<unknown> => {
-      const most = does === 'start' ? toBegin : has, { place, id } = one, why = `it was not done within ${most} seconds`
+      const most = does === 'start' ? toBegin : has, { place, id } = one, why = notInTime(most, does === 'start')
       let isDone = false
       const late = async (): Promise<void> => {
         const goesOn = await place.goesOn(SIGN)
         if (isDone || place.ended) return
-        if (!goesOn) return place.stop(`${why}, and its worker was stopped`, place.works ?? id)
+        if (!goesOn) return place.stop(`${why}; its worker was stopped`, place.works ?? id)
         // What it holds there it lets go of itself: a start that comes to its end after all is ended at once.
         one.giveUp(why, () => {
           one.own.tell = () => { one.own.tell = undefined; place.leave(id, why) }
