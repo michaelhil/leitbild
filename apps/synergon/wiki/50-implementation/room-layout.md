@@ -225,24 +225,30 @@ Agents use `content.list`, `content.show`, `content.move`, `content.clear`, `con
 
 At the bottom of the panel a line gives the drawing's mouse help (*Drag to orbit · Scroll to zoom*), whether this viewer is live and the scene's revision. **Shift with the wheel or two fingers** moves the view forward and back
 along the floor, where the camera looks, by as much as the picture moved (in the plan, up and down); away from you is forward, as
-the wheel zooms in (the owner, 2026-12-07). Not in an eye view, whose wheel widens and narrows the view. The panel footer holds **Copy view link**, **Save picture**, **Trace** and **Settings**. A view link opens this scene with its plan centre and zoom or its 3D camera, selected object and component. Pictures are PNGs of the visible plan or 3D drawing; with live screens in view, Chrome and Edge ask once to share the tab so the picture includes them, and elsewhere they appear as labelled plates ([live screen content](live-screen-content.md#what-you-see-and-do)). Trace lists recorded layout edits newest first. Settings controls object labels, the floor grid, colours and component visibility. **Agent access** gives the scene MCP endpoint.
+the wheel zooms in (the owner, 2026-12-07). Not in an eye view, whose wheel widens and narrows the view. The panel footer holds **Copy view link**, **Save picture** and **Trace**; **Settings** is the cog at the end of the camera's row. A view link opens this scene with its plan centre and zoom or its 3D camera, selected object and component. Pictures are PNGs of the visible plan or 3D drawing; with live screens in view, Chrome and Edge ask once to share the tab so the picture includes them, and elsewhere they appear as labelled plates ([live screen content](live-screen-content.md#what-you-see-and-do)). Trace lists recorded layout edits newest first. Settings controls [what keys and buttons do](#game-controller), object labels, the floor grid, colours and component visibility. **Agent access** gives the scene MCP endpoint.
 
 <a id="game-controller"></a>
 
-**Game controller.** A game controller steers the plan, the 3D view and the operator's eye: in Chrome and Edge on Windows and macOS, in Firefox on Windows and in Safari on macOS, connected by cable or Bluetooth (on a Mac: an Xbox One S or Series controller by Bluetooth, or by cable from macOS 15). Any controller the browser reports in the standard layout works the same way. The browser shows a controller to the page only after one of its buttons is pressed with the page in front; that press only wakes it, and the view then says *Controller connected*. Of two controllers the one whose button was pressed last is read. A stick pushed within 15 degrees of straight moves straight. Settings › **Controls and shortcuts** lists the controls, and the controller's Menu button opens that list.
+**Keys and a game controller.** Both move the plan, the 3D view and the operator's eye, and every key and button of the table can be given to something else: **Set up controls** is the first entry of
+**Settings** (the cog, the last button of the camera's row), and the key `?` and a controller's Menu button open it too. It lists what each key and button does, shows every connected device by name with
+what each of its buttons and sticks says now, and keeps what a person changes in the browser. What a view can do stands in `packages/view/input/eye.json`, and the keys it has from us in
+`packages/view/input/view.json`; `eyeWorks` of the same package reads them, and each renderer's `steer` moves its own camera. Keys do nothing while somebody writes, chooses in a list or moves a slider.
 
-| Control | 3D view | Operator's eye | Floor plan |
-|---|---|---|---|
-| Left stick | move the view centre over the floor; pressed in, faster | look around | move over the plan |
-| Right stick | turn and tilt, as a drag does | look around | move over the plan |
-| Right / left trigger | zoom in / out | narrow / widen the view | zoom in / out about the middle |
-| D-pad up / down | raise / lower the view centre | – | – |
-| LB / RB | previous / next view of **Views** (Overview, Front, Back, Left, Right, Top) | the same, leaving the eye | the same, in 3D |
-| Y | fit the room, or the asset shown alone | look straight ahead | fit the plan |
-| X | **Operator’s eye** on / off | | |
-| B | close a menu | leave the operator's eye | close a menu |
-| View button | floor plan / 3D view | | |
-| Menu button | show the controls | | |
+A controller works in Chrome and Edge on Windows and macOS, in Firefox on Windows and in Safari on macOS, connected by cable or Bluetooth (on a Mac: an Xbox One S or Series controller by Bluetooth, or by cable from macOS 15). Any controller the browser reports in the standard layout works the same way; the buttons and levers of any other device can be given to what one likes. The browser shows a controller to the page only after one of its buttons is pressed with the page in front; that press only wakes it, and the view then says *Controller connected*. Of two controllers the one whose button was pressed last is read. A stick pushed within 15 degrees of straight moves straight.
+
+| Key | Controller | 3D view | Operator's eye | Floor plan |
+|---|---|---|---|---|
+| W A S D | left stick | move the view centre over the floor | look around | move over the plan |
+| arrows | right stick | turn and tilt, as a drag does | look around | move over the plan |
+| X / Z | right / left trigger | zoom in / out | narrow / widen the view | zoom in / out about the middle |
+| I / K | D-pad up / down | raise / lower the view centre | – | – |
+| Shift | A, or the left stick pressed in | faster while held | – | faster while held |
+| Page Up / Page Down | LB / RB | previous / next view of **Views** (Overview, Front, Back, Left, Right, Top) | the same, leaving the eye | the same, in 3D |
+| Home | Y | fit the room, or the asset shown alone | look straight ahead | fit the plan |
+| 2 | X | **Operator’s eye** on / off | | |
+| C | View button | floor plan / 3D view | | |
+| Escape | B | close a menu | leave the operator's eye | close a menu |
+| ? | Menu button | **Set up controls** | | |
 
 A short note at the top of the view says what a button did. The view centre stays within the room and 1.5 m about it. The controller does nothing while a dialog asks a question, while another window is in front, while a live screen is used, or while a part is dragged; a button that is held when the window comes back has to be let go first; a mouse or touch gesture still works alongside it. While a controller is connected the page reads it once per frame and draws only when a stick, a trigger or the D-pad is off rest; with none connected nothing runs. A controller the browser does not report in the standard layout (Firefox on macOS with some Xbox controllers) is not read: the view says so and suggests Chrome or Edge. `packages/bar/gamepad.ts` reads it, for the scene and for a machine that is driven alike; speeds are `RoomOrbit.PAD` and `RoomPlan.PAD` in the source; the check is [C-108](../40-method/checks.md#the-game-controller-2026-12-02).
 

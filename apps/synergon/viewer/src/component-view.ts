@@ -3,6 +3,7 @@
 // It uses exactly one shadowed directional light: the scene's changed light code acts only with two (light-chunks.ts).
 // Everything that can be seen or hidden is one small record, Look: the address of a view, a step of a job and a model taken apart
 // are all a Look.
+import type { EyeMoves } from "@leitbild/view";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -241,12 +242,18 @@ export class ComponentView {
       next = e;
     });
     c.addEventListener("pointerleave", () => this.hover());
-    c.addEventListener("keydown", (e) => {
-      const turn = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!turn) return;
-      e.preventDefault(); const s = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target));
-      s.theta += turn[0]! * .12; s.phi = Math.min(this.controls.maxPolarAngle, Math.max(.05, s.phi + turn[1]! * .12));
-      this.camera.position.copy(this.controls.target).add(new THREE.Vector3().setFromSpherical(s)); this.turning = true; this.controls.update(); this.byHand(); this.draw();
-    });
+  }
+  /** How fast keys and a controller move the view, per second: turning and tilting in radians, moving in heights of what is in sight, zooming as the power of e. */
+  static EYE = { turn: 1.7, tilt: 1.1, move: .6, near: 1.1, faster: 2.5 };
+  /** One picture of a hand on the keys or on a controller: as in a room, the point looked at goes along, aside, up and down, and the eye goes round it. The model stays in reach. */
+  steer(at: EyeMoves, seconds: number) {
+    if (!this.placed || this.drag || !this.controls.enabled) return;
+    const E = ComponentView.EYE, c = this.controls, cam = this.camera, fast = seconds * (at.faster ? E.faster : 1), eye = new THREE.Spherical().setFromVector3(cam.position.clone().sub(c.target));
+    // to look to the left the eye goes round to the right, as when the model is dragged to the left; to look up it goes down
+    eye.theta += at.turn * E.turn * seconds; eye.phi = clamp(eye.phi + at.tilt * E.tilt * seconds, .05, c.maxPolarAngle); eye.radius = clamp(eye.radius * Math.exp(-at.near * E.near * fast), c.minDistance, c.maxDistance);
+    const step = 2 * HALF * eye.radius * E.move * fast, sin = Math.sin(eye.theta), cos = Math.cos(eye.theta), ahead = at.ahead * step, left = at.aside * step, room = this.radius;
+    c.target.add(new THREE.Vector3(-sin * ahead - cos * left, at.up * step, -cos * ahead + sin * left)); c.target.clamp(this.box.min.clone().subScalar(room), this.box.max.clone().addScalar(room));
+    cam.position.copy(c.target).add(new THREE.Vector3().setFromSpherical(eye)); this.turning = true; c.update(); this.byHand(); this.draw();
   }
   private hover(node?: string, at?: PointerEvent) {
     if (node !== this.over) { this.over = node; this.paint(); }

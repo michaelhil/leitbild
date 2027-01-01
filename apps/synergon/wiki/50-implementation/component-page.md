@@ -35,6 +35,9 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation, headset]
 - **See and reach** says, for work done through an opening, how far below it a platform has to be for a small woman and a tall man to see
   it, and whether they can reach it by hand. For work in the open, where the floor is given, it says the same of the place they stand.
 - **Move**, where a model has joints, lets a person open, turn or lift what moves by hand; the chosen part can be dragged as well.
+- **Keys and a controller** move the view as in a room: W A S D along and aside, I and K up and down, the arrows round the model, X and Z nearer and farther, Shift faster, Home all of it; on a
+  controller the sticks, the triggers and the D-pad. The cog at the end of the bar opens **Set up controls**, where each can be changed ([keys and a game controller](room-layout.md#game-controller)).
+  A machine that is driven keeps its own keys.
 - **In a headset** (a standalone headset's own browser, or any browser that offers WebXR, the browsers' way to a headset) the bar has **Virtual reality** and **Mixed reality**: the wearer
   stands beside the component, walks round it, and takes hold of it with a grip button to move and turn it ([below](#in-a-headset)).
 - **Run** starts the component's simulation, where there is one: a few things to set, curves of what follows, and a list of what

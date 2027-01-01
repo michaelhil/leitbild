@@ -34,9 +34,3 @@ export class PadReader {
     return { state: "ready", pressed, at(name) { const [, minus, kind, d] = NAME.exec(name) ?? [], n = Number(d); if (!kind) return 0; if (kind === "button") return n === 6 || n === 7 ? trigger(p.buttons[n]!.value) : Number(!!p.buttons[n]?.pressed); const v = [...left, ...right][n] ?? 0; return Math.max(0, minus ? -v : v); } };
   }
 }
-/** A reading every frame while a controller is connected, and no frame while none is. The one that was read may go while another is still there: one look more. */
-export function watchPad(each: (pad: Pad, seconds: number) => void): () => void {
-  const from = new PadReader(); let frame = 0, last = 0, nobody = 0;
-  const tick = (now: number) => { const pad = from.read(); each(pad, last ? Math.min(.05, (now - last) / 1000) : 0); last = now; nobody = pad.state === "none" ? nobody + 1 : 0; frame = nobody > 1 ? 0 : requestAnimationFrame(tick); }, start = () => { if (!frame) { last = nobody = 0; frame = requestAnimationFrame(tick); } };
-  window.addEventListener("gamepadconnected", start); start(); return () => { cancelAnimationFrame(frame); window.removeEventListener("gamepadconnected", start); };
-}

@@ -22,6 +22,7 @@ import { SIMULATIONS } from "../../simulations/index.ts";
 import { covered, jobPanel, lookAt, partsOf, MOVE_MS, stepsOf, summary, workAt, type Work } from "./component-job.ts";
 import { isCurve, KNOWN, quantity, sorted, spread } from "./component-facts.ts";
 import { away, button, h, link, linked, refill, relink } from "../../packages/bar/dom.ts";
+import { deviceNames, eyeInHand, eyeWorks, ownKeys, SHIPPED } from "@leitbild/view"; import { openSetUp } from "@leitbild/view/set-up";
 import { brand, iconAction, linkButton, wirePanel } from "./room-controls.ts"; import { icon } from "../../packages/bar/icons.ts";
 import { API } from "./room-paths.ts";
 import type { HeadsetOffer } from "./headset.ts";
@@ -184,18 +185,24 @@ export async function startComponentApp() {
     }), "cp-tool");
     b.title = o.title; return b;
   });
+  const whole = () => { if (part?.node && at.rest === "shown") { view!.fit(part.node); seenFrom(here(true)); } else say({ view: work ? undefined : facing() }); };
+  // what keys and a controller do to the view; one's own keys come before ours
+  const EYE = eyeInHand(["ahead", "aside", "up", "turn", "tilt", "near", "faster", "show all"]), own = ownKeys(window); let mine = [...own.read(), ...SHIPPED], closes: (() => void) | undefined; own.heard(() => { mine = [...own.read(), ...SHIPPED]; });
+  const setUp = () => { closes ??= openSetUp({ page: window, hand: () => EYE, called: "The view", besides: [{ does: "Set up controls", controls: ["?", "button menu"] }], own, names: deviceNames(window), closesOn: "button menu", closed: () => { closes = undefined; } }); };
+  const cog = () => { const b = button("", setUp, "cp-tool cp-square"); b.append(icon("settings")); b.title = "Set up controls: what every key and button does, and your devices. Key: ?"; b.setAttribute("aria-label", "Set up controls"); return b; };
+  eyeWorks(window, { hand: () => EYE, sets: () => mine, steers: (at, seconds) => view?.steer(at, seconds), presses: whole, opens: setUp, isHere: (e) => !!view?.placed && !canvas.hidden && stage.dataset.state === "ready" && !(e?.target instanceof Node && panel.contains(e.target)) });
   function drawTools() {
     const v = view!, lift = () => { const foot = stage.getBoundingClientRect().bottom - tools.firstElementChild!.getBoundingClientRect().top; v.above(foot); besideBar(); }; move.hidden = true; v.grab = undefined;
     if (through) { tools.replaceChildren(); v.above(0); return; }
-    if (run) { refill(tools, h("div", "cp-bar", ...run.bar)); lift(); return; }
+    if (run) { refill(tools, h("div", "cp-bar", ...run.bar, cog())); lift(); return; }
     const press = (label: string, on: boolean, run: () => void, title?: string) => { const b = button(label, run, "cp-tool"); b.setAttribute("aria-pressed", String(on)); if (title) b.title = title; return b; };
     // a part chosen among all the rest is framed with it; nearer than that is somebody's own view
-    const closer = () => { v.fit(part!.node); seenFrom(here(true)); }, fit = button("", () => part?.node && at.rest === "shown" ? closer() : say({ view: work ? undefined : facing() }), "cp-tool cp-square"); fit.append(icon("fit")); fit.title = work ? "Show what the step is about" : part ? "Show the part closer" : "Show all of it"; fit.setAttribute("aria-label", fit.title);
-    if (work?.job.begin) { const a = h("a", "cp-tool cp-main", "Drive it"); a.href = next({ briefing: undefined }); refill(tools, h("div", "cp-bar", a, fit, ...headsetButtons())); lift(); return; }
+    const fit = button("", whole, "cp-tool cp-square"); fit.append(icon("fit")); fit.title = work ? "Show what the step is about" : part ? "Show the part closer" : "Show all of it"; fit.setAttribute("aria-label", fit.title);
+    if (work?.job.begin) { const a = h("a", "cp-tool cp-main", "Drive it"); a.href = next({ briefing: undefined }); refill(tools, h("div", "cp-bar", a, fit, ...headsetButtons(), cog())); lift(); return; }
     if (work) {
       const all = stepsOf(work), go = (label: string, by: number, main = false) => { const b = press(label, false, () => { const there = walk(by); if (there) location.hash = there; }); b.removeAttribute("aria-pressed"); if (!walk(by)) b.setAttribute("aria-disabled", "true"); if (main) b.classList.add("cp-main"); return b; };
       const again = press("Again", false, replay, "Show the movement of this step again"); again.removeAttribute("aria-pressed"); again.disabled = !lookAt(card!, work, 1).moving || covered(work, seen);
-      refill(tools, h("div", "cp-bar", go("Back", -1), h("output", "cp-count", `${all.indexOf(work.at)} of ${all.length - 1}`), go("Next", 1, true), again, fit, ...headsetButtons())); lift(); return;
+      refill(tools, h("div", "cp-bar", go("Back", -1), h("output", "cp-count", `${all.indexOf(work.at)} of ${all.length - 1}`), go("Next", 1, true), again, fit, ...headsetButtons(), cog())); lift(); return;
     }
     const cut = look.cut, cutAs = (axis?: Axis) => set({ cut: cutText(v.cutAt(axis, part?.node), false), apart: undefined, view: undefined });
     const row = h("div", "cp-bar", joints().some((j) => !j.setting) && !farOf() ? press("Move", !!at.move, () => set({ move: at.move ? undefined : "yes" }), "Open, turn or lift what moves; the chosen part can be dragged as well") : null, press("Cut open", !!cut, () => cut ? set({ cut: undefined, view: undefined }) : cutAs()));
@@ -218,7 +225,7 @@ export async function startComponentApp() {
     if (people && !farOf()) row.append(press("Person", stands(), () => set({ person: stands() ? "no" : "yes" }), "Somebody of average height beside it, for its size"));
     row.append(fit, ...headsetButtons()); const off = hidden().length;
     if (off) row.append(press(`Show ${off} hidden`, false, () => set({ hidden: undefined })));
-    refill(tools, row); lift(); drawMove();
+    row.append(cog()); refill(tools, row); lift(); drawMove();
   }
   const tall = () => { const r = release(); if (!r || card!.root) return false; const most = Math.max(r.height ?? 0, r.footprint.max[0] - r.footprint.min[0], r.footprint.max[1] - r.footprint.min[1]); return most > TALL || most < SMALL && r.kind === "equipment" && !r.layer; }, stands = () => at.person ? at.person === "yes" : tall();
   /** What the camera is turned to, in words: it moves when they change, and only then. */

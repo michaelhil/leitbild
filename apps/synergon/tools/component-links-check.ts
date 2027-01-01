@@ -89,7 +89,7 @@ const tab = (name: string): Press => [`.cp-tabs a[href*="tab=${name}"]`, 0, unde
 ];
 type Press = [what: string, which: number | string, to?: number, name?: string];
 const PRESS = ([what, which, to]: Press) => `(() => {
-  if (${JSON.stringify(what)} === 'turn') { const c = document.querySelector('.cp-canvas:not([hidden]) canvas'); if (!c) return ''; for (let i = 0; i < 3; i++) c.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); return 'tool'; }
+  if (${JSON.stringify(what)} === 'turn') { const c = document.querySelector('.cp-canvas:not([hidden]) canvas'); if (!c) return ''; const press = (type) => c.dispatchEvent(new KeyboardEvent(type, { key: 'ArrowLeft', code: 'ArrowLeft', bubbles: true })); press('keydown'); setTimeout(() => press('keyup'), 250); return 'tool'; }
   const all = [...document.querySelectorAll(${JSON.stringify(what)})], e = ${which === "twice" ? "all.find((x, i) => all.slice(0, i).some((y) => y.textContent === x.textContent))" : which === "other" ? "all.at(1)?.matches('[aria-pressed=true]') ? all[0] : all.at(1)" : typeof which === "string" ? `all.find((x) => x.textContent === ${JSON.stringify(which)})` : `all.at(${which})`}; if (!e) return '';
   const link = e.matches('a, .cp-main'); ${to === undefined ? "e.click();" : `const lo = Number(e.min), hi = Number(e.max); for (const k of [.5, 1]) { e.value = String(lo + (hi - lo) * (${to} * k)); e.dispatchEvent(new Event('input', { bubbles: true })); } e.dispatchEvent(new Event('change', { bubbles: true }));`} return link ? 'link' : 'tool'; })()`;
 /** What sort of picture an address is: the names in it, which tab, and whether one fact is open or several. */

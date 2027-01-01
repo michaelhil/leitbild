@@ -5243,3 +5243,12 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   control room (540 px): a Halden scenario started there put it on the first of them, and the last rows were below the edge.
 - **What:** a view may say how high a frame it needs (`high` in `server/live-apps.json`), and the spreading of views heeds it
   ([live screen content](50-implementation/live-screen-content.md)). The Halden overviews say 700, LFR-01's 540.
+
+## 2027-01-01 · The view is moved by keys and a controller, and both can be changed
+
+- **Why:** the owner: having all ways of moving in Synergon's 3D "mappable to keys in a flexible way is very important". Only a controller moved the room's view, by a fixed layout, and nothing but the
+  arrows moved a component's.
+- **What:** in a room and on the component pages every way the view moves has a key and a place on a controller, and **Set up controls** changes them, with the connected devices beside
+  ([keys and a game controller](50-implementation/room-layout.md#game-controller)). The cog **Settings** stands at the end of the camera's row, with that as its first entry. What a view can do and its keys are two
+  lists in `packages/view/input`, for both sites.
+- **Another way round:** on a component page the arrows now turn and tilt as in a room: left looks to the left, up looks up. Before, they moved the camera to that side.

@@ -109,6 +109,8 @@
 .cp-joblist { padding-top: 8px; } .cp-joblist .cp-item { padding: 8px; } .cp-joblist strong { display: block; font-weight: 600; } .cp-joblist small { display: block; }
 .cp-count { min-width: 58px; text-align: center; font-size: 12.5px; color: var(--rm-muted); font-variant-numeric: tabular-nums; } .cp-tool:disabled { opacity: .4; } .cp-bar .cp-main, .cp-bar .cp-main:hover { background: var(--rm-accent); color: #fff; min-width: 68px; justify-content: center; } .cp-bar .cp-main:hover:not([aria-disabled]) { background: #135649; }
 
+/* a phone: the four words, the whole and the cog stand in one row */
+@container stage (max-width: 400px) { .cp-bar { gap: 2px; } .cp-tool { padding-inline: 9px; } .cp-square { padding-inline: 6px; } }
 @media (max-width: 760px) {
   /* only what has no picture for certain: a panel that gets its height later has been scrolled to the wrong place */
   .cp-shell:has(.cp-stage .cp-nomodel) { grid-template-rows: 0 1fr; }

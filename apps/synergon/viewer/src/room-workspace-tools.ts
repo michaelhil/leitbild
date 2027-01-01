@@ -4,10 +4,13 @@ import { copyText, field, select } from "./room-controls.ts"; import { paths } f
 import { readLayersLink, readRoomViewLink, type CameraPreset } from "./room-camera-state.ts";
 import { CABLING, type CablingList } from "./room-cabling.ts";
 import { DESIGN } from "../../shared/room-design-names.ts";
-import type { mountRoomView, PadInput, RoomViewMode } from "./room-view.ts";
+import type { mountRoomView, RoomViewMode } from "./room-view.ts";
 import { firstSeated, seatedAt, type RoomPoint } from "../../shared/room.ts";
 import type { SceneView } from "../../shared/scene-view.ts";
-import { PAD_STRANGE, watchPad, type Pad } from "../../packages/bar/gamepad.ts";
+import { deviceNames, devicesMoved, devicesOf, eyeInHand, eyeWorks, type Keys, ownKeys, SHIPPED } from "@leitbild/view";
+import { openSetUp } from "@leitbild/view/set-up";
+import { PadReader, type Pad } from "../../packages/bar/gamepad.ts";
+import { movedOn } from "../../packages/bar/levers.ts";
 import { isPhone } from "./room-content.ts";
 import { clothingCredit } from "./room-credits.ts";
 import { headsetOffers } from "./headset-offer.ts";
@@ -72,19 +75,11 @@ const VIEWS: [CameraPreset, string][] = [
   ["right", "Right · east"],
   ["top", "Top"],
 ];
-/** What each control of a game controller does (Settings › Controls and shortcuts). */
-const PAD_HELP: [string, string][] = [
-  ["Left stick", "move over the floor (press it in to go faster); in the floor plan, move over the plan"],
-  ["Right stick", "turn and tilt the view; in the operator’s eye, look around"],
-  ["Right / left trigger", "zoom in / out; in the operator’s eye, narrow / widen the view"],
-  ["D-pad up / down", "raise / lower the view"],
-  ["LB / RB", "previous / next view (Overview, Front, Back, Left, Right, Top)"],
-  ["Y", "fit the view; in the operator’s eye, look straight ahead"],
-  ["X", "operator’s eye on / off"],
-  ["B", "leave the operator’s eye, or close a menu"],
-  ["View button (two squares)", "floor plan / 3D view"],
-  ["Menu button (three lines)", "show these controls"],
-];
+/** What this view can do with keys and a controller, in the words of the house (packages/view/input/eye.json). In the plan, looking moves the plan too. */
+const EYE = eyeInHand(["ahead", "aside", "up", "turn", "tilt", "near", "faster", "show all", "next place", "place before", "other kind"], true, { "operator’s eye": { means: "Looks from the eyes of whoever sits there, or leaves them.", label: "Operator’s eye on or off", lever: "own 2" } });
+/** What stays the same whatever one's keys are. */
+const ALWAYS = [{ does: "Leave the operator’s eye, or close a menu", controls: ["escape", "button b"] }, { does: "Set up controls", controls: ["?", "button menu"] }];
+const STRANGE = "A device is connected that this browser shows with no standard order of buttons. Any of its buttons can be given to what you like: Settings, Set up controls.";
 const section = (label: string, ...kids: Node[]) => h("details", "rw-section", h("summary", null, label), ...kids);
 function check(label: string, value: boolean, change: (on: boolean) => void) {
   const box = h("input");
@@ -203,7 +198,7 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
   const trace = toolButton("Trace", "trace", () => popover("Activity", trace));
   const cog = toolButton("Settings", "settings", () => popover("Settings", cog));
   cog.classList.add("rw-cog");
-  o.host.append(copyView, picture, trace, cog);
+  o.host.append(copyView, picture, trace);
   const viewMenu = toolButton("Views", "views", () => popover("Views", viewMenu));
   const eye = toolButton("Operator’s eye", "eye", () => {
     close();
@@ -304,7 +299,7 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
   }
   syncOpen();
   o.cameraHost.addEventListener("room-building-change", syncOpen);
-  camera.append(...(o.leading ?? []), open, viewMenu, lamp, cablingButton, designButton, eye, reset);
+  camera.append(...(o.leading ?? []), open, viewMenu, lamp, cablingButton, designButton, eye, reset, cog);
   // The headset (headset-offer.ts): offered only where the browser has one; seated in the operator's eye while that is the view.
   void headsetOffers().then((all) => reset.before(...all.map((o) => toolButton(o.label + ": " + o.title.toLowerCase(), o.mode === "vr" ? "headset" : "mixed", () => {
     close();
@@ -398,7 +393,12 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
       d.colours,
     );
     colors.onchange = () => view.setDisplay({ ...view.display(), colours: colors.value as typeof d.colours });
+    const controls = h("button", "rm-button", "Set up controls");
+    controls.type = "button";
+    controls.title = "What every key and every button of a controller does, and your devices. Key: ?";
+    controls.onclick = setUp;
     body.append(
+      controls,
       field("Colours", colors),
       check("Object labels", d.labels, (on) => view.setDisplay({ ...view.display(), labels: on })),
       check("Live screen content", view.content.enabled(), (on) => view.content.setEnabled(on)),
@@ -444,21 +444,7 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
         copyEndpoint,
         link("Agent guide", "/llms.txt", "rw-guide"),
       ),
-      section(
-        "Controls and shortcuts",
-        h(
-          "p",
-          null,
-          "Drag an object to place it in plan. Drag empty space to pan. In 3D, click an adjustable part, then drag it to move its joints. Drag the background to orbit and scroll to zoom; Shift + scroll moves forward and back (in plan, up and down). Shift-click opens another component card. Ctrl/Cmd + Z undoes a layout edit. Double-click a live screen to use it; click outside it or press Done to leave.",
-        ),
-        h("h3", "rw-pad-title", "Game controller"),
-        h(
-          "p",
-          "rw-pad-note",
-          "An Xbox controller (or another in the standard layout) on Windows or macOS, by cable or Bluetooth. Press any button with this page in front to connect it.",
-        ),
-        h("dl", "rw-pad-list", ...PAD_HELP.flatMap(([control, what]) => [h("dt", null, control), h("dd", null, what)])),
-      ),
+      section("Mouse and touch", h("p", null, "Drag an object to place it in plan. Drag empty space to pan. In 3D, click an adjustable part, then drag it to move its joints. Drag the background to orbit and scroll to zoom; Shift + scroll moves forward and back (in plan, up and down). Shift-click opens another component card. Ctrl/Cmd + Z undoes a layout edit. Double-click a live screen to use it; click outside it or press Done to leave.")),
       section("Credits", clothingCredit("p", "rw-credit"), all),
     );
   }
@@ -567,9 +553,9 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
     clearTimeout(flashTimer);
     flashTimer = setTimeout(() => (flash.hidden = true), ms);
   }
-  function padPress(button: string) {
+  function does(action: string) {
     const eyeOn = !!view.cameraState().eye;
-    if (button === "button3") {
+    if (action === "show all") {
       if (eyeOn) {
         view.restoreLook({ yaw: 0, pitch: 0, fov: 62 });
         say("Looking straight ahead");
@@ -579,61 +565,61 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
       view.fit();
       if (view.getView() === "3d") lastPreset = "overview";
       say(view.getView() === "plan" ? "Whole plan" : view.focusedAsset() ? "Whole asset" : "Whole room");
-    } else if (button === "button2" || (button === "button1" && eyeOn)) {
+    } else if (action === "operator’s eye") {
       close();
-      const on = button === "button2" && !eyeOn;
-      void operator(on)
+      void operator(!eyeOn)
         .then(() => say(view.cameraState().eye ? "Operator’s eye" : "Operator’s eye off"))
         .catch(report);
-    } else if (button === "button1") close();
-    else if (button === "button4" || button === "button5") {
+    } else if (action === "next place" || action === "place before") {
       const at = Math.max(0, VIEWS.findIndex(([key]) => key === lastPreset)),
-        [key, label] = VIEWS[(at + (button === "button5" ? 1 : -1) + VIEWS.length) % VIEWS.length];
+        [key, label] = VIEWS[(at + (action === "next place" ? 1 : -1) + VIEWS.length) % VIEWS.length];
       void showPreset(key)
         .then(() => say(label))
         .catch(report);
-    } else if (button === "button8") {
+    } else if (action === "other kind") {
       close();
       const next = view.getView() === "3d" ? "plan" : "3d";
       void o
         .setMode(next)
         .then(() => say(next === "plan" ? "Floor plan" : "3D view"))
         .catch(report);
-    } else if (button === "button9") {
-      if (panel === "Settings") {
-        close();
-        return;
-      }
-      popover("Settings", cog);
-      const controls = [...pop.querySelectorAll<HTMLDetailsElement>("details.rw-section")].find(
-        (d) => d.querySelector("summary")?.textContent === "Controls and shortcuts",
-      );
-      if (controls) {
-        controls.open = true;
-        controls.scrollIntoView({ block: "nearest" });
-      }
     }
   }
-  watchPad((pad, dt) => {
-    if (pad.state !== padState && pad.state !== "away") {
-      if (pad.state === "ready") say("Controller connected · the Menu button shows its controls", 3600);
-      else if (pad.state === "none" && padState === "ready") say("Controller disconnected");
-      else if (pad.state === "strange" && !toldOther) {
-        toldOther = true;
-        if (!o.framed) o.notify(PAD_STRANGE);
+  // One's own keys before ours; they are read again when they change, here or in another window.
+  const own = ownKeys(window), sets = () => mine;
+  let mine: readonly Keys[] = [...own.read(), ...SHIPPED], closesSetUp: (() => void) | undefined;
+  own.heard(() => (mine = [...own.read(), ...SHIPPED]));
+  function setUp() {
+    close();
+    closesSetUp ??= openSetUp({ page: window, hand: () => EYE, called: "The view", besides: ALWAYS, own, names: deviceNames(window), closesOn: "button menu", closed: () => (closesSetUp = undefined) });
+  }
+  const reader = new PadReader();
+  eyeWorks(window, {
+    hand: () => EYE,
+    sets,
+    presses: does,
+    opens: setUp,
+    reads() {
+      const pad = reader.read();
+      if (pad.state !== padState && pad.state !== "away") {
+        if (pad.state === "ready") say("Controller connected · the Menu button shows its controls", 3600);
+        else if (pad.state === "none" && padState === "ready") say("Controller disconnected");
+        else if (pad.state === "strange" && !toldOther) {
+          toldOther = true;
+          if (!o.framed) o.notify(STRANGE);
+        }
+        padState = pad.state;
       }
-      padState = pad.state;
-    }
-    for (const b of pad.pressed) padPress(b);
-    const way = (plus: string, minus: string) => pad.at(plus) - pad.at(minus),
-      input: PadInput = {
-        move: [way("axis0", "-axis0"), way("axis1", "-axis1")],
-        turn: [way("axis2", "-axis2"), way("axis3", "-axis3")],
-        zoom: pad.at("button7") ** 2 - pad.at("button6") ** 2,
-        rise: way("button12", "button13"),
-        boost: !!pad.at("button10"),
-      };
-    if (dt && [...input.move, ...input.turn, input.zoom, input.rise].some(Boolean)) view.steer(input, dt);
+      if (pad.state === "away") return undefined;
+      if (pad.pressed.includes("button1")) {
+        if (view.cameraState().eye) does("operator’s eye");
+        else close();
+      }
+      // Without a controller its controls are not at rest: they are not there.
+      return new Map([...(pad.state === "ready" ? movedOn(pad) : []), ...devicesMoved(devicesOf([...navigator.getGamepads()]).filter((one) => !one.known))]);
+    },
+    // A positive axis of a stick is to the right, and down: the other way round than the words.
+    steers: (at, seconds) => void view.steer({ move: [-at.aside, -at.ahead], turn: [-at.turn, -at.tilt], zoom: at.near, rise: at.up, boost: at.faster }, seconds),
   });
   refresh();
   return { refresh, restoreLink, showCabling };

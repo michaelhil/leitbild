@@ -45,7 +45,10 @@ try {
   // a session of the site's Examples scene
   const { examples } = (await (await fetch(site + "/api/health")).json()) as { examples: string };
   const { view } = (await (await fetch(site + "/api/scenes/" + examples + "/sessions", { method: "POST", headers: { "content-type": "application/json", "x-synergon": "1" }, body: "{}" })).json()) as { view: string };
-  const page = await browser.page(site + view);
+  // the controllers and sticks of this computer are not there: only the one the check makes
+  const page = await browser.page("about:blank");
+  await page.call("Page.addScriptToEvaluateOnNewDocument", { source: "window.__pads=[];Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>window.__pads})" });
+  await page.call("Page.navigate", { url: site + view });
   await page.viewport(1280, 880);
   await wait(page, "document.querySelector('.rw-toolbar') && document.querySelector('.rv-stage')?.dataset.view==='3d' && window.__synergonView?.counts()?.renders>0", "the 3D view");
   // everything loaded and drawn: no frame for a while
@@ -145,9 +148,24 @@ try {
 
   // the Menu button shows the controls, a second press closes them
   await press(page, B.menu);
-  await wait(page, "!document.querySelector('.rw-pop').hidden && [...document.querySelectorAll('.rw-pop details')].find(d=>d.querySelector('summary').textContent==='Controls and shortcuts')?.open && document.querySelector('.rw-pop').textContent.includes('Game controller')", "Menu showing the controls");
+  await wait(page, "document.querySelector('dialog.set-up[open]')?.textContent.includes('Move ahead')", "Menu showing the controls");
   await press(page, B.menu);
-  await wait(page, "document.querySelector('.rw-pop').hidden", "Menu closing the controls");
+  await wait(page, "!document.querySelector('dialog.set-up')", "Menu closing the controls");
+
+  // a key moves the same view, and one of one's own does after it was given in the panel
+  const key = (type: string, code: string) => page.evaluate(`document.body.dispatchEvent(new KeyboardEvent('${type}',{code:'${code}',key:'${code}',bubbles:true,cancelable:true}))`);
+  const moves = async (code: string) => { const was = (await link(page)).orbit.target; await key("keydown", code); await Bun.sleep(300); await key("keyup", code); return len(sub((await link(page)).orbit.target, was)); };
+  assert(await moves("KeyW") > 0.05, "W did not move the view");
+  assert.equal(await moves("KeyT"), 0, "T moved the view before it had a job");
+  await press(page, B.menu);
+  await wait(page, "document.querySelector('dialog.set-up[open]')", "the panel again");
+  await page.evaluate("[...document.querySelectorAll('.set-up .row')].find(r=>r.firstChild.textContent==='Move ahead').querySelector('button').click()");
+  await key("keydown", "KeyT"); await key("keyup", "KeyT");
+  await press(page, B.menu);
+  await wait(page, "!document.querySelector('dialog.set-up')", "the panel closed");
+  assert(await moves("KeyT") > 0.05, "T did not move the view after it was given");
+  assert.equal(await moves("KeyW"), 0, "W went on after its job was given to T");
+  await page.evaluate("localStorage.removeItem('keys')");
 
   // while a dialog asks a question the controller does nothing
   await page.evaluate("document.querySelector('[aria-label=\"Reset all\"]').click()");
@@ -173,7 +191,7 @@ try {
   await wait(page, "document.querySelector('.rw-pad-flash')?.textContent==='Controller disconnected'", "the disconnect note");
   a = (await link(page)).orbit;
   await page.evaluate("window.__pads=[window.__makePad('')];window.__pads[0].axes=[1,1,1,1];window.dispatchEvent(new Event('gamepadconnected'))");
-  await wait(page, "document.body.textContent.includes('does not report its standard button layout')", "the note on a pad outside the standard layout");
+  await wait(page, "document.body.textContent.includes('no standard order of buttons')", "the note on a pad outside the standard layout");
   assert.deepEqual((await link(page)).orbit, a, "a pad outside the standard layout moved the view");
   await page.evaluate("window.__pads=[];window.dispatchEvent(new Event('gamepaddisconnected'))");
   await Bun.sleep(300);
