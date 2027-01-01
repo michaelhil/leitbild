@@ -44,6 +44,8 @@ export type Inside = {
   /** The number of the last line, and of the first this session wrote. */
   count: number; firstLine: number
   lines: Line[]
+  /** The bytes of all of them, as they are written. */
+  linesHave: number
   /** Under which release which lines were written, the earliest first. */
   readonly releases: readonly UnderRelease[]
   /** Which of all lines, those of the logs too, do not count now. */

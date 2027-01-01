@@ -9,9 +9,12 @@ import type { Refused } from './form.ts'
 import { isPart } from './names.ts'
 
 /** Who a proof says the agent is. `for`: the person an AI comes for (84); an AI always says it, and a person never. */
-export type Proven = { readonly name: string; readonly sort: 'person'; readonly for?: undefined
+export type Proven = ({ readonly name: string; readonly sort: 'person'; readonly for?: undefined
   /** What the person calls themselves. Nobody has checked it, and it is no name. An empty text: nothing any more. Left out: this proof does not say. */
-  readonly called?: string } | { readonly name: string; readonly sort: 'ai'; readonly for: string }
+  readonly called?: string } | { readonly name: string; readonly sort: 'ai'; readonly for: string; readonly called?: undefined }) & {
+  /** Which time of signing in this comes by, of a person or of the one an AI comes for. Whoever lets in can end it: then this proves nobody there any more. */
+  readonly signed?: string
+}
 export type ProofKeys = { readonly signing: CryptoKey; readonly checking: CryptoKey }
 
 const PAIR = { kty: 'OKP', crv: 'Ed25519' }, KEY = /^[\w-]{43}$/
@@ -45,11 +48,11 @@ export const readProof = async (proof: string, key: CryptoKey, now: number): Pro
   try {
     if (more.length === 0 && await crypto.subtle.verify('Ed25519', key, inBytes(signature), signs(said))) read = JSON.parse(new TextDecoder().decode(inBytes(said)))
   } catch { /* It is no base64url or no JSON, so it was not made with the signing key either. */ }
-  const { name, sort, for: person, until, called } = read ?? {}
+  const { name, sort, for: person, until, called, signed } = read ?? {}, by = typeof signed === 'string' ? { signed } : {}
   if (typeof name !== 'string' || !isPart(name) || typeof until !== 'number') return notProven('The proof of who the agent is was not made here.')
   if (until <= now) return notProven('The proof of who the agent is holds no longer.')
-  if (sort === 'person' && person === undefined) return { name, sort, ...(called === '' || isCalled(called) ? { called } : {}) }
-  if (sort === 'ai' && typeof person === 'string' && isPart(person)) return { name, sort, for: person }
+  if (sort === 'person' && person === undefined) return { name, sort, ...(called === '' || isCalled(called) ? { called } : {}), ...by }
+  if (sort === 'ai' && typeof person === 'string' && isPart(person)) return { name, sort, for: person, ...by }
   return notProven('The proof does not say a person, or an AI and the person it comes for.')
 }
 

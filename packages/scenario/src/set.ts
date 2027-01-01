@@ -8,7 +8,7 @@ import type { Definition, Line, Refused, RoleForm, SessionForm, Use } from './fo
 import { grow, variableFaults } from './grow.ts'
 import type { Inside } from './inside.ts'
 import { AROUND, limitsOf, no, tooFast } from './limits.ts'
-import { inScenario, keptTime, nameFrom, plainName, scenarioOf, withNoVariable } from './names.ts'
+import { inScenario, keptTime, lastPart, nameFrom, plainName, scenarioOf, withNoVariable } from './names.ts'
 import { from, nearIn, through } from './near.ts'
 import { endRequests } from './open.ts'
 import { namesIn } from './rights.ts'
@@ -57,14 +57,17 @@ const setData = (here: InCopy, what: 'parameters' | 'variables', sent: Named<Dat
 const connect = ({ on }: Doing, here: InCopy, sent: readonly string[]): Refused | undefined => {
   const { copy } = on, all = new Set(sent.map(name => from(here, name))), above = sent.find(name => from(here, name) === undefined)
   if (above !== undefined) return no('data', `"${above}" leads above "/".`, FIT)
-  for (const other of nearIn(copy).connected.get(here.name) ?? []) {
-    const there = copy.get(other), stays = there?.connected.filter(name => from(there, name) !== here.name)
-    if (!all.has(other) && there !== undefined && stays!.length < there.connected.length) copy.put({ ...there, connected: stays! })
+  // A name leads to this one only where it ends as this one is called, or in no name at all, as "..".
+  const last = lastPart(here.name), mayLead = (written: string): boolean => written.endsWith(last) || written.endsWith('.') || written.endsWith('/')
+  for (const other of copy.connected(here.name)) {
+    const there = copy.get(other)
+    if (!all.has(other) && there !== undefined && copy.saysConnected(other, here.name))
+      copy.put({ ...there, connected: there.connected.filter(name => !mayLead(name) || from(there, name) !== here.name) })
   }
   const own: string[] = []
   for (const name of sent) {
     const to = from(here, name)!, there = copy.get(to)
-    if (there?.connected.some(name => from(there, name) === here.name)) continue
+    if (there !== undefined && copy.saysConnected(to, here.name)) continue
     if (there !== undefined && to < here.name) copy.put({ ...there, connected: [...there.connected, nameFrom(scenarioOf(to) ?? '/', here.name)] })
     else own.push(name)
   }
@@ -136,10 +139,10 @@ export const setOne = async (doing: Doing, here: InCopy, use: Use): Promise<Refu
   }
   copy.put(now)
   if (use.connected !== undefined) {
-    const more = use.connected.find(name => { const to = from(here, name); return to !== undefined && !rights.sees(to)
-      && !nearIn(copy).connected.get(here.name)?.includes(to) })
+    const others = copy.connected(name), more = use.connected.find(written => { const to = from(here, written); return to !== undefined && !rights.sees(to) && !others.has(to) })
     if (more !== undefined) return noMore(rights, from(here, more)!)
-    was.connected = (nearIn(copy).connected.get(name) ?? []).map(other => nameFrom(scenario, other))
+    // As it says them itself, then those that others say, by name: so what is sent back is said in the same order, whatever was tried before.
+    was.connected = [...new Set([...here.connected.flatMap(written => from(here, written) ?? []), ...[...others].sort()])].map(other => nameFrom(scenario, other))
     const not = connect(doing, copy.get(name)!, use.connected)
     if (not !== undefined) return not
   }

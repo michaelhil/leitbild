@@ -2,7 +2,7 @@
 // gives, and a session in memory. Pure: no server, no page, no files, no time and no names of its own making.
 // The words are the model's (`concepts.json`); what an AI agent is given is `guide.md`.
 
-export { type Check, type Checked, type Data, type Fault, type Named, same } from './data.ts'
+export { type Check, type Checked, type Data, FAULTS_TOLD, type Fault, type Named, inOneText, same, wordsIn } from './data.ts'
 export { ALL, BIN_ACTIONS, type BinAction, RIGHTS_ACTIONS, type RightsAction, SESSION_ACTIONS, type SessionAction, type ComponentName, fullName, isIn, isPart, isOfItself, isRightsAction, isSessionAction, keptTime, readAgent, readComponentName,
   readDefinitionName, scenarioOf } from './names.ts'
 export { type ActionSpec, type Sort, type SortOf, type Spec, checkData, endsOf, sortOf, wordsOfAction } from './spec.ts'

@@ -43,13 +43,15 @@ const pathOf = (ref: string): string => ref.slice(ref.indexOf('#') + 1), partOf 
 // ---- The displays of today -------------------------------------------------------------------------------------------------------------
 
 type Section<K extends VignetteSection['kind']> = Extract<VignetteSection, { kind: K }>
+/** With how many digits after the point a reading is written where its unit's own are too few, by its path in the plant's model. */
+type Digits = { readonly [path: string]: number }
 type Today = {
   /** The name it is written under, and the part it is of, by its name in the plant's own model; a display of the whole unit has none. */
   readonly name: string; readonly part?: string; readonly label: string; readonly means: string
   /** Undefined: today it is not drawn, and `refused` says why. */
   readonly drawing?: Section<'topology'>; readonly values: readonly VignetteValue[]; readonly traced: readonly string[]; readonly refused?: string
   /** Of the whole unit, in place of `values`: a list for each way it leads. */
-  readonly ways?: readonly (Omit<Way, 'values'> & Pick<Today, 'values' | 'traced'>)[]
+  readonly ways?: readonly (Omit<Way, 'values'> & Pick<Today, 'values' | 'traced'> & { readonly digits?: Digits })[]
 }
 /** What the scenes of today record of a unit: a reading that is recorded is drawn with how it ran. */
 const recording = { seriesIds: new Set(recordedPlantVariables(plant, 'operations').map(({ path }) => String(recordingSeriesIdFor(ID as ObjectId, path)))), intervalMs: 1_000 }
@@ -70,13 +72,18 @@ const asked = (start: LfrStart): ComposeScene => {
 
 /** The ways the unit leads, in the order they are asked: the plant's own lists (laws/model.ts), of which a display of today shows the
  *  first eight. In a start the third place goes from the count to the hottest cladding: here both stand. `when` is the reading by which
- *  the plant's own code chooses the list (laws/projection.ts: leadSignals), so the overview and the unit's "leading" change together. */
-const WAYS: readonly (Omit<Way, 'values'> & { readonly leads: readonly string[]; readonly start?: LfrStart })[] = [
+ *  the plant's own code chooses the list (laws/projection.ts: leadSignals), so the overview and the unit's "leading" change together.
+ *  `more` stands under today's eight, and is written on the page of a session alone. */
+const WAYS: readonly (Omit<Way, 'values'> & { readonly leads: readonly string[]; readonly more?: readonly string[]; readonly digits?: Digits; readonly start?: LfrStart })[] = [
   {
     when: 'CORE.starting', label: 'Values for a start', because: 'the shutdown rods are drawn out and the unit is starting up',
     leads: [...new Set([...lfrStartLeadPaths.counting.slice(0, LEAD_ROWS), ...lfrStartLeadPaths.warming.slice(0, LEAD_ROWS)])],
   },
-  { when: 'CORE.shutDown', label: 'Values for a unit that is shut down', because: 'the reactor is shut down', leads: lfrShutdownLeadPaths.slice(0, LEAD_ROWS), start: 'third-day' },
+  {
+    when: 'CORE.shutDown', label: 'Values for a unit that is shut down', because: 'the reactor is shut down', leads: lfrShutdownLeadPaths.slice(0, LEAD_ROWS), start: 'third-day',
+    // How the heat leaves the core. And days after a trip a quarter of a kilogram of water a second takes all of it: whole kilograms say 0.
+    more: ['CORE.leadFlow'], digits: { 'FP.flow': 2 },
+  },
   { when: 'TG.loadSetByTrip', label: 'Values for a start with the lead hot', because: 'the reactor runs, and since the last reactor trip nobody has asked for a load', leads: lfrHotLeadPaths.slice(0, LEAD_ROWS) },
   { label: 'Values at power', because: 'a load is asked for', leads: lfrLeadPaths.slice(0, LEAD_ROWS), start: 'full-power' },
 ]
@@ -97,13 +104,13 @@ const todaysDisplays = async (): Promise<readonly Today[]> => {
   const whole = await composed(power, undefined)
   if (whole.view === undefined) throw new Error(`Today's display of the whole unit is refused: ${whole.refused}`)
   const ways: NonNullable<Today['ways']>[number][] = []
-  for (const { leads, start, ...way } of WAYS) {
-    const name = way.label
-    const refs = leads.map(path => `${ID}#${path}`), declared = await declaredRefs(power, refs), led = refs.flatMap(ref => { const one = declared.get(ref); return one === undefined ? [] : [valueOf(one)] })
+  for (const { leads, more = [], start, ...way } of WAYS) {
+    const name = way.label, refsOf = (paths: readonly string[]): readonly string[] => paths.map(path => `${ID}#${path}`)
+    const todays = refsOf(leads), refs = [...todays, ...refsOf(more)], declared = await declaredRefs(power, refs), led = refs.flatMap(ref => { const one = declared.get(ref); return one === undefined ? [] : [valueOf(one)] })
     if (led.length !== refs.length) throw new Error(`${name}: the unit declares no ${refs.filter(ref => !declared.has(ref)).join(', ')}`)
     if (start !== undefined) {
       const today = await composed(start === 'full-power' ? power : shutDown, undefined), shown = today.view === undefined ? [] : valuesIn(today.view.sections).map(value => value.ref)
-      if (shown.join() !== refs.join()) throw new Error(`${name}: today's display leads with ${shown.map(pathOf).join(', ')}, and the plant's list says ${leads.join(', ')}`)
+      if (shown.join() !== todays.join()) throw new Error(`${name}: today's display leads with ${shown.map(pathOf).join(', ')}, and the plant's list says ${leads.join(', ')}`)
     }
     // The states of the unit as a whole stand over the values, as today; and what the scenes record is drawn with how it ran.
     ways.push({ ...way, values: [...(whole.view.chips ?? []), ...led], traced: led.filter(value => value.series !== null && value.valueType === 'number').map(value => value.ref) })
@@ -374,8 +381,11 @@ const made = async () => {
   const second: Second[] = []
   const definitionOf = (today: Today): Definition => {
     const drawn = drawnOf(today.name, today)
-    const rowsOf = ({ values, traced }: Pick<Today, 'values' | 'traced'>): readonly Row[] => values.flatMap(value => bind.row(today.name, value, traced.includes(value.ref)))
-    const byWay = (today.ways ?? []).map(({ values, traced, when, ...way }) => ({ way: { ...(when === undefined ? {} : { when: whenOf(when) }), ...way }, rows: rowsOf({ values, traced }) }))
+    const rowsOf = ({ values, traced }: Pick<Today, 'values' | 'traced'>, digits: Digits = {}): readonly Row[] => values.flatMap(value => {
+      const decimals = digits[pathOf(value.ref)]
+      return bind.row(today.name, value, traced.includes(value.ref)).map(row => (decimals === undefined ? row : { ...row, decimals }))
+    })
+    const byWay = (today.ways ?? []).map(({ values, traced, when, digits, ...way }) => ({ way: { ...(when === undefined ? {} : { when: whenOf(when) }), ...way }, rows: rowsOf({ values, traced }, digits) }))
     const { drawing, values: all } = inOneWay(today.name, drawn !== undefined && today.part === undefined ? saidMore(drawn) : drawn, [...rowsOf(today), ...byWay.flatMap(({ rows }) => rows)], second)
     let from = 0
     const next = (rows: readonly Row[]): readonly Row[] => all.slice(from, from += rows.length)

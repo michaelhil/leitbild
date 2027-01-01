@@ -33,6 +33,8 @@ What there is to notice:
 - **The ground matters.** The path rolls easily, long grass holds it back, and in the sand hollow it crawls.
 - **The body leans** a little in a turn and dips when it brakes.
 
+If the picture is slow, the page draws it coarser by itself and says so ([how finely the driving page draws](../50-implementation/driving-picture.md)).
+
 ## What it does, and how far it can be believed
 
 | | The cart here | Expected | Known from |

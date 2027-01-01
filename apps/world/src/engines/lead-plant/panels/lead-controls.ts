@@ -135,7 +135,7 @@ export const unitNow = (unit: Named<Data>, protection: Named<Data> = {}): UnitNo
   const leads = asks.filter(({ title }) => first?.startsWith(`${title}: `) === true), cause = text('tripped by'), stood = text('stood at trip'), procedure = text('procedure')
   const asked = ({ title, text: says, urgent }: Ask, bad = urgent): Said => ({ strong: `${title}.`, bad, text: ` ${says}` })
   const before: readonly Said[] = [
-    ...(cause === undefined ? [] : [{ before: 'First cause: ', strong: cause, bad: true, text: `.${stood === undefined ? '' : ` ${stood}`}` }]),
+    ...(cause === undefined ? [] : [{ before: 'The trip that came first: ', strong: cause, bad: true, text: `.${stood === undefined ? '' : ` ${stood}`}` }]),
     ...(typeof refused === 'string' ? [{ text: `No reset: ${refused}` }] : protection['can be reset'] === true && unit.tripped === true ? [{ text: 'After the reset the shutdown rods stay in until they are drawn out.' }] : []),
     ...(text('lead') === undefined ? [] : [{ text: text('lead')! }]),
     // The list says it too, where there is one.

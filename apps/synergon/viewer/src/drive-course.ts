@@ -30,6 +30,8 @@ function blades(): THREE.DataTexture {
   }
   const mean = high.reduce((a, b) => a + b, 0) / high.length; for (let i = 0; i < high.length; i++) data[i * 4 + 2] = Math.min(255, 127.5 * (high[i]! / mean) ** 1.3); return tiled(data, n, n);
 }
+/** What a picture is on average, 0 to 1. */
+const average = ({ image: { data } }: THREE.DataTexture) => { const sum = [0, 0, 0, 0], all = data as Uint8Array; for (let i = 0; i < all.length; i++) sum[i % 4]! += all[i]!; return new THREE.Vector4(...sum.map((v) => v / (all.length / 4) / 255) as [number, number, number, number]); };
 /** Two fields of soft patches of many sizes that repeat, a half on average; and how the first of them slopes. */
 function patches(): THREE.DataTexture {
   const n = 256, last = n - 1, data = new Uint8Array(n * n * 4), field = (seed: number) => {
@@ -81,7 +83,20 @@ const SHADED = `
     vec2 inMap = abs(vDirectionalShadowCoord[0].xy / vDirectionalShadowCoord[0].w - .5); shade.r *= smoothstep(.43, .5, max(inMap.x, inMap.y));
   #endif
   reflectedLight.directDiffuse *= 1. - shade.r; reflectedLight.directSpecular *= 1. - shade.r;`;
-const grassy = (field: boolean) => `${LIES} ${SHADES} uniform sampler2D tTurf, tColour, tShape; uniform mat4 into; ${field ? FIELD : "vec4 lying(vec2 q) { return beyond(q); }"}
+/** How a tile of blades or of stones is read. `PLAIN` (drive-look.ts, `Ground.plainly`): where one of two would do both are read only in a narrow strip between them, and none where the tile
+ *  is so far away that only its mean is left. */
+const READS = `uniform vec4 turfMean;
+  #ifdef PLAIN
+    #define EITHER .46, .54
+    vec4 turf(vec2 p, vec2 x, vec2 y) { if (max(dot(x, x), dot(y, y)) > .06) return turfMean; return textureGrad(tTurf, p, x, y); }
+    float sizes(float part) { return smoothstep(.54, .62, part); }
+  #else
+    #define EITHER .35, .65
+    vec4 turf(vec2 p, vec2 x, vec2 y) { return textureGrad(tTurf, p, x, y); }
+    float sizes(float part) { return .35; }
+  #endif`;
+const grassy = (field: boolean) => `${LIES} ${SHADES} uniform sampler2D tTurf, tColour, tShape; uniform mat4 into; ${READS}
+  ${field ? FIELD : "vec4 lying(vec2 q) { return beyond(q); }"}
   // light and dark by turns, each w wide; f: metres of it that one point of the picture covers
   float stripe(float u, float w, float f) { return clamp(sin(3.14159 * u / w) * min(7., w / max(f, 1e-4)), -1., 1.) * (1. - smoothstep(.25, .8, f / w)); }
   vec3 course(vec3 at, vec3 up, out vec3 slope, out float open) {
@@ -89,15 +104,15 @@ const grassy = (field: boolean) => `${LIES} ${SHADES} uniform sampler2D tTurf, t
     vec4 wide = texture(tPatch, q / 73.), mid = texture(tPatch, r / 17.), tuft = texture(tPatch, q / 4.3), fine = texture(tPatch, r / .9), d = lying(q), e = fwidth(d) * .7;
     float mown = smoothstep(-.09 - e.x, .09 + e.x, d.x + (fine.g - .5) * .3), n0 = tuft.g - .5; vec3 c = vec3(0.); vec2 n = vec2(0.); open = 1.;
     if (mown < 1.) {
-      vec4 a = mix(textureGrad(tTurf, q / ${TILES[0]}, gx / ${TILES[0]}, gy / ${TILES[0]}), textureGrad(tTurf, r / 2.1 + .37, rx / 2.1, ry / 2.1), smoothstep(.35, .65, fine.r));
+      float two = smoothstep(EITHER, fine.r); vec4 a = vec4(0.); if (two < 1.) a = turf(q / ${TILES[0]}, gx / ${TILES[0]}, gy / ${TILES[0]}); if (two > 0.) a = mix(a, turf(r / 2.1 + .37, rx / 2.1, ry / 2.1), two);
       c = longGrass(wide, mid, tuft) * (.4 + 1.2 * a.z) * mix(vec3(.92, 1., .9), vec3(1.16, 1.06, .86), a.w); n = (a.xy * 2. - 1.) * .9 + (tuft.ba * 2. - 1.) * .45; open = .6 + .55 * a.z;
     }
     if (mown > 0.) {
       // short grass leans the way it was mown: what leans away from the eye is lighter
       float green = ${field ? "smoothstep(-.03 - e.y, .03 + e.y, d.y + n0 * .06)" : "0."}, collar = ${field ? "(1. - green) * smoothstep(-.98 - e.y, -.9 + e.y, d.y)" : "0."}, s = stripe(q.y + sin(q.x * .043) * .8 + (mid.g - .5) * .25, 2.5, f.y) * (1. - collar);
-      vec4 a = textureGrad(tTurf, r / ${TILES[1]}, rx / ${TILES[1]}, ry / ${TILES[1]}); vec3 g = mix(vec3(.071, .112, .027), vec3(.102, .139, .037), smoothstep(.2, .8, wide.r * .5 + mid.r * .5)); g = mix(g, vec3(.165, .156, .068), .32 * smoothstep(.55, .85, mid.g * .7 + fine.g * .3));
+      vec4 a = turf(r / ${TILES[1]}, rx / ${TILES[1]}, ry / ${TILES[1]}); vec3 g = mix(vec3(.071, .112, .027), vec3(.102, .139, .037), smoothstep(.2, .8, wide.r * .5 + mid.r * .5)); g = mix(g, vec3(.165, .156, .068), .32 * smoothstep(.55, .85, mid.g * .7 + fine.g * .3));
       g *= (1. + s * (.055 + .10 * look.x)) * mix(1., .8, collar) * (.93 + .14 * tuft.r); vec2 m = (a.xy * 2. - 1.) * .5 + vec2(s * .07, 0.);
-      ${field ? `if (green > 0.) { vec4 b = textureGrad(tTurf, q / ${TILES[2]}, gx / ${TILES[2]}, gy / ${TILES[2]}); float s1 = stripe(q.x, .56, f.x), s2 = stripe(q.y, .56, f.y);
+      ${field ? `if (green > 0.) { vec4 b = turf(q / ${TILES[2]}, gx / ${TILES[2]}, gy / ${TILES[2]}); float s1 = stripe(q.x, .56, f.x), s2 = stripe(q.y, .56, f.y);
         g = mix(g, mix(vec3(.083, .137, .036), vec3(.098, .152, .042), mid.r) * (1. + s1 * (.024 + .04 * look.y) + s2 * (.024 + .04 * look.x)), green); a = mix(a, vec4(.5 + (b.xy - .5) * .6, .5 + (b.z - .5) * .62, b.w), green); m = mix(m, (b.xy * 2. - 1.) * .22, green); }` : ""}
       g *= (.45 + 1.1 * a.z) * mix(vec3(.95, 1., .94), vec3(1.12, 1.04, .9), a.w); c = mix(c, g, mown); n = mix(n, m, mown); open = mix(open, .8 + .3 * a.z, mown);
     }
@@ -105,7 +120,9 @@ const grassy = (field: boolean) => `${LIES} ${SHADES} uniform sampler2D tTurf, t
     float low = pow(1. - clamp(eye.y, 0., 1.), 4.); c *= mix(vec3(1.), vec3(1.34, 1.28, 1.12), low);
     ${field ? `float path = smoothstep(-.05 - e.z, .05 + e.z, d.z + (fine.g - .5) * .09 + n0 * .08), sand = smoothstep(-.015 - e.w, .015 + e.w, d.w + (fine.g - .5) * .05 + n0 * .1);
     if (path > 0.) {
-      vec4 a = textureGrad(tShape, q / .95, gx / .95, gy / .95), b = textureGrad(tShape, r / 1.6, rx / 1.6, ry / 1.6), k = mix(a, b, .35); vec3 stone = mix(textureGrad(tColour, q / .95, gx / .95, gy / .95).rgb, textureGrad(tColour, r / 1.6, rx / 1.6, ry / 1.6).rgb, .35);
+      // stones of two sizes over each other, or by patches one or the other
+      float two = sizes(tuft.g); vec4 k = vec4(0.); vec3 stone = vec3(0.); if (two < 1.) { k = textureGrad(tShape, q / .95, gx / .95, gy / .95); stone = textureGrad(tColour, q / .95, gx / .95, gy / .95).rgb; }
+      if (two > 0.) { k = mix(k, textureGrad(tShape, r / 1.6, rx / 1.6, ry / 1.6), two); stone = mix(stone, textureGrad(tColour, r / 1.6, rx / 1.6, ry / 1.6).rgb, two); }
       float fill = smoothstep(k.a - .2, k.a + .22, .56 + .5 * mid.r + .3 * n0) * .85; stone = mix(stone * vec3(1.50, 1.33, 1.05), mix(vec3(.385, .328, .238), vec3(.47, .41, .305), wide.r) * (.88 + .24 * fine.r), fill) * mix(.72, 1., smoothstep(-.02, .32, d.z + n0 * .2));
       c = mix(c, stone, path); n = mix(n, (k.xy * 2. - 1.) * mix(.8, .16, fill), path); open = mix(open, mix(k.a * 1.1, 1., fill), path);
     }
@@ -126,16 +143,18 @@ export interface Sight { eye: { value: THREE.Vector3 }; at: { value: THREE.Vecto
 export interface Shares { stones: { colour: THREE.Texture; shape: THREE.Texture }; over: { at: THREE.Vector4[]; size: THREE.Vector4[] }; clear: Sight; under: string; high: string }
 type Shader = Parameters<THREE.Material["onBeforeCompile"]>[0];
 export interface Course {
+  /** Its tiles, which are read slantwise all over the ground: how finely is the ground's to say. */ readonly tiles: readonly THREE.Texture[];
   /** The look of a field with kinds, once its heights have been put into the shader; without one, of the land beyond. */ paint(s: Shader, field?: Field): void;
   /** The land round a field as far as `far` from its middle, its trees and its tufts, in the frame of the picture. `sun`: the way to it; `skin`: a new material of the land beyond. */
-  round(lawn: Lawn, heights: { value: THREE.Texture | null }, far: number, sun: THREE.Vector3, skin: () => THREE.Material): { all: THREE.Group; flat: THREE.Mesh; look(eye: THREE.Vector3): void; dispose(): void };
+  round(lawn: Lawn, heights: { value: THREE.Texture | null }, far: number, sun: THREE.Vector3, skin: () => THREE.Material): { all: THREE.Group; flat: THREE.Mesh; look(eye: THREE.Vector3): void; /** Without the tufts of the outer ring, or with them. */ plainly(on: boolean): void; dispose(): void };
   dispose(): void;
 }
 export function course({ stones, over, clear, under, high }: Shares): Course {
   const turf = blades(), patch = patches(), none = new THREE.DataTexture(new Uint8Array(4), 1, 1), kinds = new Map<Uint8Array, THREE.DataTexture>(); none.needsUpdate = true;
-  const known = { tTurf: { value: turf }, tPatch: { value: patch }, tShade: { value: none as THREE.Texture }, shadeAt: { value: new THREE.Vector3(0, 0, 1) }, into: { value: new THREE.Matrix4() }, size: { value: new THREE.Vector2(1, 1) } };
+  const known = { tTurf: { value: turf }, turfMean: { value: average(turf) }, tPatch: { value: patch }, tShade: { value: none as THREE.Texture }, shadeAt: { value: new THREE.Vector3(0, 0, 1) }, into: { value: new THREE.Matrix4() }, size: { value: new THREE.Vector2(1, 1) } };
   const kindsOf = (f: Field) => { let t = kinds.get(f.kinds!); if (!t) kinds.set(f.kinds!, t = laid(f)); return t; }, sky = { overAt: { value: over.at }, overSize: { value: over.size } };
   return {
+    tiles: [turf, patch],
     paint(s, field) {
       Object.assign(s.uniforms, known, sky, { tColour: { value: stones.colour }, tShape: { value: stones.shape } }, field ? { tKinds: { value: kindsOf(field) } } : {});
       if (!field) s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vAt, vUp, vWorld; uniform mat4 into;").replace("#include <project_vertex>", "#include <project_vertex>\nvWorld = (modelMatrix * vec4(transformed, 1.)).xyz; vAt = (into * vec4(vWorld, 1.)).xyz; vUp = objectNormal;");
@@ -153,7 +172,7 @@ export function course({ stones, over, clear, under, high }: Shares): Course {
       const groves = grove(X, Y, far, rim), sunward = sun.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -at.yaw), side = Math.max(X, Y) * 3;
       const shades = shaded([...things.map((t) => ({ ...t, at: { ...t.at, ...local(at, t.at) } })), ...groves.trees], side, [X / 2, Y / 2], [sunward.x, -sunward.z, sunward.y]); known.tShade.value = shades; known.shadeAt.value.set(X / 2, Y / 2, side); all.add(...groves.meshes);
       const tufts = field.kinds && heights.value && !small() ? tufted({ ...known, ...sky, tKinds: { value: kindsOf(field) }, tHigh: heights, cell: { value: cell }, clearEye: clear.eye, clearAt: clear.at }, high) : undefined; if (tufts) all.add(tufts.mesh);
-      return { all, flat, look(eye) { tufts?.look(eye.clone().applyMatrix4(known.into.value)); }, dispose() { flat.geometry.dispose(); (flat.material as THREE.Material).dispose(); shades.dispose(); known.tShade.value = none; tufts?.dispose(); for (const m of groves.meshes) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.dispose(); } } };
+      return { all, flat, look(eye) { tufts?.look(eye.clone().applyMatrix4(known.into.value)); }, plainly(on) { tufts?.plainly(on); }, dispose() { flat.geometry.dispose(); (flat.material as THREE.Material).dispose(); shades.dispose(); known.tShade.value = none; tufts?.dispose(); for (const m of groves.meshes) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.dispose(); } } };
     },
     dispose() { for (const t of [turf, patch, none, ...kinds.values()]) t.dispose(); },
   };
@@ -224,7 +243,7 @@ function tufted(uniforms: Record<string, THREE.IUniform>, high: string) {
       .replace("#include <aomap_fragment>", `vec2 shade = vDark; ${SHADED} reflectedLight.indirectDiffuse *= 1. - shade.g; reflectedLight.indirectSpecular *= .4 * (1. - shade.g);`);
   };
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.receiveShadow = true;
-  return { mesh, look(eye: THREE.Vector3) { near.value.copy(eye); if (!calm) time.value = performance.now() / 1000 % 3600; }, dispose() { g.dispose(); m.dispose(); } };
+  return { mesh, plainly(on: boolean) { g.instanceCount = on ? many - RINGS.at(-1)![1] : many; }, look(eye: THREE.Vector3) { near.value.copy(eye); if (!calm) time.value = performance.now() / 1000 % 3600; }, dispose() { g.dispose(); m.dispose(); } };
 }
 
 // ---- trees. A trunk with limbs, a crown of a few uneven clumps, and on each of them sprays of leaves cut out of one small picture. One geometry, one draw call

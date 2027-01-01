@@ -3,13 +3,15 @@
   import { saidBy } from './messages.ts'
 
   /** What this person calls themselves, if they wish to say it. It stands where a role is taken and under "Who is in". */
-  const { me, inCharge, changed }: {
+  const { me, inCharge, changed, asks }: {
     /** Where this browser says it. */
     readonly me: string
     /** Who is in charge is named to whoever is not let in, and to everybody who looks who is in charge. */
     readonly inCharge: boolean
     /** It is said now: what tells names is looked at again. */
     readonly changed: () => unknown
+    /** The words before the field, where they are not those of a session. */
+    readonly asks?: string
   } = $props()
   let called = $state(''), isCalled = $state<string>(), wrong = $state<string>()
   type Back = Answer & { readonly called?: string }
@@ -27,7 +29,7 @@
 </script>
 
 <form onsubmit={event => { event.preventDefault(); void saves() }}>
-  <label>{inCharge ? 'Your name, for everybody who has the address' : 'Your name, for whoever is in charge of the session'} <input maxlength="60" placeholder="if you like" bind:value={called} onchange={() => void saves()} /></label><button disabled={called.trim() === (isCalled ?? '')}>Save</button>
+  <label>{asks ?? (inCharge ? 'Your name, for everybody who has the address' : 'Your name, for whoever is in charge of the session')} <input maxlength="60" placeholder="if you like" bind:value={called} onchange={() => void saves()} /></label><button disabled={called.trim() === (isCalled ?? '')}>Save</button>
   <p class="quiet">Nobody checks it.</p>
   {#if wrong !== undefined}<p class="wrong" role="alert">{wrong}</p>{/if}
 </form>

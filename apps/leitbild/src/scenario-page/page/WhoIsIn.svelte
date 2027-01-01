@@ -9,7 +9,7 @@
   import YourName from './YourName.svelte'
 
   /** Who may come into this session, and what they may. Whoever is in charge changes it here; anybody else sees what they may, and whom to turn to. */
-  const { messages, session, view, roles, rights, changed, me }: {
+  const { messages, session, view, roles, rights, changed, me, isSignedIn }: {
     readonly messages: Messages; readonly session: string; readonly view: string
     /** The roles that a person can be let in for. */
     readonly roles: readonly string[]
@@ -18,6 +18,8 @@
     readonly changed: (rights: Rights | undefined, isOut: boolean) => void
     /** Where this browser says what the person is called. Undefined: this page cannot, as in a frame of another site, or it is said elsewhere on it. */
     readonly me: string | undefined
+    /** Then this person is the same one in any browser. */
+    readonly isSignedIn: boolean
   } = $props()
   let open = $state(false), looked = $state(false), out = $state<string>(), busy = $state(false), said = $state.raw<Answer>(), made = $state<string>()
   /** A change that does more to people than its button says, and the words in which that is asked. */
@@ -92,6 +94,7 @@
     {:else}
       <h3>Who can come in</h3>
       {#each rights.everybody as line, at (at)}<p>{sentenceOf(line, now)}</p>{:else}<p>Only those you let in.</p>{/each}
+      <p class="quiet">Whoever comes in can read everything this session is made of, also what their role does not see: a fault that is still to come, for example.</p>
       <p class="press">
         {#if rights.everybody.length > 0}{@render onlyLetIn()}{/if}
         {#if again !== undefined}<button type="button" disabled={busy} onclick={() => changes({ action: 'let in', sent: again })}>Let everybody with the address {lineInWords(again)}</button>{/if}
@@ -111,7 +114,7 @@
             <button type="button" disabled={busy} onclick={() => changes({ action: 'let out', sent: { who: `person ${one.name}` } })}>{one.isYou ? 'Leave …' : 'Let out …'}</button></div>{/if}</li>
       {/each}</ul>
       {#if rights.people.length > 1}<p class="quiet">Names are what people call themselves. Nobody has checked them.</p>
-        {#if inCharge.length === 1}<p class="quiet">Only you are in charge. If you lose this browser, nobody is: put a second person in charge.</p>{/if}{/if}
+        {#if inCharge.length === 1 && !isSignedIn}<p class="quiet">Only you are in charge. If you lose this browser, nobody is: put a second person in charge.</p>{/if}{/if}
       {#if me !== undefined}<YourName {me} inCharge changed={look} />{/if}
 
       <h3>Let more people in</h3>

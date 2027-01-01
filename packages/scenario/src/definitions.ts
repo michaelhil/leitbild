@@ -1,6 +1,7 @@
 // Where definitions lie: a port. A session reads the definitions it is of through it, and writes through it what it keeps.
 // Whoever holds definitions on a server builds this port; `definitionsInMemory` is the one for tests.
 
+import { inOneText } from './data.ts'
 import type { Later } from './engine.ts'
 import { type Definition, type Use, checkDefinition } from './form.ts'
 import { readDefinitionName } from './names.ts'
@@ -16,9 +17,9 @@ export const namesIn = (said: Definition | Use): string[] => { const all: string
 /** Why nothing is written after a number: `newest` stands under the name, since `at`, in milliseconds since 1970, where that is known; or the name never
  *  had that number. */
 export type NotAfter = { readonly newest: string; readonly at?: number } | { readonly never: true }
-/** What `read` fails with where a definition is there and is not as this release reads it. Whoever named it is told so; it stays as it is. */
+/** What `read` fails with where a definition is there and is not as this release reads it, or is larger than it reads. Whoever named it is told so; it stays as it is. */
 export class CannotRead extends Error {
-  constructor(readonly definition: string) { super(`the definition ${definition} cannot be read by this release of the server`) }
+  constructor(readonly definition: string, readonly why = 'cannot be read by this release of the server') { super(`the definition ${definition} ${why}`) }
 }
 export type Definitions = {
   /** The definition of this name, told with its number in its name: `pwr/pump#3`. Named with no number: the newest (8). One that is there and
@@ -46,7 +47,7 @@ export type Definitions = {
 
 /** Definitions held in memory, in the order they are written: a name written again gets the next number, and so does every
  *  definition that means another now, since it names that one with no number: a number means the same for good (8).
- *  Each is checked as it enters; a wrong one fails here with every fault, since a test is written wrongly. */
+ *  Each is checked as it enters; a wrong one fails here with what is wrong, since a test is written wrongly. */
 export const definitionsInMemory = (written: readonly unknown[] = []): Definitions => {
   const numbers = new Map<string, Definition[]>(), gone = new Set<string>()
   const there = (name: string): readonly Definition[] => (numbers.get(name) ?? []).filter(one => !gone.has(one.name))
@@ -57,7 +58,7 @@ export const definitionsInMemory = (written: readonly unknown[] = []): Definitio
   /** As a server reads it again from its disk: what a session wrote and this package refuses is a fault of the session's. */
   const checkedAgain = (definition: Definition): Definition => {
     const { faults } = checkDefinition(definition)
-    if (faults !== undefined) throw new Error(`what the session wrote as ${definition.name} is refused: ${faults.map(fault => `${fault.in}: ${fault.why}`).join('; ')}`)
+    if (faults !== undefined) throw new Error(`what the session wrote as ${definition.name} is refused: ${inOneText(faults)}`)
     return definition
   }
   const add = (name: string, definition: Definition): string => {
@@ -90,7 +91,7 @@ export const definitionsInMemory = (written: readonly unknown[] = []): Definitio
   }
   for (const [i, x] of written.entries()) {
     const read = checkDefinition(x)
-    if (read.faults !== undefined) throw new Error(`definition ${i + 1} of those given is refused:\n${read.faults.map(fault => `  ${fault.in}: ${fault.why}`).join('\n')}`)
+    if (read.faults !== undefined) throw new Error(`definition ${i + 1} of those given is refused:\n  ${inOneText(read.faults, '\n  ')}`)
     write(read.data)
   }
   return {

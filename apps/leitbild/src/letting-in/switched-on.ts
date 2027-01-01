@@ -11,20 +11,24 @@
 //                            and neither the guide nor the page speaks of it
 //   AIS_SERVER               where the program behind both answers, as http://127.0.0.1:3000; without it neither is there
 //
-//   /letting-in, /letting-in/ai, /letting-in/me, /letting-in/out, /letting-in/limits, /messages, /mcp, /ais, /conversations, /scenarios/, /views/, and of these the files under /views/map/ are the server of the sessions' own
+//   Whether people can sign in: signing-in.ts
+//
+//   /letting-in and what stands under it: /ai, /me, /out, /forget, /limits, /with/ and /back/ (account.ts); /messages, /mcp, /ais, /conversations, /scenarios/, /views/, and of these the files under /views/map/ are the server of the sessions' own
 
 import { resolve } from 'node:path'
 import { proofKeys } from '@leitbild/scenario'
 import { PAGE, VIEWS, createScenarioPage } from '../scenario-page/served.ts'
+import { BACK, WITH, createAccount } from './account.ts'
 import { forPagesElsewhere, framedBy, norwayIn, sitesIn } from './elsewhere.ts'
 import { createLettingIn } from './letting-in.ts'
 import { LIMITS, answersLimits } from './limits.ts'
 import { MCP, createMcp } from './mcp.ts'
-import { ME, OUT, createMe } from './me.ts'
+import { FORGET, ME, OUT, createMe } from './me.ts'
 import { ANSWER_TAKES, MESSAGES, type OfSocket, createPassOn } from './pass-on.ts'
 import { type Front, createFront, namesIn } from './front.ts'
 import { AIS, CONVERSATIONS, createPassToApp } from './pass-to-app.ts'
-import { whoComes } from './visitor.ts'
+import { type SigningIn, signingInBy } from './signing-in.ts'
+import { createWhoComes } from './visitor.ts'
 
 /** Where the files of the map lie: the server of the sessions has them (apps/world/src/views/map-files.ts). */
 export const MAP = `${VIEWS}map/`
@@ -56,14 +60,21 @@ export type SwitchedOn = {
   readonly websocket: Bun.WebSocketHandler<OfSocket>
   /** Where the front page and the old links lead. Left out: where they always led. */
   readonly front?: Front
+  /** The file of people is closed. */
+  readonly stop: () => void
 }
 /** `app`: where the assistant's app answers, and which of its addresses are switched on. */
-type Given = { readonly signing: string; readonly sessions: string; readonly app?: { readonly to: string; readonly at: readonly string[] }; readonly sites?: readonly string[]; readonly tools?: boolean; readonly page?: string; readonly views?: string; readonly front?: Front | undefined }
+type Given = { readonly signing: string; readonly sessions: string; readonly app?: { readonly to: string; readonly at: readonly string[] }; readonly sites?: readonly string[]; readonly signingIn?: SigningIn | undefined; readonly tools?: boolean; readonly page?: string; readonly views?: string; readonly front?: Front | undefined }
 
-export const switchOn = async ({ signing, sessions, app, sites = [], tools = false, page, views, front }: Given): Promise<SwitchedOn> => {
-  const keys = await proofKeys(signing), lettingIn = createLettingIn(keys, undefined, sites), me = createMe(keys), passMap = createPassMap(sessions)
-  const passOn = createPassOn({ to: new URL(MESSAGES, sessions).href, keys, sites }), mcp = tools ? createMcp({ who: request => whoComes(request, keys.checking, Date.now()), sends: passOn.answers }) : undefined
-  const toApp = new Map((app?.at ?? []).map(at => [at, createPassToApp({ to: app!.to, at, keys })]))
+export const switchOn = async ({ signing, sessions, app, sites = [], signingIn, tools = false, page, views, front }: Given): Promise<SwitchedOn> => {
+  const keys = await proofKeys(signing), { people, services = [], broken, limits = [], holds = 0, takes = 0, stop = () => undefined } = signingIn ?? {}, passMap = createPassMap(sessions)
+  // The one place that knows who comes. Each door is handed this, and none the key: so none forgets to ask whether somebody signed out.
+  const who = createWhoComes({ checking: keys.checking, sites, knows: people?.knows }), given = { who, signing: keys.signing }
+  const lettingIn = createLettingIn({ ...given, signedIn: people === undefined ? undefined : { holds, stays: people.stays } }), me = createMe({ ...given, people, services, broken })
+  const account = people === undefined ? undefined : createAccount({ ...given, people, services, holds, takes, tell: words => console.warn(`[signing in] ${words}`) })
+  const passOn = createPassOn({ ...given, to: new URL(MESSAGES, sessions).href })
+  const mcp = tools ? createMcp({ who: request => who.comes(request), sends: passOn.answers }) : undefined
+  const toApp = new Map((app?.at ?? []).map(at => [at, createPassToApp({ ...given, to: app!.to, at })]))
   const files = createScenarioPage({ page: page ?? resolve(import.meta.dir, '../scenario-page/dist'), views: views ?? resolve(import.meta.dir, '../../../world/src/views/dist'), norway: norwayIn(sites), tools })
   const forThePages = async (request: Request, pathname: string): Promise<Response> => {
     const back = await (isOfTheMap(pathname) ? passMap(request) : files(request)) ?? none()
@@ -72,17 +83,17 @@ export const switchOn = async ({ signing, sessions, app, sites = [], tools = fal
   }
   const letsIn = forPagesElsewhere(sites, lettingIn), passes = forPagesElsewhere(sites, passOn.answers)
   return {
-    has: pathname => ['/letting-in', '/letting-in/ai', ME, OUT, LIMITS, MESSAGES, PAGE.slice(0, -1)].includes(pathname) || (mcp !== undefined && pathname === MCP) || toApp.has(pathname) || [PAGE, VIEWS].some(under => pathname.startsWith(under)),
+    has: pathname => ['/letting-in', '/letting-in/ai', ME, OUT, FORGET, LIMITS, MESSAGES, PAGE.slice(0, -1)].includes(pathname) || (account !== undefined && [WITH, BACK].some(under => pathname.startsWith(under))) || (mcp !== undefined && pathname === MCP) || toApp.has(pathname) || [PAGE, VIEWS].some(under => pathname.startsWith(under)),
     answers: async (request, server) => {
       const { pathname } = new URL(request.url)
       if (pathname === MESSAGES) return passes(request, server)
       if (mcp !== undefined && pathname === MCP) return server.timeout(request, ANSWER_TAKES + 5), mcp(request, server)
-      if (pathname === LIMITS) return answersLimits(request)
+      if (pathname === LIMITS) return answersLimits(request, limits)
       const asksTheApp = toApp.get(pathname)
       if (asksTheApp !== undefined) return asksTheApp(request, server)
-      return pathname === '/letting-in' ? letsIn(request, server) : await lettingIn(request) ?? await me(request) ?? forThePages(request, pathname)
+      return pathname === '/letting-in' ? letsIn(request, server) : await lettingIn(request) ?? await me(request) ?? await account?.(request) ?? forThePages(request, pathname)
     },
-    websocket: passOn.websocket,
+    websocket: passOn.websocket, stop,
     ...(front === undefined ? {} : { front }),
   }
 }
@@ -95,5 +106,5 @@ export const switchedOnBy = async (env: Readonly<Record<string, string | undefin
   if (signing === undefined || sessions === undefined) return undefined
   // The server of the sessions reads the scenarios from the same folder.
   const front = NEW_FRONT_PAGE === 'yes' ? createFront(await namesIn(resolve(import.meta.dir, '../../../world/src/scenarios'))) : undefined
-  return switchOn({ signing, sessions, sites: sitesIn(sites), tools: AIS_COME_WITH_TOOLS === 'yes', front, ...(to === undefined ? {} : { app: { to, at } }) })
+  return switchOn({ signing, sessions, sites: sitesIn(sites), tools: AIS_COME_WITH_TOOLS === 'yes', front, signingIn: signingInBy(env, words => console.warn(`[signing in] ${words}`)), ...(to === undefined ? {} : { app: { to, at } }) })
 }

@@ -1,7 +1,7 @@
 // Whether this program holds conversations, as its environment says: beside the Rooms, which know nothing of it.
 //
 //   LETTING_IN_CHECKING_KEY   the key that proofs are checked with; it signs none
-//   SESSION_SERVER            where the server of the sessions answers, as http://127.0.0.1:4583
+//   SESSION_SERVER            the server of the sessions is there. It is reached through the Host, as AIs in roles reach it (in-a-role/switched-on.ts)
 //   ASK_THE_ASSISTANT         yes: persons may ask it, which costs the use of a model
 //   ASSISTANT_TURNS_AN_HOUR   left out: 120, by everybody together
 //   ASSISTANT_AT_ONCE         left out: 8 conversations
@@ -34,7 +34,7 @@ type Given = { readonly host: string; readonly home: string; readonly cost: Tell
 export const conversationsBy = async (env: Readonly<Record<string, string | undefined>>, { host, home, cost, deployment }: Given): Promise<{ readonly at: string; readonly answers: (request: Request) => Promise<Response | undefined>; stop(): Promise<void> } | undefined> => {
   const { LETTING_IN_CHECKING_KEY: checking, SESSION_SERVER: sessions, ASK_THE_ASSISTANT: asks } = env
   if (checking === undefined || sessions === undefined || asks !== 'yes') return undefined
-  const key = await checkingKey(checking), messages = new URL('/messages', sessions).href, tell = (words: string): void => console.log(`[conversations] ${words}`)
+  const key = await checkingKey(checking), messages = new URL('/messages', host).href, tell = (words: string): void => console.log(`[conversations] ${words}`)
   // The model a Room falls back to, and where it is not to be had, the row of others that the app's settings say.
   const llm = createLLMService({ router: deployment.providerSetup.router, getSystemChain: () => deployment.providerPolicy.getModelFallback() }).bound({ source: 'agent' })
   const conversations = createConversations({
