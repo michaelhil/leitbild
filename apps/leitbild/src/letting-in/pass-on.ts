@@ -22,8 +22,10 @@ export const MESSAGES = '/messages'
 export const PROOF_HOLDS = 60_000
 /** After how many milliseconds each open socket is looked at anew: whether whoever it is of may still come. */
 export const LOOKED_AT = 5_000
-/** How many seconds an answer may take. */
-export const ANSWER_TAKES = 60
+/** How many seconds an answer may take, until the server of the sessions says its own number: it does with each answer, in this header (`limits.json` there). */
+const ANSWER_TAKES = 60, TAKES = 'answer-takes'
+/** So many seconds more are waited here: that server says itself that an answer took too long, and why, and its words come first. */
+const FOR_ITS_WORDS = 3
 const MB = 1024 * 1024
 /** How much may wait on one socket, in each direction, before it is closed: bytes, and signs before the way is open. */
 export const MAY_WAIT = 16 * MB
@@ -66,9 +68,15 @@ export const socketWith = (address: string, headers: Record<string, string>, per
 /** `to`: where the server of the sessions takes messages, as `http://127.0.0.1:4583/messages`. */
 export const createPassOn = (given: { readonly to: string; readonly who: WhoComes; readonly signing: CryptoKey; readonly now?: () => number; readonly limits?: Partial<typeof PASSES>; readonly lookedAt?: number }) => {
   const { to, who, signing, now = Date.now, lookedAt = LOOKED_AT } = given, limits = { ...PASSES, ...given.limits }, turnOf = createLine(limits), open = new Set<Bun.ServerWebSocket<OfSocket>>()
+  let takes = ANSWER_TAKES
+  /** Seconds after which a connection with a message on it is closed: later than whoever sent it is told that no answer came. */
+  const mayTake = (): number => Math.ceil(takes + FOR_ITS_WORDS) + 5
   /** The server of the sessions is not told by which sign-in somebody comes. */
   const proofOf = ({ signed: _signed, ...agent }: Proven): Promise<string> => makeProof(agent, now() + PROOF_HOLDS, signing)
   const lost = (): Refused => refused('The server of the sessions does not answer.', 'Send it again, with the same "once" if it had one.', 'server')
+
+  /** It may have been carried out all the same: whoever sent it is told so, and what to do. */
+  const tooLate = (seconds: number): Refused => refused(`No answer came within ${seconds} seconds, with the wait for its turn. What was requested may still be carried out.`, 'Look at what is so now. If it was not done, send it again, with the same "once" if it had one.', 'limit')
 
   /** `because` is "server", which says that it may be so again later: a view opens its look again by itself. */
   const full = (): Refused => refused('Too many pages are open on this server just now.', 'Try again in a few minutes, or close a page you do not need.', 'server')
@@ -84,9 +92,9 @@ export const createPassOn = (given: { readonly to: string; readonly who: WhoCome
     }
     if (request.method !== 'POST') return Response.json(refused('A message is sent with POST, or over a socket.', 'Send POST.', 'message'), { status: 405, headers: { allow: 'POST' } })
     if ('done' in agent) return Response.json(agent, { status: 401 })
-    const until = AbortSignal.any([request.signal, AbortSignal.timeout(ANSWER_TAKES * 1000)]), turn = turnOf(Number(request.headers.get('content-length') ?? 0), until)
+    const waits = takes + FOR_ITS_WORDS, late = AbortSignal.timeout(waits * 1000), until = AbortSignal.any([request.signal, late]), turn = turnOf(Number(request.headers.get('content-length') ?? 0), until)
     if (turn === undefined) return Response.json(full(), { status: 503 })
-    server.timeout(request, ANSWER_TAKES + 5)
+    server.timeout(request, mayTake())
     let over = (): void => undefined
     try {
       over = await turn
@@ -95,9 +103,11 @@ export const createPassOn = (given: { readonly to: string; readonly who: WhoCome
         method: 'POST', body: request.body, signal: until,
         headers: { 'content-type': request.headers.get('content-type') ?? '', authorization: `Bearer ${await proofOf(agent)}` },
       })
+      const says = Number(back.headers.get(TAKES))
+      if (says > 0 && says <= 240) takes = says
       if (back.body === null) over()
       return new Response(back.body && readTo(back.body, over), { status: back.status, headers: { 'content-type': back.headers.get('content-type') ?? 'application/json', 'cache-control': 'no-store' } })
-    } catch { over(); return Response.json(lost(), { status: 502 }) }
+    } catch { over(); return late.aborted ? Response.json(tooLate(waits), { status: 504 }) : Response.json(lost(), { status: 502 }) }
   }
 
   /** The page has all that was sent to it, or its way there took it: the next may come. */
@@ -174,5 +184,5 @@ export const createPassOn = (given: { readonly to: string; readonly who: WhoCome
     },
     close: socket => { open.delete(socket), socket.data.to?.close() },
   }
-  return { answers, websocket }
+  return { answers, websocket, mayTake }
 }

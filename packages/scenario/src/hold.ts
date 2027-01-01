@@ -53,7 +53,10 @@ export const ordered = (on: Inside, component: string, action: string, sent: Nam
 const NEARLY = 1e-6
 /** An open request that was not sent again in time ends: whoever sent it is as good as gone. `isComing`: it was sent again, and waits its turn. */
 export const endLate = (on: Inside, isComing: (key: string) => boolean): void => {
-  for (const [key, { until }] of [...on.openRequests]) if (on.real >= until - NEARLY && !isComing(key)) endRequest(on, key, true)
+  for (const [key, { until, seconds }] of [...on.openRequests]) if (on.real >= until - NEARLY && !isComing(key)) {
+    endRequest(on, key, true)
+    on.ranOut.set(on.lines.at(-1)!, seconds)
+  }
 }
 /** Real seconds until the next open request ends that is not sent again. */
 export const nextEnd = (on: Inside): number =>

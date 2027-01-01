@@ -59,9 +59,13 @@ test('held for so many seconds, it ends by itself unless it is sent again; sent 
   expect(await stands()).toEqual([1, 0, 0, 0])
   await session.pass(1)
   expect(await stands()).toEqual([0, 0, 0, 0])
-  // It does not come back by being sent again.
-  refused(await ada({ go: 1 }, 2), 'message', 'has ended')
+  // It does not come back by being sent again, and is told why it ended and what to do.
+  const late = refused(await ada({ go: 1 }, 2), 'message', 'has ended, since for 2 seconds nothing came from you')
+  expect(late.instead).toContain('send it again sooner')
   expect(await stands()).toEqual([0, 0, 0, 0])
+  // Ended by whoever held it, it was not late, and nothing is said of seconds.
+  done(await ada({ go: 1 }, 2, 'other')); done(await ada({ go: 1 }, null, 'other'))
+  expect(refused(await ada({ go: 1 }, 2, 'other'), 'message', 'has ended: it is not held any more').why).not.toContain('seconds')
 })
 
 test('to hold on is no new request: it counts against no limit, writes no line, and a look is told nothing of it', async () => {

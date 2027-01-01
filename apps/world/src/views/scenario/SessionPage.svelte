@@ -150,9 +150,10 @@
 
   /** What waits for an answer that this agent may give, and whether its panel is in sight: on a narrow page it may be behind another, on a wide one the column scrolls. */
   const asking = $derived((void told, asksOf(own, reach.may, time)))
-  let asksAt = $state<HTMLElement>(), isAskSeen = $state(false)
+  // `null` once its element is gone, as where the session ended.
+  let asksAt = $state<HTMLElement | null>(), isAskSeen = $state(false)
   $effect(() => {
-    if (asksAt === undefined) return
+    if (asksAt === undefined || asksAt === null) return
     const sees = new IntersectionObserver(told => { isAskSeen = told.at(-1)?.isIntersecting === true })
     sees.observe(asksAt)
     return () => { sees.disconnect(); isAskSeen = false }
@@ -426,6 +427,7 @@
     {#if said !== undefined}<p role="status" class:wrong={!said.done}>{saidBy(said)}</p>{/if}
     {#if back !== undefined}<div><button type="button" onclick={() => { if (back !== undefined) void changeIt(back) }}>Take it back</button> <span class="quiet">{back.component}</span></div>{/if}
     {#each faults as fault, at (at)}<p class="wrong">{fault.component}: {fault.why}</p>{/each}
+    {#if goesOn && faults.some(({ component }) => all.get(component)?.engine?.stands !== undefined)}<p role="status">What stands does nothing more, and all else goes on. To have it begin anew, go back to a time before that, or start the scenario again. If it stands again, tell whoever runs this server.</p>{/if}
 
     {#if roles.length > 0}
       <section aria-label="Roles">

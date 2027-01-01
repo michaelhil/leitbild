@@ -23,6 +23,8 @@ export type ServerGiven = {
   readonly request: number | undefined
   readonly answer: number
   readonly behind: number
+  /** For how many real seconds a message sent with POST may be answered (`limits.ts`). */
+  readonly answerTakes: number
   readonly tell: (words: string) => void
   /** The files of the map, for whoever asks: with no proof, as they are the same for everybody. */
   readonly map: (request: Request) => Promise<Response>
@@ -32,8 +34,10 @@ export type ServerGiven = {
 type OfSocket = { readonly who: Proven; readonly isPassedOn: boolean; isOnItsWay?: boolean; sends?: Sends; readonly gone: AbortController; isFor?: 'look' | 'request'; last?: Promise<void> }
 
 export const MESSAGES = '/messages'
-/** For how many real seconds an answer may take. Whoever passes messages on waits for 60. */
-const ANSWERS_WITHIN = 60
+/** The header that says with each answer for how many real seconds one may take: whoever passes messages on waits that long, and a little. */
+export const TAKES = 'answer-takes'
+/** So many more real seconds the way stays open, for the words that it took too long. */
+const FOR_THE_WORDS = 10
 /** The bytes one message has at most, whatever the limits say: it is read whole. */
 const MOST_BYTES = 128 * 1024 * 1024
 /** What goes out on a socket is packed with what it sent before in mind, as far back as this: one answer of a look is much like the last. */
@@ -54,6 +58,15 @@ export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
       return no('server', 'The server failed while it carried this out.', 'Look at what is so now, then send it again, with the same "once" if it had one.')
     }
   }
+  /** The answer, or after its time the words that there is none: what was sent is not taken back, and may still be carried out. */
+  const inTime = async (who: Proven, message: unknown): Promise<Answer> => {
+    let clock: ReturnType<typeof setTimeout> | undefined
+    const late = new Promise<Answer>(gives => { clock = setTimeout(() => {
+      tell(`a message of ${who.sort} ${who.name} was not answered within ${given.answerTakes} seconds`)
+      gives(no('limit', `No answer was there within ${given.answerTakes} seconds, the most one may take on this server. What was requested may still be carried out.`, 'Look at what is so now. If it was not done, send it again, with the same "once" if it had one.'))
+    }, given.answerTakes * 1000) })
+    try { return await Promise.race([answerTo(who, message), late]) } finally { clearTimeout(clock) }
+  }
   /** Whether a message belongs on this socket: the first says whether it is for one look or for requests. An answer does not say which
    *  message it is of, so what an open look is told and the answers to requests never share one. */
   const wrongHere = (socket: OfSocket, message: unknown): Refused | undefined => {
@@ -67,7 +80,7 @@ export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
       : no('message', socket.isFor === 'look' ? 'This socket holds a look open.' : 'This socket is for requests.', 'Open one socket for each look that stays open, and another for requests.')
   }
   return Bun.serve<OfSocket>({
-    hostname: given.host, port: given.port, maxRequestBodySize: mostBytes, idleTimeout: ANSWERS_WITHIN,
+    hostname: given.host, port: given.port, maxRequestBodySize: mostBytes, idleTimeout: Math.ceil(given.answerTakes) + FOR_THE_WORDS,
     fetch: async (request, server) => {
       const { pathname } = new URL(request.url)
       if (pathname === '/health') return Response.json({ status: 'ok' })
@@ -82,7 +95,7 @@ export const serve = (given: ServerGiven): Bun.Server<OfSocket> => {
         return server.upgrade(request, { data: { who, isPassedOn: request.headers.get('passes-on') === 'yes', gone: new AbortController() } }) ? undefined : new Response('No socket was opened.', { status: 400 })
       }
       const read = readFrom(await request.text())
-      return Response.json('done' in read ? read : await answerTo(who, read.message))
+      return Response.json('done' in read ? read : await inTime(who, read.message), { headers: { [TAKES]: String(given.answerTakes) } })
     },
     websocket: {
       data: {} as OfSocket, maxPayloadLength: mostBytes, backpressureLimit: given.behind, closeOnBackpressureLimit: true, perMessageDeflate: PACKED,

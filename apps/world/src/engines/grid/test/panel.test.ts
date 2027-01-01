@@ -4,7 +4,7 @@ import { type Compared, type Outage, type Screened, besideEachOther, doesInWords
 import { stagesOf } from '../stages.ts'
 import { alarmsAlone, alarmsInWords, balanceOf, frequencyOf, happenedIn, islandRows, largestUnits, loadedMost, notServed, reservesOf, trippedIn } from '../seen.ts'
 import { type Held, given, gridSeen, wordsOf } from './seen-by.ts'
-import { onDisk, sooner, start } from './start.ts'
+import { atThePeak, onDisk, sooner, start } from './start.ts'
 
 const disk = await onDisk(), { definitions } = disk
 afterAll(disk.close)
@@ -17,9 +17,10 @@ test('the panel says the frequency to three decimals and in which band it is, th
   expect(frequencyOf(before)).toEqual({ says: '50.000', band: 'in', means: 'Within 49.95 to 50.05 Hz', change: 'steady' })
   expect(balanceOf(before.all, NORWAY).map(([says]) => says)).toEqual(['Demand', 'Served', 'Generation', 'To other countries', 'Reserve'])
   expect(largestUnits(before.all, NORWAY)[0]).toMatchObject({ name: STATION, says: expect.stringMatching(/^1,\d{3} MW$/) })
-  // Lines above their ratings stand in it from the start.
   expect(loadedMost(before.all, NORWAY)).toHaveLength(8)
-  expect(loadedMost(before.all, NORWAY)[0]!.wrong).toBe(true)
+  expect(loadedMost(before.all, NORWAY)[0]!.wrong).toBe(false)
+  const peak = await start(atThePeak(definitions, scenario), scenario)
+  expect(loadedMost((await gridSeen(peak.look, NORWAY)), NORWAY)[0]!.wrong).toBe(true)
   expect([trippedIn(before.all, NORWAY), notServed(before.all, NORWAY)]).toEqual([[], { rows: [], count: 0 }])
   expect(reservesOf(before.all, NORWAY)).toMatchObject([{ label: 'FCR', holds: expect.not.stringMatching(/^0 /) }, { label: 'aFRR' }, { label: 'mFRR', abroad: '' }])
   await pass(70)

@@ -16,7 +16,7 @@ const sessions = Bun.serve({
     came += 1
     if (server.upgrade(request)) return undefined
     await goes.promise
-    return Response.json({ done: true })
+    return Response.json({ done: true }, { headers: { 'answer-takes': '0.2' } })
   },
   websocket: { message: (socket, sent) => { if (sent !== '') socket.send(`${sent}`) } },
 })
@@ -102,3 +102,15 @@ test('a line keeps its order; whoever gives up leaves it, a turn is over once, a
   (await third)()
   expect(went).toEqual(['second', 'third'])
 })
+
+test('it waits as long as the server of the sessions says with its answers and a little more, and then says that no answer came and what to do', async () => {
+  goes = Promise.withResolvers<void>()
+  const site = host({ messages: 5 })
+  try {
+    goes.resolve()
+    expect(await (await post(site)).json()).toEqual({ done: true })
+    goes = Promise.withResolvers<void>()
+    const late = await post(site)
+    expect([late.status, await late.json()]).toEqual([504, { done: false, because: 'limit', why: 'No answer came within 3.2 seconds, with the wait for its turn. What was requested may still be carried out.', instead: 'Look at what is so now. If it was not done, send it again, with the same "once" if it had one.' }])
+  } finally { goes.resolve(); await site.stop(true) }
+}, 20_000)

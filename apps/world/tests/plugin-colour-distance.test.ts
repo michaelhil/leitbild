@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { gridVoltageClasses } from '../src/plugins/electric-grid/ui/grid-map-palette.ts'
+import { gridVoltageClasses } from '../src/grid-workshop/datasets/grid-map-palette.ts'
 import { colourLiterals, palettes, readReservedSets, reservedDistanceFloor, reservedDistances, type Palette } from '../scripts/displays/reserved-colour-distance.ts'
 
 // T04b's bar (plan v3.1 §2.7; gated at G3a), held now for the colours P1

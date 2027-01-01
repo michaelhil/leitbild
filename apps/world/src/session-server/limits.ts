@@ -71,6 +71,10 @@ export type ServerLimits = {
   readonly engineHas: number
   /** The same for its start, when its session starts or wakes too: the traffic works out its roads there. One with a program has `engineHas` there. */
   readonly engineHasToBegin: number
+  /** How many real seconds one message sent with POST has until it is answered. Whoever passes it on is told this number with each answer, and waits a little longer. */
+  readonly answerTakes: number
+  /** How many requests of engines are carried out in one turn of a session. Engines that request of each other have no end: the one whose request is one more stands. */
+  readonly enginesRequest: number
   /** For so many real seconds a session begins alone. Where it needs longer, others begin beside it, and what it is to take counts as taken. */
   readonly beginsAlone: number
   /** For how many real seconds a start waits for one that begins beside it, where only what that one counts with is in the way. Then the memory
@@ -122,5 +126,5 @@ export type ServerLimits = {
  *  `ownProgramBytes`: the solver of a plan ends itself above 140 MB of its own, and the system said up to 151 of one, on a Mac. */
 const { takes, empty, together, 'on the server': more } = scenariosTake as { readonly takes: Named<number>; readonly empty: number; readonly 'on the server': number; readonly together: readonly { readonly scenarios: readonly string[]; readonly reached: number }[] }, inBytes = (mb: number): number => mb * 1e6
 export const SERVER_LIMITS: ServerLimits = {
-  sessions: 5_000, running: 300, memory: 1_200_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 600_000_000 }, measured: Object.fromEntries(Object.entries(takes).map(([name, mb]) => [name, inBytes(mb * more)])), empty: inBytes(empty), together: together.map(({ scenarios }) => scenarios), collectsAgain: 5, runsOnAlone: 60, givesWay: 10, restsFor: 7 * 24 * 3600, binsFor: 7 * 24 * 3600, diskFree: 2_000_000_000, linesBytes: 10_000_000, heldFor: 5, refusedSigns: 2_000, fileBytes: 40_000_000, rights: 1_000, cameByOne: 10_000, beginsWithin: 90 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, engineHasToBegin: 30, beginsAlone: 2, waitsForRoom: 15, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, ownPrograms: 1, ownProgramKeepsPlace: 10, ownProgramBytes: 150_000_000, listed: 200, wordSigns: 200, behind: 16_000_000,
+  sessions: 5_000, running: 300, memory: 1_200_000_000, startCounts: { any: 100_000_000, component: 30_000, worker: 100_000_000, listed: 600_000_000 }, measured: Object.fromEntries(Object.entries(takes).map(([name, mb]) => [name, inBytes(mb * more)])), empty: inBytes(empty), together: together.map(({ scenarios }) => scenarios), collectsAgain: 5, runsOnAlone: 60, givesWay: 10, restsFor: 7 * 24 * 3600, binsFor: 7 * 24 * 3600, diskFree: 2_000_000_000, linesBytes: 10_000_000, heldFor: 5, refusedSigns: 2_000, fileBytes: 40_000_000, rights: 1_000, cameByOne: 10_000, beginsWithin: 90 * 24 * 3600, writtenEvery: 60, keptEvery: 60, keptApart: 10, keptHeld: 11, keptBytes: 2_000_000_000, engineHas: 10, engineHasToBegin: 30, answerTakes: 60, enginesRequest: 100, beginsAlone: 2, waitsForRoom: 15, filesHave: 8, filesHeld: 2, filesLetGo: 600, programFileBytes: 8_000_000, programStartingBytes: 80_000_000, ownPrograms: 1, ownProgramKeepsPlace: 10, ownProgramBytes: 150_000_000, listed: 200, wordSigns: 200, behind: 16_000_000,
 }

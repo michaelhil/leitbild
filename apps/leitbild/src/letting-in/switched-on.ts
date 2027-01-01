@@ -24,7 +24,7 @@ import { createLettingIn } from './letting-in.ts'
 import { LIMITS, answersLimits } from './limits.ts'
 import { MCP, createMcp } from './mcp.ts'
 import { FORGET, ME, OUT, createMe } from './me.ts'
-import { ANSWER_TAKES, MESSAGES, type OfSocket, createPassOn } from './pass-on.ts'
+import { MESSAGES, type OfSocket, createPassOn } from './pass-on.ts'
 import { type Front, createFront, namesIn } from './front.ts'
 import { AIS, CONVERSATIONS, createPassToApp } from './pass-to-app.ts'
 import { type SigningIn, signingInBy } from './signing-in.ts'
@@ -87,7 +87,7 @@ export const switchOn = async ({ signing, sessions, app, sites = [], signingIn, 
     answers: async (request, server) => {
       const { pathname } = new URL(request.url)
       if (pathname === MESSAGES) return passes(request, server)
-      if (mcp !== undefined && pathname === MCP) return server.timeout(request, ANSWER_TAKES + 5), mcp(request, server)
+      if (mcp !== undefined && pathname === MCP) return server.timeout(request, passOn.mayTake()), mcp(request, server)
       if (pathname === LIMITS) return answersLimits(request, limits)
       const asksTheApp = toApp.get(pathname)
       if (asksTheApp !== undefined) return asksTheApp(request, server)

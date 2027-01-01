@@ -12,7 +12,7 @@ import { canRun, insideOf } from './can-run.ts'
 import { forOneSession } from './in-worker.ts'
 import type { ServerLimits } from './limits.ts'
 import { limitsTold } from './limits-told.ts'
-import { nameOfSession, ownThings } from './own-things.ts'
+import { howLong, nameOfSession, ownThings } from './own-things.ts'
 import { noProgram, oneLine } from './programs.ts'
 import type { RightsHeld } from './rights-on-disk.ts'
 import { cannotRead, lookAtDefinitions, noDefinition, oneFor, seenBy } from './look-at-definitions.ts'
@@ -358,7 +358,11 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       return name
     },
   })
-  const full = (): Refused => no('limit', 'What runs on this server now leaves no room for this scenario.', 'Leave a session that you do not need, or try again in a while.')
+  const inMB = (bytes: number): string => `${Math.ceil(bytes / 1e6)} MB`
+  /** Which limit stands in the way, by how much, and what makes room. */
+  const full = (why: string): Refused => no('limit', `What runs on this server now leaves no room for this scenario: ${why}.`,
+    `${limits.givesWay === Infinity ? 'Leave a session that you do not need' : `Close a session that you do not need: one that nobody looks at makes room after ${howLong(limits.givesWay)}`}. Or try again in a while, or start a smaller scenario. Whoever runs this server can change the limit.`)
+  const fullOf = (needs: number, taken: number): Refused => full(`it needs up to ${inMB(needs)} of memory, and of ${inMB(limits.memory)} that sessions may have ${inMB(taken)} are in use or kept for what runs`)
   /** The memory in use, and what the programs will take that are about to start. One that starts while it is read counts twice, and never not at all. */
   const inUse = async (of: Known): Promise<number> => { const soon = [...known.values()].reduce((sum, one) => sum + one.starting * limits.programStartingBytes + (one === of ? 0 : one.counts), 0); return await given.memory() + soon }
   /** The runtime lets go of what is held no more once it is quiet, which a server in use may never be, and the memory in use counts it until then.
@@ -381,7 +385,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   let lastAsked: Promise<unknown> = Promise.resolve()
   const roomIn = (one: Known) => (many: number): Promise<Refused | (() => void)> => {
     const asked = lastAsked.then(async () => {
-      if (!await isRoomFor(one, many)) return full()
+      if (!await isRoomFor(one, many)) return fullOf(many * limits.programStartingBytes, await inUse(one))
       one.starting = many
       return () => { one.starting = 0 }
     })
@@ -408,18 +412,19 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   /** Beside others it starts only where there is room for what it will take, now and when they are all at their highest; alone, where there is any: else one that is large would never start.
    *  `onlyCounted`: there would be room if those that begin now had begun. What they take is in the memory in use by and by, and what they count
    *  with is counted beside it, so nobody can say before that there is none. */
-  const tooMany = async (one: Known, scenario: string): Promise<{ readonly full: Refused; readonly onlyCounted: boolean } | undefined> => {
+  const tooMany = async (one: Known, scenario: string): Promise<{ readonly full: Refused; readonly onlyCounted: boolean; readonly fits: (without: readonly Known[]) => boolean } | undefined> => {
     // One that still waits for its turn to begin has no place yet: else two that come at once would each be refused for the other.
     const besides = held().filter(other => other !== one && other.hasTurn === true), others = besides.length
-    if (others >= limits.running) return { full: full(), onlyCounted: false }
+    const fits = (without: readonly Known[], will: number): boolean => { const left = besides.filter(other => !without.includes(other)); return left.length < limits.running && (left.length === 0 || atTheirHighest(left.map(other => other.runs ?? ''), will) < limits.memory) }
+    if (others >= limits.running) return { full: full(`${others} run, and ${limits.running} is the most at once`), onlyCounted: false, fits: without => fits(without, 0) }
     // One that wakes takes what the scenario takes that it was started from.
     const of = one.rested?.of ?? scenario, name = await countsAs(definitions.find(of) ?? of), isRead = collect(), counted = countedBeside(one), stands = await inUse(one), reads = one.rested === undefined ? 0 : READING * await definitions.bytesOf(`session/${one.name}`),
       will = Math.max(reads, await takes.of(name, besides.some(other => other.runs === name)))
     const running = besides.map(other => other.runs ?? ''), isMeasured = others > 0 && isMeasuredTogether([...running, name])
     // No waiting for those that begin helps where all that run and it are too much.
-    if (others > 0 && !isMeasured && atTheirHighest(running, will) >= limits.memory) return { full: full(), onlyCounted: false }
+    if (others > 0 && !isMeasured && atTheirHighest(running, will) >= limits.memory) return { full: fullOf(will, atTheirHighest(running, 0)), onlyCounted: false, fits: without => fits(without, will) }
     const takesAll = stands + (others === 0 || isMeasured ? 0 : will)
-    if (takesAll >= limits.memory) return { full: full(), onlyCounted: counted > 0 && takesAll - counted < limits.memory }
+    if (takesAll >= limits.memory) return { full: others === 0 ? full(`${inMB(stands)} of memory are in use, and from ${inMB(limits.memory)} on none starts`) : fullOf(will, stands), onlyCounted: counted > 0 && takesAll - counted < limits.memory, fits: without => fits(without, will) }
     one.runs = name, one.willTake = will
     if (isRead && (others === 0 || besides.some(other => other.runs === name))) takes.watch(one.name, name, stands, besides.map(other => other.name))
     return undefined
@@ -429,6 +434,12 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   /** Whether nobody has looked at it or requested anything in it for so long that it gives way. One that still waits for its turn to begin does
    *  not: whoever begins now would wait for it, and it for them. */
   const isLeft = (one: Known): boolean => one.held !== undefined && one.isThere === true && one.busy === 0 && one.open.size === 0 && now() - one.came >= limits.givesWay
+  /** In how many real seconds the first of those gives way that nobody looks at now, such as one whose page was just closed; undefined, where
+   *  there is none, or all of them together would not make the room. */
+  const givesWayIn = (but: Known, fits: (without: readonly Known[]) => boolean): number | undefined => {
+    const soon = held().filter(one => one !== but && one.isThere === true && one.busy === 0 && one.open.size === 0)
+    return soon.length > 0 && fits(soon) ? Math.max(0, Math.min(...soon.map(one => one.came + limits.givesWay - now()))) : undefined
+  }
   /** Where one that starts or wakes, `but`, finds no room, those rest that nobody looks at: nothing of them is lost, and they need not first run
    *  for as long as their scenarios say. For one that is started those that cannot go on rest too, also where a page looks at them; for one that
    *  wakes they do not: else two of them that are looked at would wake in turn, each in the place of the other. Whether any did. */
@@ -455,8 +466,8 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const goes = (): void => { waiting.delete(goes), notLonger(); goOn() }, notLonger = given.after(seconds, goes)
     waiting.add(goes)
   })
-  /** `until`: up to when it waits for others that begin. */
-  const begin = (one: Known, who: Proven, scenario: string, isNew = false, until = now() + limits.waitsForRoom): ReturnType<typeof startSession> => {
+  /** `until`: up to when it waits for others that begin. `hasWaited`: for one that gives way; once is enough, for by then it has, or somebody came back to it. */
+  const begin = (one: Known, who: Proven, scenario: string, isNew = false, until = now() + limits.waitsForRoom, hasWaited = false): ReturnType<typeof startSession> => {
     one.isThere = one.hasTurn = false
     // The next begins once all its engines have started and its memory is in use: what they request then holds up the start of no other. Where that takes long, what it
     // is to take is counted, and the next does not wait for it.
@@ -469,10 +480,17 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
         const begun = countedBeside(one) > 0 ? untilOneHasBegun(left) : undefined
         goesOn()
         await begun
-        return begin(one, who, scenario, isNew, until)
+        return begin(one, who, scenario, isNew, until, hasWaited)
       }
       const not = full !== undefined && await giveWay(one, isNew) ? await tooMany(one, scenario) : full
-      if (not !== undefined) return { answer: not.full }
+      // Whoever closed a page to start another scenario is not refused for the one just left: it is waited for, beside the line too.
+      const waits = not === undefined || hasWaited ? undefined : givesWayIn(one, not.fits), still = until - now()
+      if (waits !== undefined && waits < still) {
+        goesOn()
+        await untilOneHasBegun(waits + 0.05)
+        return begin(one, who, scenario, isNew, until, true)
+      }
+      if (not !== undefined) return { answer: full?.onlyCounted === true ? { ...not.full, why: `${not.full.why} It waited ${limits.waitsForRoom} seconds for another that starts.` } : not.full }
       one.hasTurn = true
       notLong = given.after(limits.beginsAlone, () => { one.counts = one.willTake; goesOn() })
       return beginNow(one, who, scenario, isThere).finally(() => { isThere(), takes.hasBegun(one.name) })
@@ -484,7 +502,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const { name } = one, logs = given.logs(name)
     one.last = undefined
     const started = await startSession({
-      definitions: writingFor(one), may: (agent, of) => hasIn(one, personOf(one, agent), of), code: forOneSession(given.code), files: given.files, ...(given.stamps && { stamps: given.stamps }), ...(given.programs && { programs: programsFor(one, given.programs.start), 'room for programs': roomIn(one), 'program files': given.programs.read, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'lines have': limits.linesBytes, ...(limits.heldFor === Infinity ? {} : { 'held for': limits.heldFor }), 'a refusal keeps': limits.refusedSigns, 'real time': realTimeFor(one), 'has begun': hasBegun,
+      definitions: writingFor(one), may: (agent, of) => hasIn(one, personOf(one, agent), of), code: forOneSession(given.code), files: given.files, ...(given.stamps && { stamps: given.stamps }), ...(given.programs && { programs: programsFor(one, given.programs.start), 'room for programs': roomIn(one), 'program files': given.programs.read, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'engines request': limits.enginesRequest, 'lines have': limits.linesBytes, ...(limits.heldFor === Infinity ? {} : { 'held for': limits.heldFor }), 'a refusal keeps': limits.refusedSigns, 'real time': realTimeFor(one), 'has begun': hasBegun,
     })
     if (started.session === undefined) logs.drop()
     one.stuck = started.session?.goesOn === false ? started.session : undefined

@@ -69,6 +69,8 @@ export type Given = {
   readonly 'lines have'?: number
   /** For how many real seconds a request that says only that it stays open does, unless it is sent again (105). Left out: until whoever sent it ends it or is gone. */
   readonly 'held for'?: number
+  /** How many requests of engines are carried out in one turn: the engine whose request is one more stands. Left out: a hundred. */
+  readonly 'engines request'?: number
   /** How many signs are written down of what was sent with a request that was refused. Left out: all. */
   readonly 'a refusal keeps'?: number
   /** Where the lines of the logs of this session lie. Left out: in memory. */

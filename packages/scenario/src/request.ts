@@ -88,15 +88,17 @@ const shorter = (on: Inside, answer: Answer): Answer => {
 }
 /** What the engines requested is carried out once what they computed is written (61). It gives the engines that requested any. */
 export const requestsOfEngines = async (on: Inside): Promise<ReadonlySet<string>> => {
-  const asked = new Set<string>()
+  const asked = new Set<string>(), most = on.given['engines request'] ?? 100
   // An engine that requests again because of each answer, or engines that request of each other: one of them stands.
   for (let count = 0; on.waiting.length > 0; count += 1) {
     await letsOthers(on)
     const [engine, request] = on.waiting.shift()!
     asked.add(engine)
-    if (count < 100) { await carry(on, { agent: `engine ${engine}` }, request, true); continue }
+    if (count < most) { await carry(on, { agent: `engine ${engine}` }, request, true); continue }
+    // What waited is not carried out, and whoever looks is told so: nothing is left out in silence.
+    const left = on.waiting.length
     on.waiting.length = 0
-    letStand(on, engine, 'it requests without end')
+    letStand(on, engine, `engines request at most ${most} times at a stretch here, and its request was one more${left === 0 ? '' : `; ${left} that waited behind it ${left === 1 ? 'was' : 'were'} not carried out either`}`)
   }
   return asked
 }
@@ -290,8 +292,12 @@ export const carryOpen = async (on: Inside, who: Who, sent: RequestSent, until: 
     return no('message', `The name "${sent.once}" belongs to another request of yours.`, 'Give this request a name of its own.')
   if (open === undefined && sent.tried) return carry(on, who, request)
   // What was held does not come back by being sent again: meanwhile somebody else may have taken it in hand.
-  if (open === undefined && on.lines.some(line => line.once === sent.once && line.by === who.agent))
-    return no('message', `The request "${sent.once}" has ended: it is not held any more.`, 'Look at what is so now, and request it again under another name.')
+  const ended = open === undefined ? lastLine(on.lines, line => line.once === sent.once && line.by === who.agent) : undefined
+  if (ended !== undefined) {
+    const after = on.ranOut.get(ended)
+    return no('message', `The request "${sent.once}" has ended${after === undefined ? '' : `, since for ${after} seconds nothing came from you`}: it is not held any more.`,
+      `Look at what is so now, and request it again under another name.${after === undefined ? '' : ' To hold it on, send it again sooner than that, or say with "open" for how many seconds it is held.'}`)
+  }
   comes(on, sent.from, who.agent)
   const seconds = typeof holds === 'number' ? holds : on.given['held for'] ?? Infinity, heldFor = holds === undefined || seconds === Infinity ? {} : { 'held for': seconds }
   if (open !== undefined && sent.tried) return { ...(await carried(on, who, request, { key, before: open.hold })).answer, n: on.count, time: on.time }
@@ -305,7 +311,7 @@ export const carryOpen = async (on: Inside, who: Who, sent: RequestSent, until: 
       await requestsOfEngines(on)
       return mayNot(found.rights.role, `request ${open.sent.action} of`, open.sent.component)
     }
-    open.until = on.real + seconds
+    open.until = on.real + seconds, open.seconds = seconds
     return { ...open.done.answer, ...heldFor, n: on.count, time: on.time } as Answer
   }
   const over = open === undefined ? tooMany(on, who.agent) ?? tooManyLines(on, sent.action) : undefined
@@ -323,13 +329,13 @@ export const carryOpen = async (on: Inside, who: Who, sent: RequestSent, until: 
     // What is refused while it is open is only answered: what was carried out before holds, and is what the line has.
     if (!done.answer.done) {
       // Whoever holds it was heard all the same.
-      if (holds === undefined) endRequest(on, key, false); else open!.until = on.real + seconds
+      if (holds === undefined) endRequest(on, key, false); else open!.until = on.real + seconds, open!.seconds = seconds
       await requestsOfEngines(on)
       return { ...done.answer, n: on.count, time: on.time }
     }
     // Its link leads elsewhere now: where it led before, nobody holds anything.
     if (open?.hold !== undefined && (hold?.component !== open.hold.component || hold.action !== open.hold.action)) on.loose.push({ hold: open.hold, from: open.sent.from, isGone: true })
-    on.openRequests.set(key, { who, sent: { ...latest, from: sent.from! }, done, hold, until: on.real + seconds, off: open?.off })
+    on.openRequests.set(key, { who, sent: { ...latest, from: sent.from! }, done, hold, until: on.real + seconds, seconds, off: open?.off })
     await requestsOfEngines(on)
     if (holds !== undefined) return { ...done.answer, ...heldFor, n: on.count, time: done.answer.time ?? on.time } as Answer
   }

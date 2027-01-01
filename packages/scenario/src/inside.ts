@@ -34,10 +34,10 @@ export type CarriedOut = { readonly answer: Answer; readonly through?: string; r
 export type Levers = Named<{ readonly is: Data; readonly moved: number }>
 /** The levers one open request holds: of which component and action, at the end of the links, and where each springs to. */
 export type Hold = { readonly component: string; readonly action: string; readonly springs: Named<Data>; readonly levers: Levers }
-/** The latest that was sent with it and carried out. `until`: the real seconds of the session at which it ends, unless it is sent again. `off`: called when it
- *  has ended: nobody waits any more for whoever sent it to be gone. */
+/** The latest that was sent with it and carried out. `until`: the real seconds of the session at which it ends, unless it is sent again, which is `seconds`
+ *  after it was last sent. `off`: called when it has ended: nobody waits any more for whoever sent it to be gone. */
 export type OpenRequest = { readonly who: Who; readonly sent: RequestSent & { readonly from: string }; readonly done: CarriedOut; hold?: Hold | undefined
-  until: number; off?: (() => void) | undefined }
+  until: number; seconds: number; off?: (() => void) | undefined }
 export type Inside = {
   readonly given: Given; readonly name: string; readonly reader: Reader; readonly copy: Copy; readonly logs: LogLines
   readonly startedBy: string
@@ -50,6 +50,8 @@ export type Inside = {
   /** The number of the last line, and of the first this session wrote. */
   count: number; firstLine: number
   lines: Line[]
+  /** The lines of requests that stayed open and ended because nothing came for so many seconds: whoever sends one again is told that. */
+  readonly ranOut: WeakMap<Line, number>
   /** The bytes of all of them, as they are written. */
   linesHave: number
   /** Under which release which lines were written, the earliest first. */

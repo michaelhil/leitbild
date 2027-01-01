@@ -8,7 +8,7 @@
 import type { ListedLimit } from '@leitbild/scenario'
 import { COMES_BACK, HOLDS } from './held-proof.ts'
 import { KEPT } from './mcp.ts'
-import { ANSWER_TAKES, LOOKED_AT, MAY_WAIT, PASSES, PROOF_HOLDS, TOLD_WHY } from './pass-on.ts'
+import { LOOKED_AT, MAY_WAIT, PASSES, PROOF_HOLDS, TOLD_WHY } from './pass-on.ts'
 import { refused } from './visitor.ts'
 
 export const LIMITS = '/letting-in/limits'
@@ -27,7 +27,6 @@ export const HOST_LIMITS: readonly ListedLimit[] = [
   ...Object.entries(OF_PASSES).map(([name, [is, unit, means]]) => limit(name, is, unit, means)),
   limit('toldWhy', TOLD_WHY, 'each', 'How many connections more are opened only to tell their pages that there is no room.'),
   limit('mayWait', MAY_WAIT, 'bytes', 'How much waits on one connection, each way, before it is closed. Its page opens it again.'),
-  limit('answerTakes', ANSWER_TAKES, 'seconds', 'How long the answer to a message may take. After that the page is told that none came.'),
   limit('toolsKept', KEPT / 1000, 'seconds', 'How long the program of an AI may keep the list of the tools it finds here before it asks for it again.'),
   limit('lookedAt', LOOKED_AT / 1000, 'seconds', 'How long it takes at most until an open connection of somebody who signed out is closed.'),
   limit('proofHolds', PROOF_HOLDS / 1000, 'seconds', 'How long the proof of who you are holds that goes to the sessions with one message.'),

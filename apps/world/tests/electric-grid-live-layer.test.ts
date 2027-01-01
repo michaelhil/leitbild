@@ -29,7 +29,7 @@ import {
   gridReferenceContextColor,
   parseGridAssetItemId,
 } from '../src/plugins/electric-grid/ui/grid-live-layer.ts'
-import { gridMapPalette } from '../src/plugins/electric-grid/ui/grid-map-palette.ts'
+import { gridMapPalette } from '../src/grid-workshop/datasets/grid-map-palette.ts'
 import { gridNorwayStyle } from '../src/plugins/electric-grid/ui/grid-norway-style.ts'
 import { featureStateChanges, liveFeatureTileBufferPx, recolorPaintValue } from '../src/ui/map-runtime/plugin-live-layer.ts'
 import { corridorDefinition, corridorModel, steppedGrid } from './fixtures/grid-corridor.ts'

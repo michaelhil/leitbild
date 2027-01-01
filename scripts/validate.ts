@@ -8,7 +8,8 @@
 //                                  --dry says what it would run and what it would leave out, and runs nothing.
 //   bun run check:short [file…]    for a commit on a branch, on the folder as it is: every type check and every test file but the slow
 //                                  ones and those that read the clock, and whatever files are named. A fixed rule: nothing is worked
-//                                  out from what changed. At its end it names the files it left out.
+//                                  out from what changed. At its end it names the files it left out, and refuses commits that are not on
+//                                  origin/main yet and do not say whose work they are (commit-names.ts).
 //   bun run check [path…]          every type check, or those under the paths
 //   bun run test [path…]           every test file, or those under the paths (inside a package: that package's)
 //                                  --part <n>/<of> runs one of so many parts of about equal work, --each names every file with its
@@ -19,6 +20,7 @@ import { availableParallelism } from 'node:os'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { runJobs, type Done, type Job } from './jobs.ts'
 import { git } from './git.ts'
+import { unnamedBeforePush } from './commit-names.ts'
 import { changedBetween, frozenTest, receiptsIn, unchangedSince } from './frozen.ts'
 import { hasOwnCheck } from './own-check.ts'
 import { cleanRevision, knowledgeRepositoryPath, publicationIn, withCleanCopy } from './prepare-platform.ts'
@@ -228,7 +230,11 @@ if (import.meta.main) {
     if (passed !== null) { console.log(`Exactly these files passed the whole check ${passed}. Nothing was run; --again runs it all the same.`); process.exit(0) }
     process.exit(await validateCommit(knowledgeRoot, workers, runOn, all))
   }
-  else if (mode === 'short') process.exit(await exitOf(await shortWork(repository, few, under), shortLeavesOut(repository, under)))
+  else if (mode === 'short') {
+    const exit = await exitOf(await shortWork(repository, few, under), shortLeavesOut(repository, under)), nameless = await unnamedBeforePush(repository)
+    if (nameless !== null) console.error(nameless)
+    process.exit(exit === 0 && nameless !== null ? 1 : exit)
+  }
   else if (mode === 'types') process.exit(await exitOf(picked([{ name: 'types', workers, jobs: await typeJobs(repository) }], job => inRepository(job.cwd))))
   else if (tests) {
     const work = picked((await wholeWork(repository, workers)).map(part => ({ ...part, jobs: part.jobs.filter(job => job.tests) })), job => job.name)
