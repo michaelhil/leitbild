@@ -3,6 +3,9 @@
 //   sudo -u leitbild /opt/leitbild/runtime/bun look-after-people.ts /var/lib/leitbild/host list
 //   … stop <name>          the person comes no more, from no browser, nor do their AIs, within seconds. What is theirs stays
 //   … let-in <name>        they may sign in again
+//   … administers <name> [until 2027-02-01T16:00:00Z]   from their next message on they see everything on the site and clear it away, without what is in it. With no
+//                          time they end for good too, and set its limits
+//   … administers-no-more <name>
 //   … bring-back <copy>    puts a copy (copies/people-<day>.sqlite) in the place of a file that is damaged or gone. Everybody signs in anew. Then restart the
 //                          Host. A file that can be read is not replaced: lay it aside first. Whoever signed in for the first time after that day gets a new
 //                          name, and whoever deleted their account after it is there again: they have to be told
@@ -12,7 +15,7 @@ import { copyFileSync, existsSync, renameSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { openPeople } from './people.ts'
 
-const HOW = 'say <folder of the Host> and: list, stop <name>, let-in <name>, or bring-back <copy>'
+const HOW = 'say <folder of the Host> and: list, stop <name>, let-in <name>, administers <name> [until <time>], administers-no-more <name>, or bring-back <copy>'
 const isWhole = (file: string): boolean => { try { openPeople(file).close(); return true } catch { return false } }
 const bringsBack = (file: string, copy: string, now: number): readonly string[] => {
   if (!existsSync(copy) || !isWhole(copy)) throw new Error(`${copy} is not there or is no such copy`)
@@ -31,12 +34,18 @@ export const looksAfter = ([home, does, ...rest]: readonly string[], now = Date.
   if (home === undefined || does === undefined || (does !== 'list' && what === undefined)) throw new Error(HOW)
   const file = join(resolve(home), 'people.sqlite')
   if (does === 'bring-back') return bringsBack(file, resolve(what!), now)
-  if (!['list', 'stop', 'let-in'].includes(does)) throw new Error(HOW)
+  const [, whom = '', time] = /^(.*?)(?: until (\S+))?$/.exec(what ?? '') ?? [], until = time === undefined ? null : Date.parse(time)
+  if (!['list', 'stop', 'let-in', 'administers', 'administers-no-more'].includes(does)) throw new Error(HOW)
+  if (does === 'administers' && until !== null && !(until > now)) throw new Error(`${time} is no time to come, as 2027-02-01T16:00:00Z`)
   if (!existsSync(file)) throw new Error(`nobody has signed in here yet: there is no ${file}`)
   const people = openPeople(file)
   try {
-    if (does === 'list') return [...people.all().map(({ name, called, made, stopped, signed }) =>
-      [name, called === '' ? '(says no name)' : called, `since ${new Date(made).toISOString().slice(0, 10)}`, `signed in in ${signed} browsers`, ...(stopped === null ? [] : ['STOPPED'])].join(' · ')), `${people.all().length} in all`]
+    if (does === 'list') return [...people.all().map(({ name, called, made, stopped, signed, administers, until }) =>
+      [name, called === '' ? '(says no name)' : called, `since ${new Date(made).toISOString().slice(0, 10)}`, `signed in in ${signed} browsers`, ...(stopped === null ? [] : ['STOPPED']), ...(administers === 0 ? [] : [until === null ? 'LOOKS AFTER THE SITE' : `LOOKS AFTER THE SITE until ${new Date(until).toISOString()}`])].join(' · ')), `${people.all().length} in all`]
+    if (does.startsWith('administers')) {
+      if (!people.putsInCharge(does === 'administers' ? whom : what!, does === 'administers' ? until : undefined)) throw new Error(`nobody is named ${does === 'administers' ? whom : what}`)
+      return [does === 'administers' ? `${whom} looks after the site${until === null ? '' : ` until ${new Date(until).toISOString()}`}` : `${what} does not look after the site`]
+    }
     if (!people.stops(what!, does === 'stop')) throw new Error(`nobody is named ${what}`)
     return [does === 'stop' ? `${what} is stopped` : `${what} may sign in again`]
   } finally { people.close() }

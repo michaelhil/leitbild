@@ -14,8 +14,11 @@ export type BinAction = (typeof BIN_ACTIONS)[number]
 export const RIGHTS_ACTIONS = ['let in', 'let out', 'nobody new', 'go in'] as const
 export type RightsAction = (typeof RIGHTS_ACTIONS)[number]
 export const isRightsAction = (x: string): x is RightsAction => (RIGHTS_ACTIONS as readonly string[]).includes(x)
-/** What an agent looks at of its own beside its sessions as they run: all it has, with what each takes; what lies in its bin; and the limits that hold for it. */
-export const ALL = ['mine', 'bin', 'limits'] as const
+/** What an agent looks at of its own beside its sessions as they run: all it has, with what each takes; what lies in its bin; and the limits that hold for it.
+ *  `everything`: all that lies on the server, whosever it is, for whoever looks after it, and with nothing of what is in it. */
+export const ALL = ['mine', 'bin', 'limits', 'everything'] as const
+/** The name under which the limits are set, by whoever looks after the server. It is no definition. */
+export const OF_LIMITS = 'limits'
 /** The actions every component offers, which the session carries out (96). No action of a component's own has one of these names. */
 export const SESSION_ACTIONS = ['set', 'keep', 'take in', 'take out', 'take', 'leave', 'end'] as const
 export type SessionAction = (typeof SESSION_ACTIONS)[number]

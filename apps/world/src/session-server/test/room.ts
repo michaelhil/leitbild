@@ -8,6 +8,7 @@ import { type Answer, type Data, type Definition, type Named, type Proven, makeP
 import { definitionsOnDisk } from '../../scenarios/store.ts'
 import { definitionsBeside, engineCodeIn, filesIn } from '../engine-code.ts'
 import { SERVER_LIMITS, SESSION_LIMITS, type ServerLimits } from '../limits.ts'
+import { limitsHere } from '../limits-told.ts'
 import { logLinesOnDisk } from '../log-lines.ts'
 import { onFiles } from '../on-files.ts'
 import { ownProgramsIn } from '../own-programs.ts'
@@ -74,7 +75,7 @@ export const start = async (folder: string, limits: Partial<ServerLimits> = {}, 
   const held = programsIn(programs, tell, all, asks)
   const rights = await rightsOnDisk(join(folder, 'data'), tell)
   const sessions = await holdSessions({
-    definitions, rights, today: () => Date.now() + later, code, files: filesIn([engines]), programs: held, logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), sessionLimits: SESSION_LIMITS, limits: all, free, stamps: { now: () => `${new Date().toISOString().slice(0, 19)}Z`, ...(release === undefined ? {} : { release }) }, now: () => (clock ? performance.now() / 1000 : real), memory: async () => memory() + await held.memory() + await own.memory(), collects: isEmpty => { collected.push(Math.round(real)); wasEmpty.push(isEmpty) }, tell,
+    definitions, rights, today: () => Date.now() + later, code, files: filesIn([engines]), programs: held, logs: name => logLinesOnDisk(join(folder, 'lines', name), tell), limits: await limitsHere(join(folder, 'data'), all, SESSION_LIMITS), free, stamps: { now: () => `${new Date().toISOString().slice(0, 19)}Z`, ...(release === undefined ? {} : { release }) }, now: () => (clock ? performance.now() / 1000 : real), memory: async () => memory() + await held.memory() + await own.memory(), collects: isEmpty => { collected.push(Math.round(real)); wasEmpty.push(isEmpty) }, tell,
     after: (seconds, does) => { const waits = setTimeout(does, Math.min(seconds, most) * 1000); return () => clearTimeout(waits) },
   })
   const server = serve({ sessions, whoIs: request => whoIs(request, pair.publicKey, Date.now()), host: '127.0.0.1', port: Number(process.env.LEITBILD_TEST_PORT ?? 0), request: 20_000, answer: 100_000, behind: 1_000_000, answerTakes: all.answerTakes, tell, map: async ({ url }) => new Response(new URL(url).pathname) })

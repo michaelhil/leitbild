@@ -326,11 +326,16 @@ export type ListedOwn = {
   readonly others?: number
   /** The real time at which it goes into the bin where nobody comes to it. Left out: it runs, or that is switched off. */
   readonly 'bin at'?: string
+  /** Told to whoever looks after the server alone: who started or kept it, and how many numbers lie under the name of what was kept. */
+  readonly whose?: Whose; readonly numbers?: number
 }
+export type Whose = { readonly person: string; readonly called?: string }
 /** The same of what lies in the agent's bin. */
 export type ListedBin = {
   readonly name: string; readonly scenario?: string; readonly means?: string; readonly bytes: number
-  /** When it came there, and who put it there: a person or an AI as it is written, or nobody where it had rested for too long. */
+  readonly whose?: Whose; readonly numbers?: number
+  /** When it came there, and who put it there: a person or an AI as it is written, "administrator" for whoever looks after the server, or nobody where it had
+   *  rested for too long. */
   readonly since: string; readonly by?: string
   /** The real time from which on it is gone. Left out: that is switched off. */
   readonly 'gone at'?: string
@@ -344,6 +349,12 @@ export type ListedLimit = {
   readonly means: string
   /** Who can change it: whoever runs the server sets it or switches it off, and with `a scenario` a scenario may say less too; or it fits the machine and is changed in the program alone. */
   readonly 'changed by': 'a scenario' | 'whoever runs the server' | 'the program'
+  /** What the program has. Left out: no other than it is now. */
+  readonly 'as built'?: number | 'off'
+  /** What it is set to, where that holds only once the server has started again. */
+  readonly 'next start'?: number | 'off'
+  /** From when on it holds where it is set here. Left out: it is not set here. */
+  readonly holds?: 'at once' | 'for sessions that start or go on from then' | 'once the server has started again'
 }
 /** The rows of the table of names that stand in this file. */
 export const NAMES: Named<readonly string[]> = {
