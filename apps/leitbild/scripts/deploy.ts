@@ -191,7 +191,8 @@ export const isProductionSourcePath = (workspace: 'host' | 'world' | 'agents' | 
       || path.startsWith('skills/')
       || path.startsWith('tools/')
   }
-  return path === 'package.json' || path.startsWith('src/')
+  // packages/view imports its lists of levers, keys and sticks from input/, beside its src/.
+  return path === 'package.json' || path.startsWith('src/') || path.startsWith('input/')
 }
 
 export const isProductKnowledgePath = (path: string): boolean =>
