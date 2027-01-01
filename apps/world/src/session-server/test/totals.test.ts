@@ -6,7 +6,8 @@ import { SERVER_LIMITS } from '../limits.ts'
 import { type Running, one, start, temporary } from './room.ts'
 
 let running: Running, place: Awaited<ReturnType<typeof temporary>>, used = 0
-const begin = async (limits: Parameters<typeof start>[1] = {}): Promise<void> => { used = 0; running = await start(place.folder, limits, undefined, false, () => used) }
+/** Time passes here only where a test says so, so a start would wait in vain for a session to give way: it has less time than that takes. */
+const begin = async (limits: Parameters<typeof start>[1] = {}): Promise<void> => { used = 0; running = await start(place.folder, { waitsForRoom: 2, ...limits }, undefined, false, () => used) }
 beforeEach(async () => { place = await temporary() })
 afterEach(async () => { await running.close(); await place.clean() })
 const person = (name: string): typeof one => ({ name, sort: 'person' })
@@ -113,7 +114,7 @@ test('the server collects before a session starts or wakes, and once some ended 
   let garbage = 0, known = 0
   await begin()
   await running.close()
-  running = await start(place.folder, { collectsAgain: 5 }, undefined, false, () => (running.collected.length > known ? 0 : garbage))
+  running = await start(place.folder, { collectsAgain: 5, waitsForRoom: 2 }, undefined, false, () => (running.collected.length > known ? 0 : garbage))
   // Two that start one after the other are one collection, and so are two that end before it may collect again.
   const a = (await starts('a') as Done).session!, b = (await starts('b') as Done).session!
   expect(running.collected).toEqual([0])
@@ -272,7 +273,7 @@ test('what a session held that gave way is collected before the memory is read a
   let known = 0
   await begin()
   await running.close()
-  running = await start(place.folder, { collectsAgain: 5 }, undefined, false, () => (running.collected.length > known ? 0 : SERVER_LIMITS.memory))
+  running = await start(place.folder, { collectsAgain: 5, waitsForRoom: 2 }, undefined, false, () => (running.collected.length > known ? 0 : SERVER_LIMITS.memory))
   await starts('a', 'try/long')
   await running.pass(12)
   // What the start itself collects is not enough: only once the first has gone.
@@ -332,4 +333,32 @@ test('whoever finds no room is told which limit it is, how much is missing and h
   await begin({ memory: 1_000e6 })
   used = 1_100e6
   expect(await starts('a')).toMatchObject({ because: 'limit', why: expect.stringContaining('1100 MB of memory are in use, and from 1000 MB on none starts') })
+})
+
+test('a start waits for a session that was just left, until that gives way, and is not refused for it; not where somebody looks at it, nor where it would not be enough', async () => {
+  const begins = async (limits: Parameters<typeof start>[1]): Promise<void> => { await running.close(); running = await start(place.folder, { givesWay: 0.4, waitsForRoom: 3, ...limits }, undefined, true, () => used) }
+  await begin()
+  await begins({ running: 1 })
+  await starts('a')
+  // Sent at once after it: the first has not been alone for long enough to give way.
+  expect((await starts('b')).done).toBe(true)
+  const session = (await starts('c') as Done).session!, page = await running.socket(person('c'))
+  await running.send(person('c'), { do: 'request', session, component: '/desk', action: 'take' })
+  page.send({ do: 'look', session, from: '/desk', component: '/lamp', open: true })
+  expect((await page.next()).done).toBe(true)
+  const sent = performance.now()
+  expect(await starts('d')).toMatchObject({ done: false, because: 'limit', why: expect.stringContaining('1 run, and 1 is the most at once') })
+  expect(performance.now() - sent).toBeLessThan(300)
+  await page.close()
+  // One that is small is left, and one that is large is looked at: waiting would be in vain.
+  await begins({ memory: 1_000e6, measured: { 'try/room': 100e6, 'try/slow room': 500e6, 'try/apart room': 600e6 } })
+  const large = (await starts('a', 'try/slow room') as Done).session!, its = await running.socket(person('a'))
+  await running.send(person('a'), { do: 'request', session: large, component: '/desk', action: 'take' })
+  its.send({ do: 'look', session: large, from: '/desk', component: '/count', open: true })
+  await its.next()
+  expect((await starts('b')).done).toBe(true)
+  const again = performance.now()
+  expect((await starts('c', 'try/apart room')).done).toBe(false)
+  expect(performance.now() - again).toBeLessThan(300)
+  await its.close()
 })

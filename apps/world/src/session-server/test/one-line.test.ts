@@ -143,7 +143,8 @@ const atOnce = async (takes: number): Promise<Answer[]> => {
   Object.assign(globalThis, { workedOnce: () => { used += takes / 10 } })
   const names = ['first', 'second', 'third', 'fourth']
   await Promise.all(names.map(name => definition(`try/${name}`, { contains: { ...HEAVY, desk: { of: 'try/desk' } } })))
-  running = await start(place.folder, { beginsAlone: 0.2, memory: 1000, startCounts: { any: 500, component: 0, worker: 0, listed: 0 } }, undefined, true, () => used)
+  // Nobody looks at the first, and it gives way to none of the others here.
+  running = await start(place.folder, { givesWay: 60, beginsAlone: 0.2, memory: 1000, startCounts: { any: 500, component: 0, worker: 0, listed: 0 } }, undefined, true, () => used)
   return Promise.all(names.map(name => running.sessions.send(two, { do: 'start', scenario: `try/${name}` })))
 }
 test('three different scenarios started at once all come up where there is room for what they take, and one too many is refused', async () => {

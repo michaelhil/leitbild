@@ -150,9 +150,10 @@
 
   /** What waits for an answer that this agent may give, and whether its panel is in sight: on a narrow page it may be behind another, on a wide one the column scrolls. */
   const asking = $derived((void told, asksOf(own, reach.may, time)))
-  let asksAt = $state<HTMLElement>(), isAskSeen = $state(false)
+  // `null` once its element is gone, as where the session ended.
+  let asksAt = $state<HTMLElement | null>(), isAskSeen = $state(false)
   $effect(() => {
-    if (asksAt === undefined) return
+    if (asksAt === undefined || asksAt === null) return
     const sees = new IntersectionObserver(told => { isAskSeen = told.at(-1)?.isIntersecting === true })
     sees.observe(asksAt)
     return () => { sees.disconnect(); isAskSeen = false }
