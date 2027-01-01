@@ -243,7 +243,13 @@ test('one that flies is not offered the wheel, and one on which a scenario says 
   for (const unit of ['/air', '/truck']) expect(await take(`${unit}/crew`)).toMatchObject({ done: true })
   const offered = async (unit: string) => ((await look(unit, `${unit}/crew`)).seen as { readonly 'may be requested'?: readonly string[] })['may be requested']
   expect(await offered('/air')).not.toContain('steer'); expect(await offered('/truck')).toContain('steer')
-  for (const name of ['dispatch/air-ambulance', 'dispatch/helicopter', 'dispatch/hospital']) expect(people.get(name)?.visuals?.['3d']?.action).toBeUndefined()
+  // Nor has a page anything to drive it with: no lever works what it can do.
+  const levers = (name: string): string[] => {
+    const { of, actions = {} } = people.get(name)!
+    return [...(of === undefined ? [] : levers(of)), ...Object.values(actions).flatMap(action => [action, ...Object.values(action.with ?? {})]).flatMap(({ lever }) => (lever === undefined ? [] : typeof lever === 'string' ? [lever] : Object.values(lever)))]
+  }
+  expect(levers('dispatch/fire-engine').toSorted()).toEqual(['brake', 'go', 'turn'])
+  for (const name of ['dispatch/air-ambulance', 'dispatch/helicopter', 'dispatch/hospital']) expect([name, levers(name)]).toEqual([name, []])
   expect(await act('/air', 'steer', { go: 1 }, '/air/crew')).toMatchObject({ done: false })
   expect(await act('/truck', 'steer', { go: 1 }, '/truck/crew')).toMatchObject({ done: false, why: expect.stringContaining('not steered by hand') })
 })
