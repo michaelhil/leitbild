@@ -46,6 +46,7 @@
 <style>
   main { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--container-background-color); color: var(--element-active-color); font: 14px/1.4 var(--font-family-main); }
   main > div { flex: 1; min-height: 0; overflow: auto; } p { margin: 0; padding: 8px 12px; }
-  .both { display: grid; grid-template: minmax(0, 1fr) / minmax(200px, auto) minmax(0, 1fr); gap: 16px; } .old { opacity: 0.45; }
+  /* The numbers take what they need, but never so much that the drawing is no longer read: a long line of limits goes on below. */
+  .both { display: grid; grid-template: minmax(0, 1fr) / fit-content(36%) minmax(0, 1fr); gap: 16px; } .old { opacity: 0.45; }
   @media (max-width: 700px) { .both { grid-template: auto minmax(240px, 1fr) / minmax(0, 1fr); } }
 </style>
