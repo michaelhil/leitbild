@@ -120,7 +120,9 @@ Signing in is off until the owner says otherwise. To switch it on: the two lines
 `https://<the site>/letting-in/back/google`, exactly so. Then press "Sign in" at the top of the list: where something is wrong with it, that page
 and the log of the Host say so, and visitors come as before. To switch it off: take the lines out and restart. Whoever signed in stays so
 until they sign out. The people lie in `/var/lib/leitbild/host/people.sqlite`, a copy of each day in `copies/` beside it, on the same
-disk. `src/letting-in/look-after-people.ts` lists them, stops one, and brings a copy back.
+disk. `src/letting-in/look-after-people.ts` lists them, stops one, and brings a copy back. It also says who looks after the
+site, for good or until a time (`administers <name> [until <time>]`, `administers-no-more <name>`): they see everything on the server on the page `?everything`,
+without what is in it, lay it in the bin, and without a time set the limits too, which are then written into `limits.json`. Nobody does until it is said here.
 
 Once somebody has signed in, no release from before signing in is to be put back: it knows nothing of the file, so every cookie
 from before an account was made counts again, also that of an account that was stopped or deleted.
