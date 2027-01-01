@@ -5183,3 +5183,21 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **What:** the page of every driven machine draws a coarser picture where fewer than 28 a second come, and a plainer yard where no graphics card draws. A line says so, its button gives the full picture,
   and the same choice stands in the panel ([how finely the driving page draws](50-implementation/driving-picture.md)). The golf cart's grass and path read their tiles fewer times without a card.
 - **Files:** new `viewer/src/drive-pace.ts` with its test; `drive-stage.ts`, `component-run.ts`, `component-drive.ts`, `drive-look.ts`, `drive-course.ts`, `drive.css` in `viewer/src`; `tools/component-drive-check.ts` looks that the line covers nothing.
+
+## 2026-12-31 — The panel's row on the picture is there from the start
+
+- **Why:** the row "Where the picture is slow" came into the panel only once the 3D stage stood. The whole check of 4de480149 failed at "component links" by it: that test compares the panel by address and by click,
+  and met it now with the row and now without.
+- **What:** the choice and its row are a file of their own (`viewer/src/drive-picture.ts`), made with the panel; the stage listens to it. The row's place moved from `drive.css` to `component.css`, which is there first.
+
+## 2026-12-31 · The 3D picture in a scenario's page is let in at leitbild.ai too
+
+- **Asked at two addresses, by name** (on a branch; its tests, the types and the short check passed on 31 December, not seen yet): `askedAt` in `worlds/norway/public.json`. In a frame the page of a session asks the page round it who the
+  person is, and did so at leitbild.app alone; on a page opened at leitbild.ai it got no answer and was not let in. The owner decided on 31 December that leitbild.ai becomes the
+  one address and leitbild.app leads there. The messages and the map still go to leitbild.app, which goes on answering them. This must be live before Leitbild's redirect.
+
+## 2026-12-31 · A type somebody kept is drawn for everybody in the session
+
+- **Asked for through the session** (on a branch; its tests, the types and the short check passed on 31 December, not seen yet): `worlds/norway/session/line.ts`. The page asks for the definition of every component it sees.
+  One that somebody kept for fewer was refused to the others in the session, and the component was missing from their picture. Leitbild's own pages ask through the
+  session since `becc4cea8`; this page now does the same. It must not go live before a release of Leitbild that has that commit: an earlier server refuses the message.

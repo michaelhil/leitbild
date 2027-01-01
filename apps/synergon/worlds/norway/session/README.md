@@ -64,7 +64,8 @@ ground, houses and ways of getting about, and nothing of the places' own program
 and shows nothing. With `&framed` it is the page for another page's frame (`in-frame.ts`): a pane beside that page's own view. Its bar then holds
 the session's own way of getting about alone, with nobody else to be (no Walk, Drive, Fly) and no other place to go to, and the name of the
 place is left out. What the pane shows comes from the session. **The agent in the frame is the person at the page round it:** where the sessions lie on
-another site than this page, it asks the page right round it, at that site alone, for a proof of that person (`{ asks: "proof" }`, answered
+another site than this page, it asks the page right round it, at that site's own addresses alone (`askedAt` in `../public.json`: leitbild.ai and
+leitbild.app, by name), for a proof of that person (`{ asks: "proof" }`, answered
 with `{ proof, name, until }`; the Host's scenario page gives one to a frame it holds), keeps it in the page alone and never in the browser's
 store, and asks anew before it ends and when it is refused. So it takes the very role the person holds, a cab for one too. With no answer it
 says so and is let in by nobody: it never comes as another visitor. And it never gives a role back (`leave`), since the role is the person's
@@ -160,6 +161,9 @@ whole edition as soon as the server of the sessions is given that folder.
   of a unit that is. A sort it does not name is its parent's.
 - **One that flies is drawn as high as its place says.** A component whose visual follows no tilt is laid on the ground under the middle of its size;
   where its place tells `up`, it is drawn so many metres above that, level (`shapes.ts`). Nothing is taken for flying by its kind.
+- **A type somebody kept is asked for through the session.** The server shows what was kept for fewer (`agent/…`) only to those it was kept for, and to whoever
+  is in a session that has it. So `line.ts` names the session with such a question, and with no other. Leitbild's server knows that since `becc4cea8`; an earlier
+  one refuses the whole message, so this page goes live only after a release of Leitbild with that commit in it.
 - **A session that stands is drawn too.** The visuals of a definition are asked for when a component of it is first told. In a session whose time
   stands the one answer comes before them and none follows: when they come, the page reads what the look holds again, for the same moment
   (`words.ts`, `way.ts`: `hear(true)`), and tells nothing new of the time.

@@ -2,5 +2,6 @@
  "facts": "/maps/norway-20261219T014252Z",
  "heights": "https://tiles.mapterhorn.com",
  "map": "https://leitbild.app/map/style.json",
- "sessions": "https://leitbild.app"
+ "sessions": "https://leitbild.app",
+ "askedAt": ["https://leitbild.ai", "https://leitbild.app"]
 }

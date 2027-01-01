@@ -93,6 +93,7 @@ export class Line {
   /** The one socket for requests that stay open. It stays until `close`, so that a hand's next move waits for no way to be opened. */
   private requests?: { socket: WebSocket; waits: ((a: Answer) => void)[]; held: Set<{ begins(): void; lost(why: string): void }> };
   private readonly known = new Map<string, Promise<Visuals | undefined>>(); private readonly defined = new Map<string, Promise<Defined | undefined>>();
+  /** The session this page is in. */ private through: string | undefined;
   /** The proof of who the agent is, where the answer to the letting in gave one: a page of another site than the Host holds it itself and sends it with
    *  every message. A page of the Host's own site is given none: its browser holds it and adds it by itself. */
   private proof: string | undefined;
@@ -133,14 +134,15 @@ export class Line {
     catch (e) { return { done: false, because: "server", why: `The server of the sessions was not reached: ${(e as Error).message}`, instead: "Try again when it can be reached." }; }
   }
   start(scenario: string) { return this.send({ do: "start", scenario }); }
-  /** The roles of a session, and who may take each. */
-  roles(session: string) { return this.send({ do: "look", session }); }
+  /** The roles of a session, and who may take each: with this the page goes into it, and what was refused before may be seen from in there. */
+  roles(session: string) { if (this.through !== session) { this.through = session; this.known.clear(); this.defined.clear(); } return this.send({ do: "look", session }); }
   /** An action the session itself carries out (take, leave), with no role, or one of a component from a role; carried out once however often it is sent. */
   request(session: string, from: string | undefined, component: string, action: string, sent?: Named<Data>): Promise<Answer> { if (this.around && from === undefined && action === "leave") return Promise.resolve({ done: true } as Answer); return this.send({ do: "request", session, component, action, once: newName(), ...(from === undefined ? {} : { from }), ...(sent ? { with: sent } : {}) }); }
-  /** A definition as a look at it tells it, as far as this page reads it. Nothing: not there, or not for this agent. */
+  /** A definition as a look at it tells it, as far as this page reads it. Nothing: not there, or not for this agent. What somebody kept for fewer is seen
+   *  through the session it is in, so that session is named with it, as packages/view does; a server before becc4cea8 refuses a message that names it. */
   private definition(name: string): Promise<Defined | undefined> {
     let has = this.defined.get(name); if (has) return has;
-    has = this.send({ do: "look at definitions", name }).then((a) => { const d = a.done && typeof a.seen === "object" && a.seen !== null && !Array.isArray(a.seen) ? a.seen as Defined : undefined; if (!d && a.because === "server") this.defined.delete(name); return d; });
+    has = this.send({ do: "look at definitions", name, ...(this.through !== undefined && name.startsWith("agent/") ? { session: this.through } : {}) }).then((a) => { const d = a.done && typeof a.seen === "object" && a.seen !== null && !Array.isArray(a.seen) ? a.seen as Defined : undefined; if (!d && a.because === "server") this.defined.delete(name); return d; });
     this.defined.set(name, has); return has;
   }
   /** The visuals of a definition with those of every definition it is of (`visualsOver`). Nothing: not there, or not for this agent. */

@@ -3,7 +3,6 @@
 .cp-driven > .cp-panel { position: absolute; grid-area: 1 / 1; inset: 0 auto 0 0; width: min(380px, 100vw - 48px); z-index: 6; visibility: hidden; border: 0; box-shadow: 0 0 40px #14201a59; } .cp-driven.cp-asked > .cp-panel { visibility: visible; }
 .cp-driven .cp-brand { display: none; } .cp-driven .cp-notes { height: 104px; }
 .cp-set kbd { font: 600 10px/1 inherit; font-family: inherit; min-width: 14px; padding: 2px 3px; border: 1px solid #c3cdc4; border-radius: 4px; background: #fff; color: var(--rm-muted); text-align: center; margin-left: 5px; display: inline-block; }
-.cp-set > .dr-picture { grid-column: 1 / -1; }
 /* the line that says how finely the picture is drawn: under the machine's name, and on a narrow page beside it */
 .dr-pace { position: absolute; left: 10px; top: 50px; max-width: min(250px, 100% - 20px); box-sizing: border-box; padding: 6px 10px; border: 1px solid var(--edge); border-radius: 9px; background: var(--glass); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); font-size: 12px; line-height: 1.35; font-weight: 520; } .dr-pace[hidden] { display: none; }
 .dr-pace button { display: inline; padding: 3px 0; margin-left: 7px; font-weight: 640; text-decoration: underline; text-underline-offset: 2px; } .cp-asked .dr-pace { left: 390px; }

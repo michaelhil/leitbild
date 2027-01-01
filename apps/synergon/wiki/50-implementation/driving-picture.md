@@ -58,5 +58,6 @@ Not measured: a telephone, a weak graphics chip, and other processors that draw.
 | What | File |
 |---|---|
 | When it is drawn coarser or finer, what counts as no card, and the words of the line | `viewer/src/drive-pace.ts`, with its test beside it |
-| The line, the choice, and the size of the picture | `viewer/src/drive-stage.ts`, `viewer/src/drive.css` |
+| The choice, kept by the browser, and its row in the panel, which is there before the 3D stage is | `viewer/src/drive-picture.ts` |
+| The line, and the size of the picture | `viewer/src/drive-stage.ts`, `viewer/src/drive.css` |
 | The plainer yard | `Ground.plainly` and `Around.plainly` in `viewer/src/drive-look.ts`, `READS` in `viewer/src/drive-course.ts` |

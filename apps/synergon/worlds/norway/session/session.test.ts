@@ -7,6 +7,7 @@ import { national } from "../../../packages/ground/frame.ts";
 import { createMoment } from "./between.ts"; import { askAround, ASKS, givenIn, inFrame, LEFT_OUT, renewedIn, waysShown, type Asking } from "./in-frame.ts"; import { heapedIn, slidAt, slidIn } from "./carried.ts"; import { allIn, laidOver, Line, NOT_GIVEN, visualsOver, type Data, type Held, type Use, type Visuals, type Watch } from "./line.ts"; import { Words } from "./words.ts"; import { heardOf, loudAt, MOST as HEARD_AT_ONCE, readsAt } from "./hearing.ts"; import { flatOf, northAt, placeOf, saysAt } from "./place.ts"; import { actionOf, askedOf, bodyOf, differs, jointed, offeredOf, handsOf, shining, isBody, momentOf, nearOf, posed, roadsOf, shownOf, sightOf, trackOf, type Shown, lyingIn, WATER, withNear, soundOf } from "./visual.ts"; import { nextOf, bodied, HIGHEST, overlooking } from "./along.ts"; import { behind, framedSight, wantsMore } from "./on-line.ts"; import { placed } from "./words.ts"; import { sightIn } from "../bodies.ts"; import { Course, courseIn } from "../course.ts";
 
 const CAR: Visuals = { "3d": { size: [4.5, 1.8, 1.5], colour: "#1f6f8b", steps: .1, action: "steer", shows: { length: "length", label: "label", speed: "speed" } }, map: { symbol: "car" } };
+const CAR_KEPT_OF = { visuals: CAR };
 
 test("an answer says what differs: variables by name, a component that went as null", () => {
   const first: Use = { of: "traffic/roads", contains: { a: { of: "traffic/car", variables: { speed: 3, heading: 10 } }, b: { of: "traffic/car", variables: { speed: 1 } } } };
@@ -297,19 +298,23 @@ test("in another page's frame the page offers the session's own way alone, and t
   expect(LEFT_OUT).toContain("#here"); expect(readFileSync(new URL("../page.html", import.meta.url), "utf8")).toContain('<div id="here"');
 });
 
-test("in a frame the page asks the page right round it who the person is, and reads the answer of that page and that site alone", async () => {
-  const site = "https://host.test", proof = { proof: "p1", name: "visitor-7", until: 2_000_000 };
+test("in a frame the page asks the page right round it who the person is, and reads the answer of that page at the addresses it is told alone", async () => {
+  const site = "https://host.test", sites = ["https://host-two.test", site], proof = { proof: "p1", name: "visitor-7", until: 2_000_000 };
   const made = () => { const parent = { posted: [] as [unknown, string][], postMessage(m: unknown, to: string) { this.posted.push([m, to]); } }; let hears: ((e: { source: unknown; origin: string; data: unknown }) => void) | undefined, late: (() => void) | undefined, waits = 0;
     const w: Asking = { parent, addEventListener: (_n, h) => { hears = h; }, removeEventListener: (_n, h) => { if (hears === h) hears = undefined; }, setTimeout: (does, ms) => { late = does; waits = ms; return 0; } };
     return { w, parent, tell: (e: { source: unknown; origin: string; data: unknown }) => hears?.(e), late: () => late?.(), waits: () => waits, listens: () => hears !== undefined }; };
   // asked of that site alone, with the model's words; the answer of the page round it at that site is taken, and nobody listens after
-  const a = made(), first = askAround(a.w, site); expect(a.parent.posted).toEqual([[ASKS, site]]); expect(ASKS).toEqual({ asks: "proof" }); expect(a.waits()).toBe(5000);
+  const a = made(), first = askAround(a.w, sites); expect(a.parent.posted).toEqual(sites.map((at) => [ASKS, at])); expect(ASKS).toEqual({ asks: "proof" }); expect(a.waits()).toBe(5000);
   a.tell({ source: {}, origin: site, data: proof }); a.tell({ source: a.parent, origin: "https://other.test", data: proof }); a.tell({ source: a.parent, origin: site, data: { proof: "p1" } }); expect(a.listens()).toBe(true);
   a.tell({ source: a.parent, origin: site, data: { ...proof, more: 1 } }); expect(await first).toEqual(proof); expect(a.listens()).toBe(false);
+  // at either address it is asked and answered; a third one is not asked, and what it says is not read, nor what only begins or ends like one of the two
+  for (const at of sites) { const c = made(), of = askAround(c.w, sites); for (const other of ["https://third.test", site + ".evil.test", "https://evil-host.test", "http://host.test", "null", ""]) c.tell({ source: c.parent, origin: other, data: { ...proof, name: "somebody else" } });
+    expect(c.parent.posted.map(([, to]) => to)).toEqual(sites); expect(c.listens()).toBe(true); c.tell({ source: c.parent, origin: at, data: proof }); expect(await of).toEqual(proof); expect(c.listens()).toBe(false); }
+  const third = made(), refused = askAround(third.w, sites); third.tell({ source: third.parent, origin: "https://third.test", data: proof }); third.late(); expect(await refused).toBeUndefined();
   // no answer in time: nothing, and the page says so and does not come in as another visitor (./line.ts)
-  const b = made(), none = askAround(b.w, site); b.late(); expect(await none).toBeUndefined(); expect(b.listens()).toBe(false);
+  const b = made(), none = askAround(b.w, sites); b.late(); expect(await none).toBeUndefined(); expect(b.listens()).toBe(false);
   // a page round it that cannot be posted to
-  expect(await askAround({ ...made().w, parent: { postMessage() { throw new Error("no"); } } }, site)).toBeUndefined();
+  expect(await askAround({ ...made().w, parent: { postMessage() { throw new Error("no"); } } }, sites)).toBeUndefined();
   for (const no of [undefined, null, 7, "p", {}, { proof: "p", name: "n" }, { proof: 1, name: "n", until: 2 }]) expect(givenIn(no)).toBeUndefined();
   // renewed at three quarters of its day, never sooner than in a minute or later than in eighteen hours
   expect(renewedIn(24 * 3600_000, 0)).toBe(18 * 3600); expect(renewedIn(4000_000, 0)).toBe(3000); expect(renewedIn(10_000, 0)).toBe(60); expect(renewedIn(0, 5000)).toBe(60);
@@ -335,6 +340,26 @@ test("in a frame the agent is the person at the page round it: the proof is held
   } finally { Object.assign(g, had); }
 });
 
+test("a type somebody kept for fewer is asked for through the session it is in, and what is for all is not", async () => {
+  const asked: Record<string, unknown>[] = [], g = globalThis as unknown as Record<string, unknown>, had = { fetch: g.fetch, location: g.location };
+  g.location = { href: "https://host.test/worlds/norway/session.html", origin: "https://host.test" };
+  // a server that lets the kept type be seen only through the session "s", as the session server does for whoever may come in there
+  const held: Record<string, unknown> = { "agent/one/red car#1": { of: "traffic/car#1", visuals: { map: { symbol: "red" } } }, "traffic/car#1": CAR_KEPT_OF };
+  g.fetch = async (_url: string, how: { body?: string }) => { const m = JSON.parse(how.body ?? "{}") as Record<string, unknown>, name = String(m.name); if (m.do !== "look at definitions") return new Response(JSON.stringify({ done: true, seen: [] }));
+    asked.push(m); return new Response(JSON.stringify(name.startsWith("agent/") && m.session !== "s" ? { done: false, because: "name", why: "There is no such definition for you." } : { done: true, seen: held[name] })); };
+  try {
+    const line = new Line("https://host.test/messages", "https://host.test/letting-in"), kept = "agent/one/red car#1";
+    // in no session yet, and then in another one than the type is in: refused, and not asked for twice
+    expect(await line.visuals(kept)).toBeUndefined(); await line.roles("other"); expect(await line.visuals(kept)).toBeUndefined(); expect(await line.visuals(kept)).toBeUndefined();
+    expect(asked).toEqual([{ do: "look at definitions", name: kept }, { do: "look at definitions", name: kept, session: "other" }]);
+    // in the session it is in: seen, over the visuals of what it is of; the refusals of before are forgotten, and what is for all names no session
+    await line.roles("s"); asked.length = 0; expect(await line.visuals(kept)).toEqual({ ...CAR_KEPT_OF.visuals, map: { symbol: "red" } });
+    expect(asked).toEqual([{ do: "look at definitions", name: kept, session: "s" }, { do: "look at definitions", name: "traffic/car#1" }]);
+    // looked at again from the same session: nothing is asked for anew
+    await line.roles("s"); await line.visuals(kept); await line.actions(kept); expect(asked).toHaveLength(2);
+  } finally { Object.assign(g, had); }
+});
+
 test("the next one to go along with: those with a body of their own first, then the plain ones, each by name", () => {
   const all = [{ name: "/roads/car 7" }, { name: "/exercise/air-ambulance/air-1" }, { name: "/exercise/police/patrol-1", body: "patrol-car" }, { name: "/exercise/ambulance/amb-1", body: "ambulance" }], names = all.map((s) => s.name), first = bodied(all);
   expect([...first].sort()).toEqual(["/exercise/ambulance/amb-1", "/exercise/police/patrol-1"]);
@@ -350,7 +375,7 @@ test("the next one to go along with: those with a body of their own first, then 
 });
 
 test("what a release tells the page of its files is handed on whole, without the site of the sessions", () => {
-  const told = { facts: "/maps/n", heights: "https://h.test", builder: "b.js", sets: { "halden-harbour.json": "halden-harbour.eca55c43eb.json" }, later: 7, sessions: "https://host.test" };
+  const told = { facts: "/maps/n", heights: "https://h.test", builder: "b.js", sets: { "halden-harbour.json": "halden-harbour.eca55c43eb.json" }, later: 7, sessions: "https://host.test", askedAt: ["https://host.test"] };
   expect(handedOn(told, 12, ["p"])).toEqual({ facts: "/maps/n", heights: "https://h.test", builder: "b.js", sets: { "halden-harbour.json": "halden-harbour.eca55c43eb.json" }, later: 7, level: 12, places: ["p"], told: false });
 });
 

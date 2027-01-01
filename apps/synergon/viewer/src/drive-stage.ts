@@ -9,10 +9,11 @@ import { Yard } from "./component-drive.ts";
 import type { Lesson } from "./component-lesson.ts";
 import { openBar } from "../../packages/bar/bar.ts";
 import { clock, known } from "../../packages/bar/words.ts";
-import { button, h, store, stored } from "../../packages/bar/dom.ts";
+import { button, h } from "../../packages/bar/dom.ts";
 import { EASY, easyPad, simply } from "../../packages/bar/input.ts";
 import css from "./drive.css" with { type: "text" };
 import { byProcessor, drawer, Pace, paceLine } from "./drive-pace.ts";
+import type { Picture } from "./drive-picture.ts";
 import { driveSound } from "./drive-sound.ts";
 import { PAD_STRANGE } from "../../packages/bar/gamepad.ts";
 import { disposeRoomAsset, loadRoomAsset, PlacedAsset } from "./room-assets-renderer.ts";
@@ -20,8 +21,6 @@ import { icon } from "../../packages/bar/icons.ts";
 
 /** At most so many points in a picture: a screen with fine pixels gets no more. */
 const POINTS = 2.4e6, RISE = 14, OVER = 42;
-/** Under which name this browser keeps whether the picture may be drawn coarser by itself, for every machine. */
-const PICTURE = { key: "synergon.drive.picture", full: "full", itself: "by-itself" } as const;
 /** Three names that a machine uses which can act by itself, whatever it is: the setting that says who has it, the reading that says in how many seconds it acts, and the setting,
  *  and its position, that says nothing comes from it any more. They are known here because they stand above all else it tells; with one that has none of them all is as if this were not here. */
 const ITSELF = { who: "flying", acts: "acts-in", link: "link", lost: "lost" } as const;
@@ -31,11 +30,10 @@ export interface Drive {
   /** Reads the hands, and gives their will to the run before it goes on by `real` seconds. */ steer(real: number, playing: boolean): void;
   /** The picture and the levers, if there is anything new. `playing`: the run goes on. */ show(real: number, playing: boolean): void;
   /** The run goes on, or waits; another has begun; a setting has changed. */ begun(on: boolean): void; begin(): void; changed(): void;
-  /** The row for the panel: whether the picture may be drawn coarser by itself. */ readonly picture: HTMLElement;
   stop(): void;
 }
 /** What it needs of the page. `lesson`: what is learned here; the line above tells its steps. `bar`, `again`: the page's own buttons, which stand in the overlay: to go on and wait, to start again. `joints`: which reading moves which joint, as the component's card says; `turns`: which reading, in revolutions a minute, turns which nodes of the model. */
-export interface Asks { stage: HTMLElement; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; /** The box it carries, if it carries any. */ box?: Promise<BoxModel | undefined> | undefined; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; turns: readonly { by: string; nodes: readonly string[] }[]; eye?: string; lesson?: Lesson; /** the settings it began with */ usual(): Settings; /** from where it began, once more */ anew(): void; run(): Run; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: string | undefined): void }
+export interface Asks { stage: HTMLElement; /** whether the picture may be drawn coarser by itself, and its row in the panel */ picture: Picture; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; /** The box it carries, if it carries any. */ box?: Promise<BoxModel | undefined> | undefined; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; turns: readonly { by: string; nodes: readonly string[] }[]; eye?: string; lesson?: Lesson; /** the settings it began with */ usual(): Settings; /** from where it began, once more */ anew(): void; run(): Run; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: string | undefined): void }
 
 export async function openDrive(o: Asks): Promise<Drive> {
   // a lesson teaches the real levers: there the simple way is not there at all, unless the lesson is driven by it
@@ -76,18 +74,16 @@ export async function openDrive(o: Asks): Promise<Drive> {
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (yard.eye === OUTSIDE) { const [least, most] = yard.range; yard.round.away = Math.min(most, Math.max(least, yard.round.away * Math.exp(e.deltaY * .0012))); fresh = true; } }, { passive: false });
 
   // ---- how finely it is drawn: by itself coarser where it is slow, and plainer where no graphics card draws; or in full, however slow. A line under its name says so, with a button for the other
-  const card = !byProcessor(drawer(renderer.getContext())), pace = new Pace(stored(PICTURE.key) !== PICTURE.full), slowly = h("span"), other = button("", () => choosePace(!pace.on)), told = h("div", "dr-pace", slowly, other); told.hidden = true; about.after(told); /* as on the bar: Space stays the brake's */ told.onmousedown = (e) => e.preventDefault(); let drawnAt = 0;
-  const ways = ([[true, "Coarser"], [false, "In full"]] as const).map(([on, label]) => { const b = button(label, () => choosePace(on)); b.setAttribute("aria-label", `Where the picture is slow: ${label}`); return { on, b }; }), picture = h("div", "dr-picture", h("span", null, "Where the picture is slow"), h("span", "cp-ways", ...ways.map(({ b }) => b)));
+  const card = !byProcessor(drawer(renderer.getContext())), pace = new Pace(o.picture.on), slowly = h("span"), other = button("", () => o.picture.let(!pace.on)), told = h("div", "dr-pace", slowly, other); told.hidden = true; about.after(told); /* as on the bar: Space stays the brake's */ told.onmousedown = (e) => e.preventDefault(); let drawnAt = 0;
   const size = () => { renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(POINTS / (wide * high))) * pace.side); renderer.setSize(wide, high, false); fresh = true; };
-  const tellPace = () => { const line = paceLine({ card, on: pace.on, side: pace.side, slow: pace.slow, late: pace.late }); told.hidden = !line; slowly.textContent = line?.says ?? ""; other.textContent = line?.button ?? ""; root.style.setProperty("--dr-named", `${about.offsetWidth}px`); for (const { on, b } of ways) b.setAttribute("aria-pressed", String(on === pace.on)); };
-  const choosePace = (on: boolean) => { if (on === pace.on) return; pace.let(on); store(PICTURE.key, on ? PICTURE.itself : PICTURE.full); yard.plainly(on && !card); size(); tellPace(); }; yard.plainly(pace.on && !card);
+  const tellPace = () => { const line = paceLine({ card, on: pace.on, side: pace.side, slow: pace.slow, late: pace.late }); told.hidden = !line; slowly.textContent = line?.says ?? ""; other.textContent = line?.button ?? ""; root.style.setProperty("--dr-named", `${about.offsetWidth}px`); };
+  o.picture.heard = (on) => { pace.let(on); yard.plainly(on && !card); size(); tellPace(); }; yard.plainly(pace.on && !card);
   /** Counts the pictures of a drive, one after the other. */ const counts = (playing: boolean) => { const now = performance.now(), gap = now - drawnAt; drawnAt = now; if (!playing || document.hidden) { pace.rest(); return; } const side = pace.side; if (!pace.took(gap)) return; if (pace.side !== side) size(); tellPace(); };
 
   const watch = new ResizeObserver(() => { const { width, height } = o.stage.getBoundingClientRect(), w = Math.max(1, Math.round(width)), t = Math.max(1, Math.round(height)); if (w !== wide || t !== high) pace.anew(); wide = w; high = t; size(); bar.size(wide, high); tellPace(); }); o.stage.prepend(root); watch.observe(o.stage);
   const { width, height } = o.stage.getBoundingClientRect(); wide = width; high = height; bar.size(wide, high); look((views.find((v) => v.id === o.eye) ?? views[0]!).id); changed(); bar.begun(false); bar.ready();
   (window as unknown as { __drive: unknown }).__drive = { yard, renderer, input, pace, get run() { return o.run(); }, again() { fresh = true; } };      // for tools that look at it
   return {
-    picture,
     steer(real, playing) { const now = bar.step(real, playing); if (playing) { o.run().steer?.(now); passed += real; } },
     begun(on) { fresh = true; bar.begun(on); },
     show(real, playing) {
