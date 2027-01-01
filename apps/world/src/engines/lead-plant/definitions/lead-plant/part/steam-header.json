@@ -12,7 +12,9 @@
     "drain-flow": { "means": "Drains of the steam line.", "sort": "number", "unit": "kg/s" },
     "minutes-to-steam-valve": { "means": "Minutes until the steam valve is free and shut; 0: nobody is at it.", "sort": "number", "unit": "min" }
   },
-  "actions": { "press free steam valve": { "means": "Have the steam valve that does not shut freed, and shut by hand: press the button." } },
+  "actions": {
+    "press free steam valve": { "label": "Have the stuck steam valve shut by hand", "means": "Have the steam valve that does not shut freed, and shut by hand: a button, pressed once." }
+  },
   "visuals": {
     "text": {
       "shows": {

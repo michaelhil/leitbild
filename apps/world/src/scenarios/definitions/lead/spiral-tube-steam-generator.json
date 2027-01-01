@@ -427,9 +427,9 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Lead-heated steam generator" },
-    "feedwater": { "means": "Feedwater comes with: hot (340 °C), cold (170 °C).", "sort": "text", "one of": ["hot", "cold"] },
-    "valve": { "means": "Feedwater valve: open, shut.", "sort": "text", "one of": ["open", "shut"] },
-    "load": { "means": "Power: full, half.", "sort": "text", "one of": ["full", "half"] }
+    "feedwater": { "label": "Feedwater comes with", "means": "What it is set to.", "sort": "text", "one of": ["hot", "cold"], "says": ["340 °C", "170 °C"] },
+    "valve": { "label": "Feedwater valve", "means": "What it is set to.", "sort": "text", "one of": ["open", "shut"] },
+    "load": { "label": "Power", "means": "What it is set to.", "sort": "text", "one of": ["full", "half"] }
   },
   "variables": {
     "coldest": { "means": "Coldest tube (calculated)", "sort": "number", "unit": "K" },

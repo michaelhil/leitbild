@@ -433,8 +433,8 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Feedwater heater with live steam" },
-    "valve": { "means": "Steam valve: works, lost (Shut).", "sort": "text", "one of": ["works", "lost"] },
-    "load": { "means": "Power: full, half, off (Half and turbine off).", "sort": "text", "one of": ["full", "half", "off"] }
+    "valve": { "label": "Steam valve", "means": "What it is set to.", "sort": "text", "one of": ["works", "lost"], "says": ["Works", "Shut"] },
+    "load": { "label": "Power", "means": "What it is set to.", "sort": "text", "one of": ["full", "half", "off"], "says": ["Full", "Half", "Half and turbine off"] }
   },
   "variables": {
     "out": { "means": "Water behind the heater", "sort": "number", "unit": "K" },

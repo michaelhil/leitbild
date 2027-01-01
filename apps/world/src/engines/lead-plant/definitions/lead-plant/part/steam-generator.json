@@ -31,7 +31,8 @@
   },
   "actions": {
     "set isolate": {
-      "means": "Isolate: \"Isolated\" or \"In service\".",
+      "label": "Steam generator",
+      "means": "Isolate: a switch with two positions.",
       "with": {
         "to": { "means": "Which of the two.", "sort": "text", "one of": ["Isolated", "In service"] },
         "sure": {

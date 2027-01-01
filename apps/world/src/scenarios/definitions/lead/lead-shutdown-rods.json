@@ -295,9 +295,9 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Shutdown rods in lead" },
-    "order": { "means": "Magnets: hold, go (Let go).", "sort": "text", "one of": ["hold", "go"] },
-    "missing": { "means": "What is missing: nothing, tungsten, spring.", "sort": "text", "one of": ["nothing", "tungsten", "spring"] },
-    "pumps": { "means": "Pumps: run (Full), low (20 %), off.", "sort": "text", "one of": ["run", "low", "off"] }
+    "order": { "label": "Magnets", "means": "What it is set to.", "sort": "text", "one of": ["hold", "go"], "says": ["Hold", "Let go"] },
+    "missing": { "label": "What is missing", "means": "What it is set to.", "sort": "text", "one of": ["nothing", "tungsten", "spring"] },
+    "pumps": { "means": "What it is set to.", "sort": "text", "one of": ["run", "low", "off"], "says": ["Full", "20 %", "Off"] }
   },
   "variables": {
     "heavy": { "means": "Heavy rod: how far in", "sort": "number", "unit": "mm" },

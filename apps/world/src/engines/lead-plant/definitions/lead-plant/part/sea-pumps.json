@@ -11,7 +11,7 @@
     "b-stands": { "means": "Sea pump B stands.", "sort": "true or false" },
     "minutes-to-pump": { "means": "Minutes until the sea pump runs again; 0: nobody is at it.", "sort": "number", "unit": "min" }
   },
-  "actions": { "press mend pump": { "means": "Have the sea pump that stands mended: press the button." } },
+  "actions": { "press mend pump": { "label": "Have the sea pump that stands mended", "means": "A button, pressed once." } },
   "visuals": {
     "text": {
       "shows": {

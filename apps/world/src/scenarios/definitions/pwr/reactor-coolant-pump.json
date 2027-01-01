@@ -326,11 +326,11 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Reactor coolant pump" },
-    "motor": { "means": "Motor: on, off.", "sort": "text", "one of": ["on", "off"] },
-    "lift": { "means": "Oil lift: on, off.", "sort": "text", "one of": ["on", "off"] },
-    "injected": { "means": "Injected water: on, off.", "sort": "text", "one of": ["on", "off"] },
-    "cooling": { "means": "Cooling water: on, off.", "sort": "text", "one of": ["on", "off"] },
-    "supply": { "means": "Power supply: normal, low (80 %), none.", "sort": "text", "one of": ["normal", "low", "none"] }
+    "motor": { "means": "What it is set to.", "sort": "text", "one of": ["on", "off"] },
+    "lift": { "label": "Oil lift", "means": "What it is set to.", "sort": "text", "one of": ["on", "off"] },
+    "injected": { "label": "Injected water", "means": "What it is set to.", "sort": "text", "one of": ["on", "off"] },
+    "cooling": { "label": "Cooling water", "means": "What it is set to.", "sort": "text", "one of": ["on", "off"] },
+    "supply": { "label": "Power supply", "means": "What it is set to.", "sort": "text", "one of": ["normal", "low", "none"], "says": ["Normal", "80 %", "None"] }
   },
   "variables": {
     "speed": { "means": "Speed", "sort": "number", "unit": "rpm" },

@@ -12,7 +12,8 @@
   },
   "actions": {
     "set draw": {
-      "means": "Shutdown rods drawn out: \"Draw out\" or \"Hold\".",
+      "label": "Shutdown rods",
+      "means": "Shutdown rods drawn out: a switch with two positions.",
       "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Draw out", "Hold"] } }
     }
   },

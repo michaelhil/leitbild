@@ -19,12 +19,14 @@
   },
   "actions": {
     "press trip": {
-      "means": "Turbine trip: press the button.",
+      "label": "Turbine trip",
+      "means": "A button, pressed once.",
       "loses": "What the turbine gives is gone at once, and a reactor that is on runs back to half power. The trip is to be reset, and the turbine to run up again, before it gives anything."
     },
     "set load demand": {
-      "means": "Load asked for, between 5 and 57.8 MW. Full load is 57.8 MW at the generator. The least is 5 MW.",
-      "with": { "to": { "means": "Load asked for.", "sort": "number", "unit": "MW" } }
+      "label": "Load asked for",
+      "means": "Between 5 and 57.8 MW. Full load is 57.8 MW at the generator. The least is 5 MW.",
+      "with": { "to": { "means": "Load asked for.", "sort": "number", "unit": "MW", "step": 0.1 } }
     }
   },
   "visuals": {

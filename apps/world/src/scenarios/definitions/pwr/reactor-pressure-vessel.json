@@ -249,8 +249,14 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Reactor vessel" },
-    "rods as set": { "means": "Control rods: out, in (Fall in).", "sort": "text", "one of": ["out", "in"] },
-    "water": { "means": "Water sent in: 0 (None), 5 (5 kg/s), 10 (10 kg/s), 20 (20 kg/s), 40 (40 kg/s).", "sort": "text", "one of": ["0", "5", "10", "20", "40"] }
+    "rods as set": { "label": "Control rods", "means": "What it is set to.", "sort": "text", "one of": ["out", "in"], "says": ["Out", "Fall in"] },
+    "water": {
+      "label": "Water sent in",
+      "means": "What it is set to.",
+      "sort": "text",
+      "one of": ["0", "5", "10", "20", "40"],
+      "says": ["None", "5 kg/s", "10 kg/s", "20 kg/s", "40 kg/s"]
+    }
   },
   "variables": {
     "heat": { "means": "Heat made in the fuel", "sort": "number", "unit": "MW" },

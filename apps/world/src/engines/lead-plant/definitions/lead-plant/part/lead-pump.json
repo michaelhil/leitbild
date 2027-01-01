@@ -15,8 +15,16 @@
     "speed-demand": { "means": "Speed asked for.", "sort": "number", "unit": "%" }
   },
   "actions": {
-    "set run": { "means": "Run: \"Run\" or \"Stop\".", "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Run", "Stop"] } } },
-    "set speed demand": { "means": "Speed asked for, between 0 and 100 %.", "with": { "to": { "means": "Speed asked for.", "sort": "number", "unit": "%" } } }
+    "set run": {
+      "label": "Lead pump",
+      "means": "Run: a switch with two positions.",
+      "with": { "to": { "means": "Which of the two.", "sort": "text", "one of": ["Run", "Stop"] } }
+    },
+    "set speed demand": {
+      "label": "Speed of lead pump",
+      "means": "Speed asked for: between 0 and 100 %.",
+      "with": { "to": { "means": "Speed asked for.", "sort": "number", "unit": "%", "step": 1 } }
+    }
   },
   "visuals": {
     "text": {

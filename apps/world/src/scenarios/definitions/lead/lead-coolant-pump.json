@@ -377,9 +377,9 @@
   },
   "parameters": {
     "label": { "means": "What it is called where it is shown.", "is": "Lead pump" },
-    "pump": { "means": "This pump: runs, stopped (No power).", "sort": "text", "one of": ["runs", "stopped"] },
-    "clutch": { "means": "One-way clutch: sound (Whole), broken.", "sort": "text", "one of": ["sound", "broken"] },
-    "others as set": { "means": "The other seven: run, one (One stops), all (All stop).", "sort": "text", "one of": ["run", "one", "all"] }
+    "pump": { "label": "This pump", "means": "What it is set to.", "sort": "text", "one of": ["runs", "stopped"], "says": ["Runs", "No power"] },
+    "clutch": { "label": "One-way clutch", "means": "What it is set to.", "sort": "text", "one of": ["sound", "broken"], "says": ["Whole", "Broken"] },
+    "others as set": { "label": "The other seven", "means": "What it is set to.", "sort": "text", "one of": ["run", "one", "all"], "says": ["Run", "One stops", "All stop"] }
   },
   "variables": {
     "mine": { "means": "Lead through this pump", "sort": "number", "unit": "%" },
