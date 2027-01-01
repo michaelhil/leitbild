@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { existsSync } from 'node:fs'
 import {
-  CREDIT_LINK, CREDIT_TEXT, DEMO_KEYS, FACTS, FOOTER_NOTE, HERO_IMAGE_WIDTHS, HERO_SLIDES, LANDING_TITLE, LICENCE_LINK, PLAIN_LINE, TAGLINE,
+  CREDIT_LINK, CREDIT_TEXT, DEMO_KEYS, FACTS, FOOTER_NOTE, HERO_IMAGE_WIDTHS, HERO_SLIDES, LANDING_TITLE, LICENCE_LINK, NEW_FIRST_SLIDE, PLAIN_LINE, TAGLINE,
   heroLinkRoute, heroSrcset, slidesToLoad,
 } from './landing-content.ts'
 import { readModalRoute } from './modal-url.ts'
@@ -22,9 +22,11 @@ const banned: ReadonlyArray<readonly [string, RegExp]> = [
 const bannedIn = (text: string): ReadonlyArray<string> => banned.filter(([, pattern]) => pattern.test(text)).map(([name]) => name)
 const words = (text: string): number => text.trim().split(/\s+/).length
 
+// The six, and the one that stands first on the new front page.
+const EVERY_SLIDE = [...HERO_SLIDES, NEW_FIRST_SLIDE]
 const allCopy = [
   LANDING_TITLE, TAGLINE.map(part => part.text).join(''), PLAIN_LINE, ...FACTS, CREDIT_TEXT, CREDIT_LINK.label, LICENCE_LINK.label, FOOTER_NOTE,
-  ...HERO_SLIDES.flatMap(slide => [slide.eyebrow, slide.title, slide.blurb, slide.alt, slide.link.label]),
+  ...EVERY_SLIDE.flatMap(slide => [slide.eyebrow, slide.title, slide.blurb, slide.alt, slide.link.label]),
 ]
 
 describe('landing copy', () => {
@@ -68,8 +70,8 @@ describe('landing copy', () => {
 describe('hero slides', () => {
   test('six slides with unique ids, titles ≤ 40 characters and blurbs ≤ 18 words', () => {
     expect(HERO_SLIDES).toHaveLength(6)
-    expect(new Set(HERO_SLIDES.map(slide => slide.id)).size).toBe(6)
-    for (const slide of HERO_SLIDES) {
+    expect(new Set(EVERY_SLIDE.map(slide => slide.id)).size).toBe(7)
+    for (const slide of EVERY_SLIDE) {
       expect(slide.title.length).toBeLessThanOrEqual(40)
       expect({ slide: slide.id, words: words(slide.blurb) <= 18 }).toEqual({ slide: slide.id, words: true })
       expect(slide.eyebrow).not.toBe(slide.eyebrow.toUpperCase()) // mixed case in the DOM; CSS uppercases it
@@ -77,7 +79,7 @@ describe('hero slides', () => {
   })
 
   test('every image has alt text that describes it without repeating the title', () => {
-    for (const slide of HERO_SLIDES) {
+    for (const slide of EVERY_SLIDE) {
       expect(slide.alt.length).toBeGreaterThan(20)
       expect(slide.alt.length).toBeLessThanOrEqual(140)
       expect(slide.alt.toLowerCase()).not.toContain(slide.title.toLowerCase())
@@ -88,7 +90,7 @@ describe('hero slides', () => {
     expect(HERO_SLIDES.map(slide => slide.image)).toEqual([
       'hero-ask-plant', 'hero-two-futures', 'hero-generated', 'hero-fieldwork', 'hero-proposes', 'hero-inspect',
     ])
-    for (const slide of HERO_SLIDES) {
+    for (const slide of EVERY_SLIDE) {
       for (const width of HERO_IMAGE_WIDTHS) {
         expect(existsSync(new URL(`./assets/landing/${slide.image}-${width}.webp`, import.meta.url))).toBe(true)
       }
@@ -98,7 +100,7 @@ describe('hero slides', () => {
   test('each slide has one link: a featured demo by key, or a guide card', () => {
     const demoKeys = new Set<string>(Object.values(DEMO_KEYS))
     const guidePages = new Set(['start', 'world', 'plant', 'ai', 'more', 'ask'])
-    for (const slide of HERO_SLIDES) {
+    for (const slide of EVERY_SLIDE) {
       if (slide.link.kind === 'demo') {
         expect(demoKeys.has(slide.link.demo)).toBe(true)
         expect(slide.link.label).toMatch(/^Try the .+ demo$/)

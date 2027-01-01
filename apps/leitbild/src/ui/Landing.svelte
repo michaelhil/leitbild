@@ -9,9 +9,9 @@
   import Icon from './Icon.svelte'
   import Modal from './Modal.svelte'
   import Wordmark from './Wordmark.svelte'
-  import { frontHere, listWords, otherFront, pictureLead, pictureSays, plainLine } from './front-lead.ts'
+  import { frontHere, listWords, otherFront, pictureLead, pictureSays, plainLine, slidesOf } from './front-lead.ts'
   import {
-    CREDIT_LINK, CREDIT_TEXT, FACTS, FOOTER_NOTE, HERO_IMAGE_HEIGHT_960, HERO_IMAGE_SIZES, HERO_IMAGE_WIDTHS, HERO_SLIDES,
+    CREDIT_LINK, CREDIT_TEXT, FACTS, FOOTER_NOTE, HERO_IMAGE_HEIGHT_960, HERO_IMAGE_SIZES, HERO_IMAGE_WIDTHS,
     LANDING_TITLE, LICENCE_LINK, TAGLINE, heroLinkRoute, heroSrcset, slidesToLoad, type HeroSlide,
   } from './landing-content.ts'
   import { createModalUrl, isDemosModalRoute, modalRouteUrl, NO_MODAL, type ModalCloseReason, type ModalRoute } from './modal-url.ts'
@@ -20,7 +20,7 @@
   const recent = browserRecentScenes().recent()
   const modalUrl = createModalUrl(window)
   // Where the new pages come first, a link to a demo is followed, and the Host leads it to the new one; else it opens the modal here.
-  const front = frontHere(), says = listWords(front), other = otherFront(front)
+  const front = frontHere(), says = listWords(front), other = otherFront(front), slides = slidesOf(front)
   const isFollowed = (next: ModalRoute): boolean => front === 'new' && isDemosModalRoute(next)
   const popup = (next: ModalRoute): 'dialog' | undefined => (isFollowed(next) ? undefined : 'dialog')
 
@@ -44,7 +44,7 @@
   let shown = $state(new Set<number>([0]))
   let idle = $state(false)
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
-  const loaded = $derived(slidesToLoad({ count: HERO_SLIDES.length, current, shown, idle, saveData }))
+  const loaded = $derived(slidesToLoad({ count: slides.length, current, shown, idle, saveData }))
 
   $effect(() => { demosOpen = isDemosModalRoute(route) })
   $effect(() => { guideOpen = route.kind === 'guide' })
@@ -167,7 +167,7 @@
         </ul>
       </div>
       <div class="show">
-        <Carousel items={HERO_SLIDES} label="Leitbild highlights" itemTitle={slide => slide.title} slide={heroSlide} {credit}
+        <Carousel items={slides} label="Leitbild highlights" itemTitle={slide => slide.title} slide={heroSlide} {credit}
           variant="hero" observeVisibility onindexchange={index => { current = index; if (!shown.has(index)) shown = new Set([...shown, index]) }} />
       </div>
     </div>

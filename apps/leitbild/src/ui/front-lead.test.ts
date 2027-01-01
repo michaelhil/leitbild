@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
-import { frontOf, guideOf, linkWords, listWords, otherFront, pictureLead, pictureSays, plainLine, type Front } from './front-lead.ts'
+import { frontOf, guideOf, linkWords, listWords, otherFront, pictureLead, pictureSays, plainLine, slidesOf, type Front } from './front-lead.ts'
 import { GUIDE_PAGES } from './guide-content.ts'
-import { HERO_SLIDES, PLAIN_LINE, heroLinkRoute } from './landing-content.ts'
+import { HERO_SLIDES, NEW_FIRST_SLIDE, PLAIN_LINE, heroLinkRoute } from './landing-content.ts'
 import { modalRouteUrl } from './modal-url.ts'
 
 const inTheGuide = GUIDE_PAGES.flatMap(page => (page.kind === 'chapter' ? page.cards.flatMap(({ action }) => (action?.kind === 'demo' ? [action.label] : [])) : []))
@@ -22,16 +22,17 @@ test('the new front page names what it leads to, and each of the two leads to th
   // The earlier page stays the earlier one while its list is open.
   expect(modalRouteUrl({ kind: 'demos', demo: 'world:halden-emergency' }, 'http://site.test/?earlier')).toBe('/?earlier=&demos=world%3Ahalden-emergency')
 })
-test('a picture that shows the Assistant leads to the earlier demo, which has it, and every other one as the front page does', () => {
-  const here = 'http://site.test/', leads = (front: 'new' | undefined) => HERO_SLIDES.map(({ link }) => pictureLead(front, link, here))
-  expect(leads('new').filter(({ says, href }) => /demo/i.test(says) || href.includes('earlier'))).toEqual([
-    { says: 'Try the earlier Halden demo', href: '/?earlier=&demos=world%3Ahalden-offsite-power-restoration' },
-  ])
+test('the new front page begins with a picture of a new scenario and leads there, and none of its pictures leads to an earlier demo', () => {
+  const here = 'http://site.test/', leads = (front: Front) => slidesOf(front).map(({ link }) => pictureLead(front, link, here))
+  expect(leads('new')[0]).toEqual({ says: 'Try the LFR-01 scenario', href: '/?demos=world%3Alfr-01' })
+  expect(leads('new').filter(({ says, href }) => /demo/i.test(says) || href.includes('earlier'))).toEqual([])
+  expect(slidesOf('new').slice(1)).toEqual(HERO_SLIDES.slice(1))
+  for (const front of [undefined, 'earlier'] as const) expect(slidesOf(front)).toBe(HERO_SLIDES)
   expect(leads(undefined)).toEqual(HERO_SLIDES.map(({ link }) => ({ says: link.label, href: modalRouteUrl(heroLinkRoute(link), here) })))
 })
 test('the new front page promises no AI that proposes: the plain line leaves it out, the picture says that it is of an earlier demo, and the card where else it is and when', async () => {
   expect(plainLine('new')).not.toMatch(/\bAI\b|propose/)
-  const said = HERO_SLIDES.filter(slide => pictureSays('new', slide) !== slide.blurb), proposals = cardsOf('new').find(({ id }) => id === 'proposals')!.limits!
+  const said = slidesOf('new').filter(slide => pictureSays('new', slide) !== slide.blurb), proposals = cardsOf('new').find(({ id }) => id === 'proposals')!.limits!
   expect(said.map(({ id }) => id)).toEqual(['proposes'])
   for (const text of [...said.map(slide => pictureSays('new', slide)), proposals]) expect(text).toMatch(/\bearlier demo/)
   expect(proposals).toMatch(/In two of the new scenarios, and only where the Assistant is switched on/)
