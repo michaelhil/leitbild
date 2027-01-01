@@ -27,9 +27,9 @@ const lift = async (): Promise<Data> => ((await running.send(one, { do: 'look', 
 test('over a socket that stays open and says nothing more, the lever goes back; sent again in time, it stays', async () => {
   await begin()
   const hand = await running.socket(one), says = async (): Promise<Answer> => { hand.send(move(1, { open: true })); return hand.next() }
-  expect(await says()).toMatchObject({ done: true, 'held for': 3 })
-  for (let i = 0; i < 4; i++) { await running.pass(2); expect(await says()).toMatchObject({ done: true, 'held for': 3 }); expect(await lift()).toBe(1) }
-  await running.pass(4)
+  expect(await says()).toMatchObject({ done: true, 'held for': 5 })
+  for (let i = 0; i < 4; i++) { await running.pass(4); expect(await says()).toMatchObject({ done: true, 'held for': 5 }); expect(await lift()).toBe(1) }
+  await running.pass(6)
   expect(await lift()).toBe(0)
   expect(await says()).toMatchObject({ done: false, because: 'message', why: expect.stringContaining('has ended') })
   await hand.close()

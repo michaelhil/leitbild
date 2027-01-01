@@ -101,6 +101,7 @@ export class Line {
    *  store for this site, under the name of the site that lets in, so that the same visitor comes again. */
   private readonly elsewhere: boolean; private readonly kept: string; private readonly site: string;
   /** In a frame: the agent's name as the page round this one gave it, and the timer that asks for the next proof. */
+  /** What is held, each sent again where that is due. */ private readonly dues = new Set<() => void>();
   private name: string | undefined; private renews: ReturnType<typeof setTimeout> | undefined;
   /** `messages`: where messages are posted and sockets opened; `lettingIn`: where the agent is let in. The two may lie on another site than the page.
    *  `around`: the page is in another page's frame (./in-frame.ts), and this asks that page for a proof of the person there. The role is then that
@@ -172,7 +173,7 @@ export class Line {
         p.is = "broken"; p.why = why; tell(); setTimeout(() => { if (!closed && p.is === "broken") open(p, tries + 1); }, Math.min(30, 2 ** tries) * 1000);
       };
       s.onmessage = ({ data }) => {
-        if (over) return; let a: Answer; try { a = answerIn(String(data)); } catch (e) { return ends((e as Error).message); }
+        for (const due of [...this.dues]) due(); if (over) return; let a: Answer; try { a = answerIn(String(data)); } catch (e) { return ends((e as Error).message); }
         if (!a.done) { if (a.because === "server") return ends(a.why ?? "The server cannot now."); over = true; s.close(); p.is = "over"; p.why = saidBy(a); p.use = undefined; return tell(); }
         // the first answer is whole, also after a break; each one after it says what differs
         if (typeof a.seen === "object" && a.seen !== null) { const { name: _, ...said } = a.seen as Use & { name?: string }; p.use = laidOver(begins ? undefined : p.use, said); }
@@ -200,13 +201,14 @@ export class Line {
       socket.onmessage = ({ data }) => { let a: Answer; try { a = answerIn(String(data)); } catch (e) { why = (e as Error).message; return socket.close(); } one.waits.shift()?.(a); };
       socket.onclose = () => { if (this.requests === one) this.requests = undefined; for (const h of [...one.held]) h.lost(why); };
     }
-    // The server lets go when it hears no more of a hand: what is held is sent again three times within the seconds its answer says, also where it is as it was.
-    let again: ReturnType<typeof setInterval> | undefined; const ends = () => { over = true; clearInterval(again); };
+    // The server lets go when it hears no more of a hand: what is held is sent again five times within the seconds its answer says, also where it is as it was.
+    // A browser slows the timers of a page that nobody sees, and not what comes from the server: so it is sent, where it is due, with each thing a look tells too.
+    let again: ReturnType<typeof setInterval> | undefined, every = Infinity, sentAt = 0; const due = () => { if (performance.now() - sentAt >= every && socket.readyState === WebSocket.OPEN) say(last, answered); }, rests = () => { clearInterval(again); this.dues.delete(due); }, ends = () => { over = true; rests(); };
     const { socket, waits, held } = this.requests!; let over = false, last = message(sent), isSent = false, isThere: boolean | undefined;
-    const say = (m: Message, hears: (a: Answer) => void) => { waits.push(hears); socket.send(JSON.stringify(m)); }, answered = (a: Answer) => {
+    const say = (m: Message, hears: (a: Answer) => void) => { sentAt = performance.now(); waits.push(hears); socket.send(JSON.stringify(m)); }, answered = (a: Answer) => {
       isThere ??= a.done; if (over) return;
-      if (a.done && a["held for"] !== undefined) again ??= setInterval(() => { if (socket.readyState === WebSocket.OPEN) say(last, answered); }, a["held for"] * 1000 / 3);
-      if (!a.done && a.because === "message") clearInterval(again);
+      if (a.done && a["held for"] !== undefined && again === undefined) { every = a["held for"] * 1000 / 5; this.dues.add(due); again = setInterval(() => { if (socket.readyState === WebSocket.OPEN) say(last, answered); }, every); }
+      if (!a.done && a.because === "message") rests();
       told(a);
     };
     // the last one not sent yet goes when the socket is open: of a request that is held only the newest data count

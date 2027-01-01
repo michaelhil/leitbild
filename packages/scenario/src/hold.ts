@@ -51,9 +51,9 @@ export const ordered = (on: Inside, component: string, action: string, sent: Nam
 
 /** Real seconds are summed up in small steps: so much less than what was said is as good as that. */
 const NEARLY = 1e-6
-/** An open request that was not sent again in time ends as if whoever sent it had ended it. `isComing`: it was sent again, and waits its turn. */
+/** An open request that was not sent again in time ends: whoever sent it is as good as gone. `isComing`: it was sent again, and waits its turn. */
 export const endLate = (on: Inside, isComing: (key: string) => boolean): void => {
-  for (const [key, { until }] of [...on.openRequests]) if (on.real >= until - NEARLY && !isComing(key)) endRequest(on, key)
+  for (const [key, { until }] of [...on.openRequests]) if (on.real >= until - NEARLY && !isComing(key)) endRequest(on, key, true)
 }
 /** Real seconds until the next open request ends that is not sent again. */
 export const nextEnd = (on: Inside): number =>
@@ -62,14 +62,14 @@ export const nextEnd = (on: Inside): number =>
 /** Levers whose hand is gone go back, or to where another hand still has them. The engine is told it as a request; it is no line of its own, since the
  *  line of the request that held them says it. Where the engine refuses, its levers stay where they are, and whoever runs the server is told. */
 export const springBack = async (on: Inside): Promise<void> => {
-  for (const { hold, from } of on.loose.splice(0)) {
+  for (const { hold, from, isGone } of on.loose.splice(0)) {
     const { component, action, levers } = hold, here = on.copy.get(component), names = Object.keys(levers)
     const engine = here === undefined ? undefined : here.engine ? component : nearIn(on.copy).movedBy.get(component)
     // What stands there now may be of another definition, and an engine that stands moves nothing.
     if (here === undefined || engine === undefined || saidOf(here.definition.actions, action) === undefined || running(on, engine)?.engine.carryOut === undefined) continue
     const now = standing(on, hold, names)
     if (now['let go'] === undefined && same(now.with, standing(on, hold, names, { key: '', levers }).with)) continue
-    const why = await carryOutBy(on, engine, { component, action, from, ...now })
+    const why = await carryOutBy(on, engine, { component, action, from, ...now, ...(isGone && now['let go'] !== undefined ? { gone: true as const } : {}) })
     if (isRefusal(why)) on.given.tells?.(`${engine} did not let go of the levers of ${component}: ${why.why}`)
   }
 }

@@ -366,6 +366,23 @@ test('the driver\'s panel has a button for each lever of the bucket or of the bo
   expect(leversAt(loader.all, ['Forward', 'Raise the bucket'])).toEqual({ turn: 0, go: 1, horn: 0, brake: 0, lift: 1, tilt: 0 }); expect(leversAt(truck.all, [])).toEqual({ turn: 0, go: 0, horn: 0, brake: 0, body: 0 })
 })
 
+test('a brake that was pressed stays on when whoever pressed it is gone, until somebody drives or moves it; one that is let go is off', async () => {
+  const { session, seen, take, does, pass } = await begin(), way = new AbortController()
+  await take('loader')
+  const holds = (sent: Named<Data>, once: string, until?: AbortSignal): Promise<Answer> => session.request('person loader', { from: '/loader/driver', component: '/loader', action: 'move the levers', with: sent, open: true, once }, until)
+  expect(await holds({ brake: 1, lift: 0.5 }, 'lost', way.signal)).toMatchObject({ done: true }); await pass(1)
+  way.abort(); await pass(2)
+  expect(await seen('/loader')).toMatchObject({ brake: 1, lift: 0 })
+  // Its bucket may be moved meanwhile, and the brake holds it.
+  await does('loader', 'move the levers', { tilt: 0.2 }); await pass(1)
+  expect(await seen('/loader')).toMatchObject({ brake: 1, tilt: 0.2 })
+  await does('loader', 'move the levers', { go: -0.5 }); await pass(3)
+  expect(await seen('/loader')).toMatchObject({ brake: 0, go: -0.5 }); expect((await seen('/loader')).speed).toBeGreaterThan(0.5)
+  await does('loader', 'move the levers', { go: 0, brake: 1 }, true)
+  await session.request('person loader', { from: '/loader/driver', component: '/loader', action: 'move the levers', with: { go: 0, brake: 1 }, once: 'levers' }); await pass(1)
+  expect(await seen('/loader')).toMatchObject({ brake: 0 })
+}, 60_000)
+
 test('a person raises and tips the bucket by hand, and the truck\'s body, and each stays where it is when the lever is let go', async () => {
   const { take, does, seen, pass } = await begin()
   await take('loader'); await take('truck'); await pass(1)

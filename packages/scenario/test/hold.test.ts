@@ -147,6 +147,22 @@ test('whoever leaves the role lets go; so does a session that rests; and an engi
   expect(tells).toEqual(['/drives did not let go of the levers of /car: it is stuck'])
 })
 
+test('the engine is told whether whoever held a lever let go of it, or is gone', async () => {
+  const { session, one, two, told } = await machine(), way = new AbortController(), last = (): readonly unknown[] => [told.at(-1)!['let go'], told.at(-1)!.gone]
+  done(await one({ brake: 1 })); done(await one({ brake: 1 }, undefined))
+  expect(last()).toEqual([['brake'], undefined])
+  // Left out of what is sent next, it was let go too.
+  done(await one({ brake: 1, go: 1 }, true, 'next')); done(await one({ go: 1 }, true, 'next'))
+  expect(last()).toEqual([['brake'], undefined])
+  done(await one({ go: 1 }, undefined, 'next'))
+  done(await one({ brake: 1 }, 2, 'late')); await session.pass(3)
+  expect(last()).toEqual([['brake'], true])
+  done(await one({ brake: 1 }, true, 'lost', way.signal)); way.abort(); await session.pass(1)
+  expect(last()).toEqual([['brake'], true])
+  done(await two({ brake: 1 })); done(await session.request(TWO, { component: '/desk', action: 'leave' }))
+  expect(last()).toEqual([['brake'], true])
+})
+
 test('a request says for how long it is held with a number above 0, and a look stays open with no number', async () => {
   const { session } = await begin()
   for (const open of [0, -1, false, '2']) refused(await session.send(ONE, { do: 'request', session: 'try-1', from, component: '/amb', action: 'start', once: 'a', open }), 'message', 'open')

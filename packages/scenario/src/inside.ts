@@ -68,8 +68,9 @@ export type Inside = {
   waiting: (readonly [engine: string, request: EngineRequest])[]
   readonly openLooks: Set<OpenLook>
   readonly openRequests: Map<string, OpenRequest>
-  /** Levers whose hand is gone and that have not gone back yet, with the role they were held from; and how often a lever was moved. */
-  readonly loose: { readonly hold: Hold; readonly from: string }[]
+  /** Levers that nobody holds any more and that have not gone back yet, with the role they were held from, and whether whoever held them let go or is gone; and
+   *  how often a lever was moved. */
+  readonly loose: { readonly hold: Hold; readonly from: string; readonly isGone: boolean }[]
   moves: number
   /** How a role was lost since open looks were last told, by role and agent: who sent `leave`, and from which role; or after how many
    *  seconds in which nothing came; or because its right to it ended. */

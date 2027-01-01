@@ -2,7 +2,7 @@
 // broken look again, sends again what did not get through.
 import { expect, test } from 'bun:test'
 import type { Answer, Line, Message } from '@leitbild/scenario'
-import { type Told, type Transport, type Watch, createClient, isLine, namesIn, saidBy } from '../src/index.ts'
+import { RESTS, type Told, type Transport, type Watch, createClient, isLine, namesIn, saidBy } from '../src/index.ts'
 
 let names = 0
 const clientOver = (transport: Transport) => createClient({ transport, wait: async () => undefined, newName: () => `name-${++names}` })
@@ -151,17 +151,39 @@ test('what is held is sent again in time for as long as it is held, as it was la
   const held = client.session('s').hold('/r', '/a', 'steer', { go: 1 }, answer => told.push(answer)), goes = async (): Promise<void> => { waited.at(-1)!.goes(); await settle() }
   await settle()
   expect(waited).toHaveLength(0)
-  answers({ done: true, told: 'Now.', 'held for': 3, n: 1, time: 1 })
+  answers({ done: true, told: 'Now.', 'held for': 5, n: 1, time: 1 })
   expect(waited.map(({ seconds }) => seconds)).toEqual([1])
   await goes()
   expect(sent).toMatchObject([{ with: { go: 1 }, once: 'hand', open: true }])
   // The same said again is not told again.
-  answers({ done: true, told: 'Now.', 'held for': 3, n: 1, time: 2 })
+  answers({ done: true, told: 'Now.', 'held for': 5, n: 1, time: 2 })
   expect(told).toHaveLength(1)
   held.change({ go: 0.5 }); await goes()
   expect(sent.map(message => (message as { with: unknown }).with)).toEqual([{ go: 1 }, { go: 0.5 }, { go: 0.5 }])
   answers({ done: false, because: 'message', why: 'It has ended.', instead: 'Request it again.' }); await goes()
   expect([sent.length, told.length]).toEqual([3, 2])
+})
+
+test('in a page that nobody sees, whose timers stand still, what is held is sent again with what the looks tell; and they stay open until it is let go', async () => {
+  const opened: { readonly first: Message; readonly tells: (answer: Answer) => void; closed: boolean }[] = [], sent: Message[] = [], waited: { readonly seconds: number; readonly goes: () => void }[] = []
+  const transport: Transport = {
+    send: async () => ({ done: true, seen: [{ name: '/a' }], n: 1, time: 0 }),
+    open: (first, tells) => { const one = { first, tells, closed: false }; opened.push(one); return { send: message => { sent.push(message) }, close: () => { one.closed = true } } },
+  }
+  let now = 0
+  // No timer ever goes off, but for the one that closes the looks.
+  const client = createClient({ transport, wait: seconds => new Promise(goes => waited.push({ seconds, goes })), newName: () => 'hand', clock: () => now }), session = client.session('s')
+  const watching = session.watch('/r', () => undefined), moves = (): void => opened[0]!.tells({ done: true, seen: { name: '/a', variables: { at: now } }, n: 1, time: now })
+  await settle(); moves(); await watching
+  const held = session.hold('/r', '/a', 'steer', { go: 1 }, () => undefined)
+  opened[1]!.tells({ done: true, told: 'Now.', 'held for': 5, n: 1, time: 0 })
+  now = 0.5; moves(); expect(sent).toHaveLength(0)
+  now = 1; moves(); now = 1.5; moves(); expect(sent).toMatchObject([{ with: { go: 1 }, open: true }])
+  client.rest(); waited.find(({ seconds }) => seconds === RESTS)!.goes(); await settle()
+  expect(opened[0]!.closed).toBe(false)
+  now = 2; moves(); expect(sent).toHaveLength(2)
+  held.close()
+  expect(opened[0]!.closed).toBe(true)
 })
 
 test('a list that was cut is asked for to its end, and a definition is told with what it is of', async () => {

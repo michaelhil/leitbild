@@ -151,13 +151,14 @@ export const tellOpen = (on: Inside): void => {
 export const endLooks = (on: Inside, why: Answer): void => { for (const open of [...on.openLooks]) { on.openLooks.delete(open); open.told(why) } }
 
 export const keyOf = (agent: string, once: string): string => `${agent}\n${once}`
-/** A request that stayed open ends: it is written as one line, with the last that was carried out and its answer. Its levers are loose from then on. */
-export const endRequest = (on: Inside, key: string, time = on.time): Answer | undefined => {
+/** A request that stayed open ends: it is written as one line, with the last that was carried out and its answer. Its levers are loose from then on.
+ *  `isGone`: whoever held them did not end it themself. */
+export const endRequest = (on: Inside, key: string, isGone: boolean, time = on.time): Answer | undefined => {
   const open = on.openRequests.get(key)
   if (open === undefined) return undefined
   on.openRequests.delete(key)
   open.off?.()
-  if (open.hold !== undefined) on.loose.push({ hold: open.hold, from: open.sent.from })
+  if (open.hold !== undefined) on.loose.push({ hold: open.hold, from: open.sent.from, isGone })
   // The engine that carried it out reads it too, as any other: so it learns that what is no lever is not held open any more.
   const { who, sent, done: { carriedBy: _by, ...done } } = open, { answer } = done, line = addLine(on, who.agent, sent, done, time)
   return { ...answer, n: line.n, time: answer.time ?? line.time }
@@ -166,5 +167,5 @@ export const endRequest = (on: Inside, key: string, time = on.time): Answer | un
  *  `time`: when they ended, where that is not now. */
 export const endRequests = (on: Inside, which: 'all' | 'gone', time = on.time): void => {
   for (const [key, open] of [...on.openRequests])
-    if (which === 'all' || !hasTaken(open.who.agent, on.copy.get(open.sent.from)) || !on.copy.has(open.sent.component)) endRequest(on, key, time)
+    if (which === 'all' || !hasTaken(open.who.agent, on.copy.get(open.sent.from)) || !on.copy.has(open.sent.component)) endRequest(on, key, true, time)
 }

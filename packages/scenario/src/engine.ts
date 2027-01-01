@@ -49,6 +49,9 @@ export type Requested = {
   readonly where?: Named<At>
   /** The levers in `with` that nobody holds any more: they stand there as where they spring to (105). What is left out of `with` stays as it is. */
   readonly 'let go'?: readonly string[]
+  /** Beside `let go`: whoever held them did not let go themself, but is gone, was not heard of in time, or has the role no more. An engine whose machine would be worse
+   *  off with a lever where it springs to, as one that a brake holds on a slope, leaves that lever where it is. */
+  readonly gone?: true
 }
 
 /** What an engine may read, and no more (29, 30). It is the same when the engine starts, computes and carries out an action. */

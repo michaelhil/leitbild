@@ -287,7 +287,7 @@ export const carryOpen = async (on: Inside, who: Who, sent: RequestSent, until: 
     if ('done' in found) return found
     // The role may less than when it was requested: it is held no longer.
     if (!found.rights.sees(open.sent.component) || !found.rights.requests(open.sent.component, open.sent.action)) {
-      endRequest(on, key)
+      endRequest(on, key, true)
       await requestsOfEngines(on)
       return mayNot(found.rights.role, `request ${open.sent.action} of`, open.sent.component)
     }
@@ -303,23 +303,23 @@ export const carryOpen = async (on: Inside, who: Who, sent: RequestSent, until: 
       if (!done.answer.done && tooManyLines(on) !== undefined) return done.answer
       const { carriedBy: _by, ...how } = done, line = addLine(on, who.agent, latest, how)
       // Whoever sent it is gone already: nobody holds what it moved.
-      if (hold !== undefined) on.loose.push({ hold, from: sent.from! })
+      if (hold !== undefined) on.loose.push({ hold, from: sent.from!, isGone: true })
       return { ...done.answer, n: line.n, time: done.answer.time ?? line.time }
     }
     // What is refused while it is open is only answered: what was carried out before holds, and is what the line has.
     if (!done.answer.done) {
       // Whoever holds it was heard all the same.
-      if (holds === undefined) endRequest(on, key); else open!.until = on.real + seconds
+      if (holds === undefined) endRequest(on, key, false); else open!.until = on.real + seconds
       await requestsOfEngines(on)
       return { ...done.answer, n: on.count, time: on.time }
     }
     // Its link leads elsewhere now: where it led before, nobody holds anything.
-    if (open?.hold !== undefined && (hold?.component !== open.hold.component || hold.action !== open.hold.action)) on.loose.push({ hold: open.hold, from: open.sent.from })
+    if (open?.hold !== undefined && (hold?.component !== open.hold.component || hold.action !== open.hold.action)) on.loose.push({ hold: open.hold, from: open.sent.from, isGone: true })
     on.openRequests.set(key, { who, sent: { ...latest, from: sent.from! }, done, hold, until: on.real + seconds, off: open?.off })
     await requestsOfEngines(on)
     if (holds !== undefined) return { ...done.answer, ...heldFor, n: on.count, time: done.answer.time ?? on.time } as Answer
   }
-  const answer = endRequest(on, key)!
+  const answer = endRequest(on, key, false)!
   await requestsOfEngines(on)
   return answer
 }

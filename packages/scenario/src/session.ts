@@ -213,7 +213,7 @@ export const startSession = async (given: Given): Promise<Started> => {
       if (key === undefined || (rest.open === undefined && !now.openRequests.has(key))) return carry(now, who, rest)
       const was = now.openRequests.has(key), answer = await carryOpen(now, who, rest, until)
       const open = was ? undefined : now.openRequests.get(key)
-      if (open !== undefined) open.off = whenGone(() => { if (on?.openRequests.has(key)) endRequest(on, key) })
+      if (open !== undefined) open.off = whenGone(() => { if (on?.openRequests.has(key)) endRequest(on, key, true) })
       return answer
     }), gone = (): void => void requests.delete(mine)
     void gives.then(gone, gone)
