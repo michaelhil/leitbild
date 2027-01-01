@@ -39,7 +39,8 @@ const AWAY = 30
  *  what was kept carries out nothing any more, and what would be refused is not offered. */
 const offered = (on: Inside, here: InCopy, rights: Rights): string[] => {
   const { copy } = on, { movedBy } = nearIn(copy)
-  return !rights.requests(here.name) ? [] : Object.keys(here.definition.actions ?? {}).filter(action => {
+  return Object.keys(here.definition.actions ?? {}).filter(action => {
+    if (!rights.requests(here.name, action)) return false
     const end = through(copy, here, 'actions', action), engine = end && (end.at.engine ? end.at.name : movedBy.get(end.at.name))
     return engine !== undefined && !copy.get(engine)!.engine!.stands?.kept
   })
@@ -50,6 +51,8 @@ const seenOf = (on: Inside, here: InCopy, rights: Rights, isLookedAt: boolean, a
   const { copy } = on, near = nearIn(copy), scenario = scenarioOf(here.name) ?? '/', { sees } = rights, movedBy = near.movedBy.get(here.name)
   const to = here.link && from(here, here.link.to), connected = (near.connected.get(here.name) ?? []).filter(sees).map(name =>
     nameFrom(scenario, name))
+  // Of what may not be changed as a whole: the parameters that are named one by one.
+  const set = rights.changes(here.name) ? [] : Object.keys(here.definition.parameters ?? {}).filter(name => rights.changes(here.name, name))
   return tidy<Seen>({
     name: here.name, of: here.of, at: here.at, link: to !== undefined && sees(to) ? here.link : undefined, connected: connected.length > 0
       ? connected : undefined,
@@ -59,7 +62,8 @@ const seenOf = (on: Inside, here: InCopy, rights: Rights, isLookedAt: boolean, a
     engine: here.engine && tidy({ 'computed to': here.engine['computed to'], stands: here.engine.stands }),
     'moved by': movedBy !== undefined && sees(movedBy) ? movedBy : undefined, where: !isLookedAt || saysWhere(here) ? undefined : whereOf(copy, here.name),
     'may be requested': offered(on, here, rights),
-    'may be changed': !rights.changes(here.name) ? [] : ['set', 'keep', ...(isScenario(here) ? ['take in'] : []),
+    'may be set': set.length > 0 ? set : undefined,
+    'may be changed': !rights.changes(here.name) ? set.length > 0 ? ['set'] : [] : ['set', 'keep', ...(isScenario(here) ? ['take in'] : []),
       ...(here.role ? ['leave'] : []), ...(here.name !== '/' ? ['take out'] : isInCharge(on, agent) ? ['end'] : [])],
   })
 }

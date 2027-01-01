@@ -103,7 +103,7 @@ export const copyWith = (components: Iterable<InCopy> = []): Copy => {
     put: here => {
       const was = held.get(here.name)
       note(here.name, false)
-      if (was === undefined || leads.some(name => was[name] !== here[name]) || was.role?.sees !== here.role?.sees) shape += 1
+      if (was === undefined || leads.some(name => was[name] !== here[name]) || (['sees', 'requests', 'changes'] as const).some(list => was.role?.[list] !== here.role?.[list])) shape += 1
       isSaid(here.name, was?.connected, here.connected)
       held.set(here.name, here)
     },

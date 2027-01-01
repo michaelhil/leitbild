@@ -28,8 +28,13 @@ export const leadsNowhere = once((copy: Copy): readonly Wrong[] => [...copy.all(
     ...(here.link ? nothingAt(here.link.to, `its link leads to ${here.link.to}, and no component is there`, 'its link leads nowhere') : []),
     ...here.connected.flatMap(name =>
       nothingAt(name, `it is connected with ${name}, and no component is there`, 'it is connected with a component that is not there')),
-    ...(['sees', 'requests', 'changes'] as const).flatMap(list => (here.role?.[list] ?? []).flatMap(place =>
-      nothingAt(place, `"${place}" in its list "${list}" names a place with nothing there`, `a place in its list "${list}" has nothing there`))),
+    ...(['sees', 'requests', 'changes'] as const).flatMap(list => (here.role?.[list] ?? []).flatMap(place => {
+      const to = from(here, place), [component = '', one] = (to ?? '').split('.'), there = copy.get(component), its = `"${place}" in its list "${list}"`
+      if (there === undefined) return [{ component: here.name, to: component || '/', why: `${its} names a place with nothing there`, less: `a place in its list "${list}" has nothing there` }]
+      const has = list === 'requests' ? there.definition.actions : there.definition.parameters
+      return one === undefined || saidOf(has as Named<unknown> | undefined, one) !== undefined ? []
+        : [{ component: here.name, to: component, why: `${its} names no ${list === 'requests' ? 'action' : 'parameter'} of ${there.of}`, less: `a place in its list "${list}" names what is not there` }]
+    })),
     ...namesNowhere(copy, here),
   ]
 }), copy => copy.shape)
@@ -113,7 +118,7 @@ export const wrongIn = (copy: Copy, names: Iterable<string>): Wrong[] => {
     for (const list of ['requests', 'changes'] as const) for (const place of here.role?.[list] ?? []) {
       const to = from(here, place)
       if (to === undefined) wrong.push({ component: name, why: `"${place}" in its list "${list}" leads above "/"` })
-      else if (!isSeen(to)) wrong.push({ component: name, why: `"${place}" is in its list "${list}" and is not seen from it` })
+      else if (!isSeen(withNoVariable(to))) wrong.push({ component: name, why: `"${place}" is in its list "${list}" and is not seen from it` })
     }
   }
   return wrong
@@ -128,8 +133,9 @@ export const tooMuch = (copy: Copy, rights: Rights, here: InCopy, was?: InCopy):
     const to = from(here, here.link.to), as = here.link.as, actions = Object.keys(here.definition.actions ?? {}).filter(name =>
       as === undefined || saidOf(as, name) !== undefined)
     if (to === undefined || !rights.sees(to)) return over(to ?? here.link.to, 'see')
-    if (actions.some(name => { const there = copy.get(to); return there === undefined
-      || through(copy, here, 'actions', name) !== undefined }) && !rights.requests(to)) return over(to, 'request anything of')
+    const not = actions.map(name => [name, as === undefined ? name : saidOf(as, name)!] as const).find(([name, there]) =>
+      (!copy.has(to) || through(copy, here, 'actions', name) !== undefined) && !rights.requests(to, there))
+    if (not !== undefined) return over(to, `request ${not[1]} of`)
   }
   const wasConnected = new Set(was?.connected)
   for (const name of here.connected) if (!wasConnected.has(name)) {
@@ -146,8 +152,8 @@ export const tooMuch = (copy: Copy, rights: Rights, here: InCopy, was?: InCopy):
     const anew = was?.role === undefined || was.name !== here.name || !same(was.role.for, here.role.for)
     for (const list of ['sees', 'requests', 'changes'] as const) { const had = new Set(was?.role?.[list]); for (const place of here.role[list]) {
       const to = from(here, place)
-      if ((anew || !had.has(place)) && (to === undefined || !rights[list](to)))
-        return over(to ?? place, list === 'sees' ? 'see' : list === 'requests' ? 'request anything of' : 'change')
+      if ((anew || !had.has(place)) && (to === undefined || !rights[list](withNoVariable(to), to.split('.')[1])))
+        return over(to ?? place, list === 'sees' ? 'see' : list === 'requests' ? 'request all this of' : 'change')
     } }
   }
   return undefined

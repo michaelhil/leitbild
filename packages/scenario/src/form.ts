@@ -4,7 +4,7 @@
 
 import { type Check, type Data, type Fault, type Named, type Shape, above0, byName, checked, data, dataWithNames, either, held, isNamed, lazy, listOf,
   notBelow0, number, oneOf, orNull, refuse, seconds, shape, text, under, whole, wrong, yes } from './data.ts'
-import { type ComponentName, SESSION_ACTIONS, agent, componentName, definitionName, fullComponentName, isInOneOf, isPart, isSessionAction, outermostOf, part, readComponentName,
+import { type ComponentName, SESSION_ACTIONS, agent, componentName, definitionName, fullComponentName, isInOneOf, isPart, isSessionAction, outermostOf, part, placeOrOne, readComponentName,
   readDefinitionName } from './names.ts'
 import { type ActionSpec, type Spec, action, spec, specKept, specForAll } from './spec.ts'
 
@@ -81,6 +81,8 @@ export type Seen = SeenInside & { readonly name: string }
 export type SeenInside = Omit<Use, 'contains'> & {
   readonly 'moved by'?: string | null; readonly where?: At | null
   readonly 'may be requested'?: readonly string[]; readonly 'may be changed'?: readonly string[]
+  /** Where not all of it may be changed from this role: the parameters that may be set, and nothing else (44). */
+  readonly 'may be set'?: readonly string[] | null
   readonly contains?: { readonly [name: string]: SeenInside | null }
 }
 export type Visual = Named<Data>
@@ -164,7 +166,7 @@ const letGo = shape<LetGo>({ it: oneOf('let go'), after: notBelow0 }, ['it', 'af
 const atLeast1: Check<number> = (x, here, faults) => (whole(x, here, faults) > 0 ? (x as number)
   : (wrong(faults, here, 'is a number of agents, at least 1'), 1))
 const roleNames = {
-  'when left': letGo, for: listOf(forWhom), sees: listOf(componentName), requests: listOf(componentName), changes: listOf(componentName),
+  'when left': letGo, for: listOf(forWhom), sees: listOf(componentName), requests: listOf(placeOrOne), changes: listOf(placeOrOne),
   'at most': atLeast1,
 }
 const roleInUse = Object.fromEntries(Object.entries(roleNames).map(([name, check]) => [name, orNull(check as Check<unknown>)]))
@@ -232,7 +234,7 @@ export const use = shape<Use>(useNames(false, true)), useBySession = shape<Use>(
 const inside = shape<Use>(useNames(false, false)), insideBySession = shape<Use>(useNames(true, false)), insideSent = shape<Use>(useNames(false, false, true))
 // What an open look tells of a component that is moved by nothing any more is `null` (92).
 const seenOnly = { name: fullComponentName, 'moved by': orNull(fullComponentName), where: orNull(at), 'may be requested': listOf(part),
-  'may be changed': listOf(oneOf(...SESSION_ACTIONS)) }
+  'may be changed': listOf(oneOf(...SESSION_ACTIONS)), 'may be set': orNull(listOf(part)) }
 const seenNames = { ...useNames(true, true), ...seenOnly, contains: byName(orNull(lazy(() => seenInside)), isPart, '/') }
 export const seen = shape<Seen>(seenNames, ['name']), seenInside: Check<SeenInside> = shape<SeenInside>(seenNames)
 

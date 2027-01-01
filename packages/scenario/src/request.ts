@@ -106,9 +106,14 @@ const carried = async (on: Inside, who: Who, sent: Request, hand?: Hand): Promis
   if (not !== undefined) return only(not)
   const here = on.copy.get(name)!, doing: Doing = { on, who, rights, sets: action === 'set', out: [] }
   if (action !== 'set' && action !== 'keep' && action !== 'take in' && action !== 'take out')
-    return rights.requests(name) ? ownAction(on, here, sent, rights, hand)
+    return rights.requests(name, action) ? ownAction(on, here, sent, rights, hand)
       : only(mayNot(rights.role, `request ${action} of`, name))
-  if (!rights.changes(name)) return only(mayNot(rights.role, 'change', name))
+  // A role that may set one parameter sends that one, and nothing beside it.
+  const { parameters: set = {}, ...beside } = (action === 'set' ? sent.with : {}) as Use, sets = Object.keys(set)
+  if (!rights.changes(name) && (sets.length === 0 || Object.keys(beside).length > 0 || !sets.every(one => rights.changes(name, one)))) {
+    const may = Object.keys(here.definition.parameters ?? {}).filter(one => rights.changes(name, one))
+    return only(may.length === 0 ? mayNot(rights.role, 'change', name) : no('role', `The role ${rights.role} may not change this of ${name}.`, `It may set: ${may.join(', ')}.`))
+  }
   const since = setSince(on, who.agent, role, rights.sees, sent)
   if (since !== undefined) return only(since)
   if (action === 'keep' && (sent.with as unknown as Keep).for !== undefined && readAgent(who.agent)?.is === 'ai') return only(no('role', 'An AI opens nothing to others.',
@@ -280,6 +285,12 @@ export const carryOpen = async (on: Inside, who: Who, sent: RequestSent, until: 
   if (open !== undefined && holds !== undefined && same(open.sent.with ?? {}, sent.with ?? {})) {
     const found = roleFor(on, who.agent, open.sent.from)
     if ('done' in found) return found
+    // The role may less than when it was requested: it is held no longer.
+    if (!found.rights.sees(open.sent.component) || !found.rights.requests(open.sent.component, open.sent.action)) {
+      endRequest(on, key)
+      await requestsOfEngines(on)
+      return mayNot(found.rights.role, `request ${open.sent.action} of`, open.sent.component)
+    }
     open.until = on.real + seconds
     return { ...open.done.answer, ...heldFor, n: on.count, time: on.time } as Answer
   }

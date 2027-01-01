@@ -43,6 +43,6 @@ export const insideFrom = (role: string, all: ReadonlyMap<string, Held>, definit
 export const seatIn = ({ name, of }: Pick<Role, 'name' | 'of'>, all: ReadonlyMap<string, Held>, definitions: ReadonlyMap<string, Definition>): string | undefined => {
   const around = scenarioOf(name) ?? '/', held = all.get(around), its = definitions.get(of)
   if (its?.role === undefined || around === '/' || !(held === undefined ? eyeOf(visual3d(its)) !== undefined : isVehicle(held, definitionOf(held, definitions)))) return undefined
-  const drives = (its.role.requests ?? []).some(place => { const full = fullName(around, place); return full !== undefined && isIn(around, full) })
+  const drives = (its.role.requests ?? []).some(place => { const full = fullName(around, place); return full !== undefined && isIn(around, full.split('.')[0]!) })
   return drives ? 'Drive it' : 'Ride in it'
 }

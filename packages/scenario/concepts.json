@@ -595,7 +595,7 @@
   {
    "id": 42,
    "word": "role",
-   "text": "A role has three lists of places: sees, what may be seen from it; requests, where a component's own actions may be requested from it; changes, where the actions every component offers may be requested from it."
+   "text": "A role has three lists of places: sees, what may be seen from it; requests, where a component's own actions may be requested from it; changes, where the actions every component offers may be requested from it. In requests a place may name one action of a component, and in changes one parameter."
   },
   {
    "id": 43,
@@ -605,7 +605,7 @@
   {
    "id": 44,
    "word": "role",
-   "text": "A place is a name: a scenario or a component, with everything inside it. It is read from where the role is, and stays as it is written when the role is put elsewhere."
+   "text": "A place is a name: a scenario or a component, with everything inside it. With an action or a parameter after a dot it is that one alone. It is read from where the role is, and stays as it is written when the role is put elsewhere."
   },
   {
    "id": 45,
@@ -1263,7 +1263,8 @@
     "moved by",
     "where",
     "may be requested",
-    "may be changed"
+    "may be changed",
+    "may be set"
    ]
   },
   {
