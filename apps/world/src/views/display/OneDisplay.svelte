@@ -6,6 +6,7 @@
   import { calledIn, partsOf } from '../scenario/shown.ts'
   import Drawing from './Drawing.svelte'
   import { type LooksAt, opensEarlier } from './earlier.ts'
+  import { fitted } from './fitted.ts'
   import { ranOf } from './messages.ts'
   import { ONE_DISPLAY } from './one-display.ts'
   import { type Drawn, changesOf, nothingBefore, readingsOf, saysWay, shownBy, standsIn, valuesOf, wayNow } from './readings.ts'
@@ -36,7 +37,7 @@
     {#if stands !== undefined}<p role="status">{engine === undefined ? stands.engine : calledIn(engine, its.definitions.get(engine.of ?? ''))} stands since {timeInWords(stands.time, its.date, its.time)}: {asSentence(stands.why)} What is shown is of then.</p>{/if}
     {#if way !== undefined}<p role="status">{saysWay(way, since, its.date, its.time)}</p>{/if}
     <div class:old={(its.old && screen === undefined) || stands !== undefined} class:both={drawn !== undefined && rows.length > 0}>
-      {#if written.length > 0}<Values rows={written} {readings} ran={before.ran} time={its.time} />{/if}
+      {#if written.length > 0}<div class="numbers" use:fitted><Values rows={written} {readings} ran={before.ran} time={its.time} /></div>{/if}
       {#if drawn !== undefined && ran !== undefined}<Drawing {drawn} {readings} {ran} display={held?.of} still={screen !== undefined} opensWhole about={held === undefined ? '' : partsOf(held, shownBy(held), its.all, its.definitions).join('\n')} fills />{/if}
       {#if drawn === undefined && rows.length === 0}<p>This display shows nothing.</p>{/if}
     </div>
@@ -46,7 +47,7 @@
 <style>
   main { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--container-background-color); color: var(--element-active-color); font: 14px/1.4 var(--font-family-main); }
   main > div { flex: 1; min-height: 0; overflow: auto; } p { margin: 0; padding: 8px 12px; }
-  /* The numbers take what they need, but never so much that the drawing is no longer read: a long line of limits goes on below. */
-  .both { display: grid; grid-template: minmax(0, 1fr) / fit-content(36%) minmax(0, 1fr); gap: 16px; } .old { opacity: 0.45; }
+  /* The numbers take what they need, but never so much that the drawing is no longer read: a long line of limits goes on below, and the type is smaller where the rows would pass the frame (fitted.ts). */
+  .both { display: grid; grid-template: minmax(0, 1fr) / fit-content(30%) minmax(0, 1fr); gap: 16px; } .numbers { align-self: start; padding-left: 12px; } .old { opacity: 0.45; }
   @media (max-width: 700px) { .both { grid-template: auto minmax(240px, 1fr) / minmax(0, 1fr); } }
 </style>
