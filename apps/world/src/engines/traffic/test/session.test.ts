@@ -57,7 +57,10 @@ test('an agent takes a vehicle and steers it by a request held open; it leaves, 
   // Nothing ordered: it rolls out and stands, and is still steered from its cab.
   await steer({ go: 0 }); await session.pass(20)
   expect(await variables('/traffic/van')).toMatchObject({ does: 'steered', speed: 0 })
-  await steer({ wheel: 0.3, go: 0.4 })
+  // The brake stops it and never backs it up, however long it is pressed.
+  await steer({ go: 1 }); await session.pass(4); await steer({ go: 0, brake: 1 }); await session.pass(10)
+  const braked = await variables('/traffic/van'); expect(braked).toMatchObject({ does: 'steered', speed: 0, 'ordered brake': 1 }); expect(braked.lamps).not.toContain('reverse')
+  await steer({ wheel: 0.3, go: 0.4, brake: 0 })
   const before = (await variables('/traffic/van')), headings = new Set([before.heading])
   for (let k = 0; k < 3; k++) { await session.pass(1); headings.add((await variables('/traffic/van')).heading) }
   expect(headings.size).toBeGreaterThan(2)

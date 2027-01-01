@@ -14,7 +14,7 @@ const WHY: Readonly<Record<string, string>> = {
   'OutageList.svelte: outage.of': 'the engine tries each line and unit once', 'OutageList.svelte: line.line': 'the engine tells each line once in an outage',
   'Overview.svelte: says': 'our own words, each once', 'Overview.svelte: label': 'our own words, each once', 'Remedies.svelte: says': 'our own words, each once',
   'Remedies.svelte: remedy.component': 'a new remedy takes the place of the one with the same component', 'Stages.svelte: key': 'an island and its stage',
-  'Control.svelte: to': 'yes and no', 'GoOn.svelte: seconds': 'our own steps', 'levers.svelte: action': 'our own two actions', 'View3d.svelte: key': 'our own buttons',
+  'Control.svelte: to': 'yes and no', 'GoOn.svelte: seconds': 'our own steps',
   "lead-controls.svelte: `${line.before ?? ''}${line.strong ?? ''}${line.text}`": 'our own sentences; those of alarms begin with the title, and no two alarms have the same',
   'lead-controls.svelte: fact.text': 'our own sentences, each about another thing', 'lead-safety.svelte: label': 'our own words, each once',
   'how-it-ran.svelte: one': 'our own lengths', 'Chart.svelte: hour.left': 'each hour lies at another place',

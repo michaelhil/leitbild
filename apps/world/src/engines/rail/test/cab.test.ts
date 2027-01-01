@@ -1,7 +1,8 @@
 // What a picture from a train is made of: what can be seen from it, as a variable, and how the track lies ahead, told a stretch at
 // a time to whoever is in the train. A seat rides and drives nothing.
 import { expect, test } from 'bun:test'
-import type { Data, Named } from '@leitbild/scenario'
+import type { Data, Definition, Named } from '@leitbild/scenario'
+import { KEYBOARD, SHIPPED, helpOf, inSentence, pressOf, worksOf } from '@leitbild/view'
 import type { SightView, TrackView } from '../laws/run/sight.ts'
 import { files } from './country.ts'
 import { alone, definitions, start, tripScenario, written } from './definitions.ts'
@@ -136,19 +137,15 @@ test('a train says what its devices say to the driver, in one sentence and with 
   expect(late.own['/train-8101']).toMatchObject({ 'devices say': null })
 })
 
-test('the picture of a train binds a hand that stays where it is put to the action of its handle, and follows only what the train tells', () => {
-  type Spec = { readonly limits: readonly number[]; readonly 'one of': readonly number[]; readonly means: string }
-  const train = written.find(({ name }) => name === 'rail/train') as unknown as { actions: Named<{ with?: Named<Spec> }>; visuals: Named<{ action: string; hands: Named<string>; shows: Named<string> }>; variables: Named<unknown>; parameters: Named<unknown> }
-  const { action, hands, shows } = train.visuals['3d']!, sent = train.actions[action]!.with![hands.handle!]!
-  // The action itself says every step of the handle and what the ends are: the visual says none of it again.
-  expect(hands).toEqual({ handle: 'notch' })
-  expect(sent['one of']).toEqual([-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5])
-  expect(sent.limits).toEqual([-6, 5])
-  expect(sent.means).toContain('emergency brake')
-  for (const follows of Object.values(shows)) expect([...Object.keys(train.variables), ...Object.keys(train.parameters)]).toContain(follows)
+test('the train says which lever works what: one that goes back by itself to drive, its own buttons, and the handle only by its last step', () => {
+  const train = written.find(({ name }) => name === 'rail/train') as unknown as Definition, hand = { works: worksOf('/train', train.actions), ofs: ['rail/train'] }, shows = train.visuals!['3d']!.shows as Named<string>
+  expect(helpOf(hand, KEYBOARD, SHIPPED).map(inSentence)).toEqual(['Press Backspace: Put the emergency brake on', 'Hold W: Go faster', 'Hold S: Go slower', 'Hold Space: Brake',
+    'Press Q: Press awake', 'Press R: Release the forced brake', 'Press T: Change ends', 'Press H: Sound horn'])
+  expect(pressOf('backspace', hand, SHIPPED)).toEqual({ component: '/train', action: 'set handle', sent: { notch: -6 } })
+  const sent = train.actions!['set handle']!.with!.notch!
+  expect([sent['one of'], sent.limits]).toEqual([[-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], [-6, 5]]); expect(sent.means).toContain('emergency brake')
+  for (const follows of Object.values(shows)) expect([...Object.keys(train.variables!), ...Object.keys(train.parameters!)]).toContain(follows)
   expect(shows).toMatchObject({ handle: 'handle', said: 'devices say' })
-  // The actions that take nothing are offered by a view without a word: these four, and not the one that takes a text.
-  expect(Object.entries(train.actions).filter(([, { with: takes }]) => takes === undefined).map(([name]) => name)).toEqual(['press awake', 'release brake', 'change ends', 'sound horn'])
 })
 
 test('the horn is sounded from the cab only, each time is counted, and the devices do not take it for a hand on the handle', async () => {

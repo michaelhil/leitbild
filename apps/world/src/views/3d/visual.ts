@@ -1,7 +1,7 @@
 // What a visual of the sort "3d" may say (109), and what this view makes of it. No name of an engine or of a definition stands here.
 //
 //   of what is on the ground:
-//   "3d": {"size": [4.5, 1.8, 1.5], "colour": "#1f6f8b", "steps": 0.1, "action": "steer", "shows": {"length": "length", "label": "label", "speed": "speed"}}
+//   "3d": {"size": [4.5, 1.8, 1.5], "colour": "#1f6f8b", "steps": 0.1, "shows": {"length": "length", "label": "label", "speed": "speed"}}
 //     body    the shared component whose body it is, by its name. A view that has that body draws it; one that has not draws the box of `size`.
 //             `body` under `shows` takes its place where it is set: what differs in a use is a parameter that `shows` names
 //     size    how long, wide and high it is, in metres, about the place it says as `at`; `length` under `shows` takes the place of the first.
@@ -13,16 +13,7 @@
 //             For a view that draws water; this one has a flat ground, and draws it there
 //     colour  its paint
 //     steps   its engine moves it in whole steps of so many seconds of the session's time: a place told at 12.37 is that of 12.3. Left out: of the time told
-//     action  its own action that hands request, from a role inside it, held open: it takes `wheel`, 1 all the way to the left to -1, and
-//             `go`, 1 ahead to -1, which brakes and then backs
-//     hands   {"wheel": "turn", "go": "go"}: the name of each hand here, and the name that is sent for it. A hand goes over the `limits` of what is
-//             sent, 0 at 0, and one that is not named sends nothing. Left out: both are sent under their names here.
-//             "brake": "brake" beside them names the machine's brake: while the stop key is held it is sent with 1 and the name of `go` with 0,
-//             and let go with 0. Where no brake is named, there is no stop key
-//             {"handle": "notch"}: a hand that stays where it is put. It goes through the `one of` of what is sent, a step at a time, each a
-//             request that ends; `handle` under `shows` is where it stands
-//             "more": {"lift": ["Lower", "Raise"]} beside them: levers of its own by the names that are sent, each with what it does at -1 and at 1.
-//             For a view that has a hand for them, as the design site's page; this one offers none
+//     What a hand can do with it is no word of the visual: its actions say which lever works what is sent (`lever`, `springs to`), and a role inside it requests
 //     seat    {"ahead": 1.6, "right": 0.75, "up": 21.6}: where whoever sits or stands in it has their eyes, in metres from its place: ahead, to the
 //             right, and over what it stands on or floats on. The view opens there from a role inside it that says no `eye` of its own, and looks
 //             ahead. This one draws bodies with nothing in them, so it leaves out the one it sits in, and `right`. Left out: from a role in

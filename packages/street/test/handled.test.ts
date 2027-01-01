@@ -12,3 +12,15 @@ test("taken alone it gives the drive the traffic gives, to the last digit: pulli
   }
   expect(own.v).toBe(0); expect(lit.size).toBe(2);
 });
+
+test("the brake slows it whichever way it goes, is stronger than go, and holds it where it stands: it never backs up", () => {
+  const how = { half: 2.25, top: 30, ...DRY, steer: 0 }, after = (v: number, steps: number, levers: { go: number; brake?: number }) => { let c: Handled = { x: 0, y: 0, h: 0, v, steer: 0 }; const all: number[] = []; for (let k = 0; k < steps; k++) { c = handled(c, { ...how, ...levers }, TICK); all.push(c.v); } return all; };
+  for (const v of [15, -3]) { const all = after(v, 60, { go: 1, brake: 1 }); expect(all.at(-1)).toBe(0); expect(all.every((x) => x * Math.sign(v) >= 0)).toBe(true); }
+  expect(after(15, 1, { go: 0, brake: .5 })[0]).toBeCloseTo(15 - 3 * TICK, 9); expect(after(0, 20, { go: -1, brake: 1 })).toEqual(Array(20).fill(0));
+  // in its lane as off it
+  const T = traffic({ roads: roadsOf([{ kind: "primary", line: [[0, 800], [0, -800]] }]), seed: "g", cars: 0 }), c = T.unit("me", [1.9, -700], { len: 4.5 }, Math.PI / 2); if (typeof c === "string") throw new Error(c);
+  for (let k = 0; k < 60; k++) { T.levers("me", { steer: 0, go: 1 }); T.step(); } const went = c.v; expect(went).toBeGreaterThan(4);
+  for (let k = 0; k < 60; k++) { T.levers("me", { steer: 0, go: 1, brake: 1 }); T.step(); } expect([c.v, c.free]).toEqual([0, undefined]);
+  for (let k = 0; k < 30; k++) { T.levers("me", { steer: .5, go: 1 }); T.step(); } expect(c.free!.v).toBeGreaterThan(1);
+  for (let k = 0; k < 60; k++) { T.levers("me", { steer: 0, go: 0, brake: 1 }); T.step(); } expect(c.free!.v).toBe(0); expect(T.signals(c) & (1 << SIGNALS.indexOf("reverse"))).toBe(0);
+});

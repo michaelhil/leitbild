@@ -121,7 +121,7 @@ export interface Car {
   /** Why it cannot go on, while it cannot: whoever holds it reads this. */ blocked: string | undefined; retry: number;
   /** Sideways from its lane, m, right positive: wanted, and as it is; and whether it makes way for blue lights. */ side: number; lat: number; making: boolean;
   /** Seconds left of a turn round on the spot; it stands while it turns. */ turning: number;
-  /** Held by hand: off the road, driven by levers (each -1 to 1); `stops`: told to stop there, until a lever or a speed moves it again. */ free: { v: number; steer: number; stops?: boolean } | undefined; levers: { steer: number; go: number };
+  /** Held by hand: off the road, driven by levers (each -1 to 1); `stops`: told to stop there, until a lever or a speed moves it again. */ free: { v: number; steer: number; stops?: boolean } | undefined; levers: { steer: number; go: number; brake?: number };
   /** A person drives it (nobody sent it, and it was started by a set speed above nought): it chooses its own ways and drives while it
    *  has a set speed; it never stands aside by itself. */ driven: boolean;
   /** The speed it was told to keep, m/s (Infinity: as the road allows); none: a vehicle a person drives without a goal stands. */ set: number | undefined;
@@ -205,8 +205,8 @@ export interface Traffic {
    *  (a unit not sent somewhere goes by its own ways while go is held, and is given back when the levers are let go);
    *  steering, or backing up from standing, takes it off the road. Without levers nobody holds it: off the road it steers itself back onto
    *  the nearest lane going its way within 8 m and drives on (to where it was sent, by its own ways, or it stands); far from any, or
-   *  standing, it stays where it is. */
-  levers(id: string, to?: { steer: number; go: number }): string | undefined;
+   *  standing, it stays where it is. `brake`, 0 to 1, is stronger than `go`: it only ever brakes, and never backs up. */
+  levers(id: string, to?: { steer: number; go: number; brake?: number }): string | undefined;
   /** What is left of a unit's way: metres, and its driving time. */
   left(id: string): { metres: number; seconds: number } | undefined;
   /** How the drive stands, as text: begun from it on the same roads (`TrafficSetup.kept`) it goes on as if it had never stopped, once
@@ -745,7 +745,7 @@ export function traffic(setup: TrafficSetup): Traffic {
     for (const a of cars) {
       if (a.free) {
         const f = a.free, l = a.levers; let by: { aim: number; acc: number } | undefined;
-        if (!f.stops && l.steer === 0 && l.go === 0) {
+        if (!f.stops && l.steer === 0 && l.go === 0 && !l.brake) {
           // nobody holds it: one that was sent, or told a speed, steers itself back onto the nearest lane going its way within 8 m, at the
           // speed it has (told a speed, at least at walking pace); far from one, or rolling back, it comes to a stand where it is. So does
           // one that only a person drives, as it does on its lane, its wheels straight: it goes nowhere they did not steer it
@@ -756,7 +756,7 @@ export function traffic(setup: TrafficSetup): Traffic {
             by = { aim: Math.max(-most, Math.min(most, Math.atan(2 * wb * Math.sin(turn(a.h, Math.atan2(q.y - a.y, q.x - a.x))) / look))), acc: Math.max(-2, Math.min(1, (vt - f.v) / TICK)) };
           }
         }
-        const next = handled({ x: a.x, y: a.y, h: a.h, v: f.v, steer: f.steer }, { half: a.half, top: a.top, ease: L.ease, grip: L.grip, steer: l.steer, go: l.go, stops: f.stops, pull: a.pull }, TICK, by, (v, steer) => spares(a, v, steer));
+        const next = handled({ x: a.x, y: a.y, h: a.h, v: f.v, steer: f.steer }, { half: a.half, top: a.top, ease: L.ease, grip: L.grip, steer: l.steer, go: l.go, brake: l.brake, stops: f.stops, pull: a.pull }, TICK, by, (v, steer) => spares(a, v, steer));
         f.v = next.v; f.steer = next.steer; a.x = next.x; a.y = next.y; a.h = next.h; brakes(a, next.slows);
         a.v = Math.abs(f.v); a.lat = right(a); a.still = a.v < 0.05 ? a.still + TICK : 0; stats.km += a.v * TICK / 1000; continue;
       }
@@ -952,13 +952,15 @@ export function traffic(setup: TrafficSetup): Traffic {
       const c = need(id); if (typeof c === "string") return c;
       // let go of a unit that only a hand drove: it is given back, and stands at the first place it can brake for
       if (!to) { const hand = driven(c) && !c.driven; c.levers = { steer: 0, go: 0 }; if (hand) { cut(c, 0); standAhead(c); } return undefined; }
-      const steer = Math.max(-1, Math.min(1, to.steer)), go = Math.max(-1, Math.min(1, to.go));
+      const steer = Math.max(-1, Math.min(1, to.steer)), brake = Math.max(0, Math.min(1, to.brake ?? 0));
+      // in its lane the brake is the go lever pulled back, for as long as it goes: standing, that would back it up
+      const go = brake > 0 ? (c.free || c.v < 0.3 ? 0 : -brake) : Math.max(-1, Math.min(1, to.go));
       if (!c.free && steer === 0 && !(go < 0 && c.v < 0.3)) { c.levers = { steer: 0, go }; if (go > 0) { c.hold = undefined; if (stands(c)) unstand(c); } return undefined; }
       if (!c.free) {
         c.level = P[c.path[0]!]!.level; dropAll(c); c.free = { v: c.v, steer: 0 }; c.entries = []; c.zi = 0; c.next = undefined; c.base = Infinity; c.route = []; c.hold = undefined;
         c.turning = 0; c.round = false; c.blocked = undefined; c.stop = Infinity; c.enter = undefined; c.lat = 0; c.arrived = undefined; if (c.choice) c.choice = { side: c.choice.side };
       }
-      c.levers = { steer, go }; if (go !== 0) c.free.stops = false; return undefined;
+      c.levers = { steer, go: brake > 0 ? 0 : go, ...(brake > 0 ? { brake } : {}) }; if (go !== 0) c.free.stops = false; return undefined;
     },
     remove(id) { const c = need(id); if (typeof c === "string") return c; remove(c); return undefined; },
     fill(parcel) { if (net && !setup.own) throw new Error("this drive is on a net that was given: it takes no more roads"); addRoads(R, parcel); fillAll(); },

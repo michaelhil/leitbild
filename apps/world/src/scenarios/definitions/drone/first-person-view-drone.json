@@ -413,32 +413,36 @@
           "means": "How far it is held towards one of its ends.",
           "sort": "number",
           "limits": [-1, 1],
-          "says": ["Back", "Ahead"],
-          "springs to": 0
+          "says": ["Go back", "Go ahead"],
+          "springs to": 0,
+          "lever": "go"
         },
         "aside": {
           "label": "Lean, right and left",
           "means": "How far it is held towards one of its ends.",
           "sort": "number",
           "limits": [-1, 1],
-          "says": ["Right", "Left"],
-          "springs to": 0
+          "says": ["Go aside to the right", "Go aside to the left"],
+          "springs to": 0,
+          "lever": "aside"
         },
         "turn": {
           "label": "Turn, right and left",
           "means": "How far it is held towards one of its ends.",
           "sort": "number",
           "limits": [-1, 1],
-          "says": ["Right", "Left"],
-          "springs to": 0
+          "says": ["Turn right", "Turn left"],
+          "springs to": 0,
+          "lever": "turn"
         },
         "up": {
           "label": "Less and more push",
           "means": "How far it is held towards one of its ends.",
           "sort": "number",
           "limits": [-1, 1],
-          "says": ["Less", "More"],
-          "springs to": 0
+          "says": ["Less push", "More push"],
+          "springs to": 0,
+          "lever": "climb"
         }
       }
     }

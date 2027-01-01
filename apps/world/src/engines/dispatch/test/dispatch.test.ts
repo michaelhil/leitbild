@@ -172,8 +172,12 @@ test('a unit is steered by its crew only, goes as the levers are, and once they 
   await session.pass(9)
   const backing = await now()
   expect(backing['goes at']).toBeLessThan(0); expect(backing.lamps).toEqual(['head', 'reverse'])
+  // The brake holds it where it stands, and is no reverse; go is let go beside it.
+  expect(await act('/truck', 'steer', { wheel: 0, go: -1, brake: 1 }, CREW)).toMatchObject({ done: true, told: expect.stringContaining('as you order') })
+  await session.pass(11)
+  const braked = await now(); expect(braked).toMatchObject({ 'by hand': true, 'goes at': 0 }); expect(braked.lamps).toEqual(['head', 'brake'])
   // Their hands off: it stands, and soon goes on by itself, to where it was sent.
-  expect(await act('/truck', 'steer', { wheel: 0, go: 0 }, CREW)).toMatchObject({ done: true })
+  expect(await act('/truck', 'steer', { wheel: 0, go: 0, brake: 0 }, CREW)).toMatchObject({ done: true })
   await session.pass(5)
   expect(await now()).toMatchObject({ 'by hand': true, 'goes at': 0 })
   await session.pass(7)

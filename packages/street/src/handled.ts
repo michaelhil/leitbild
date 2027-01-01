@@ -9,6 +9,7 @@ export interface Handling {
   /** Half its length, m, and its top speed, m/s. */ half: number; top: number;
   /** As lanes have them (`Lanes`): how hard a careful driver goes on or slows, m/s², and the road's grip, 1 dry. */ ease: number; grip: number;
   /** The levers, each -1 to 1: 1 all the way to the left; 1 ahead, under nought it brakes and, standing, backs. */ steer: number; go: number;
+  /** The brake, 0 to 1: it slows it whichever way it goes, and holds it where it stands; stronger than `go`. */ brake?: number | undefined;
   /** Told to stop, whatever the levers say. */ stops?: boolean | undefined;
   /** m/s²: what its engine can make at the most; none: as any vehicle. */ pull?: number | undefined;
 }
@@ -22,6 +23,7 @@ export const lockAt = (half: number, v: number) => Math.min(0.55, Math.atan(4 * 
 export function handled(c: Readonly<Handled>, how: Handling, dt: number, by?: { aim: number; acc: number }, spares?: (v: number, steer: number) => number): Handled & { slows: number } {
   const { half, ease, grip, go } = how; let { v, steer } = c, aim = how.steer * lockAt(half, v), acc: number;
   if (how.stops) acc = -Math.sign(v) * Math.min(6 * grip, Math.abs(v) / dt);
+  else if (how.brake) acc = -Math.sign(v) * Math.min(6 * grip * how.brake, Math.abs(v) / dt);
   else if (how.steer !== 0 || go !== 0) acc = go > 0 ? Math.min(go * 1.5 * ease, how.pull ?? Infinity) : go < 0 ? (v > 0.2 ? go * 6 * grip : go) : -0.3 * Math.sign(v);
   else if (by) { aim = by.aim; acc = by.acc; }
   else acc = -Math.sign(v) * Math.min(3 * grip, Math.abs(v) / dt);
@@ -29,7 +31,7 @@ export function handled(c: Readonly<Handled>, how: Handling, dt: number, by?: { 
   const was = v; v = Math.max(-4, Math.min(Math.min(how.top, 40), v + acc * dt)); if (acc <= 0 && Math.abs(v) < 0.1 || go > 0 && was >= 0 && v < 0) v = 0;
   const may = v && spares ? spares(v, steer) : Infinity, spared = Math.abs(v) > may; if (spared) v = Math.sign(v) * may;
   const h = c.h + v * Math.tan(steer) / (1.2 * half) * dt;
-  return { x: c.x + Math.cos(h) * v * dt, y: c.y + Math.sin(h) * v * dt, h, v, steer, slows: go > 0 && !spared ? 0 : (Math.abs(v) - Math.abs(was)) / dt };
+  return { x: c.x + Math.cos(h) * v * dt, y: c.y + Math.sin(h) * v * dt, h, v, steer, slows: go > 0 && !how.brake && !spared ? 0 : (Math.abs(v) - Math.abs(was)) / dt };
 }
 
 /** m/s²: slowing more than this lights the brake lamps (less is rolling out, or the engine holding it back), for BRAKE_HOLD s at least:

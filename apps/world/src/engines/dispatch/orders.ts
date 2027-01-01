@@ -55,17 +55,17 @@ const steer = (request: Requested, read: Read, run: Run): readonly Intent[] | Re
   const { component: unitId, from, with: sent } = request, here = read.component(unitId)!, unit = run.law.units.get(unitId)!
   if (from === undefined || !here.contains.includes(from)) return no(`${unit.label} is steered by its crew only.`, `Take ${here.contains.find(name => read.component(name)?.taken !== undefined) ?? 'a role inside it'}, and request it from there.`)
   if (here.parameters['mobility-mode'] !== 'road' || here.parameters[CRUISING_HEIGHT] !== undefined) return no(`${unit.label} does not go on the road, and is not steered by hand.`, 'Give it an order: say where it is to go.')
-  if (sent.wheel === undefined && sent.go === undefined) return no('Neither "wheel" nor "go" was sent.', 'Send one or both.')
+  if (sent.wheel === undefined && sent.go === undefined && sent.brake === undefined) return no('None of "wheel", "go" and "brake" was sent.', 'Send one of them or more.')
   return unit.held === true ? [] : [{ kind: 'unit.halt', unitId, halted: true, byHand: true } as Intent]
 }
 /** The run with the unit in the hands of its crew, its levers as they were sent; what was left out stays as it was. */
 export const steered = (run: Run, { component: unitId, with: sent }: Requested, read: Read): Run => {
   const unit = run.law.units.get(unitId)!, speed = read.component(unitId)!.variables['goes at'], was = unit.byHand === true ? run.driven[unitId] : undefined
-  const hand = was ?? takenInHand(facedBy(read, unitId), typeof speed === 'number' ? speed : 0), levers = { wheel: Number(sent.wheel ?? hand.wheel), go: Number(sent.go ?? hand.go) }
+  const hand = was ?? takenInHand(facedBy(read, unitId), typeof speed === 'number' ? speed : 0), levers = { wheel: Number(sent.wheel ?? hand.wheel), go: Number(sent.go ?? hand.go), brake: Number(sent.brake ?? hand.brake) }
   return { ...run, law: { ...run.law, units: new Map(run.law.units).set(unitId, patch(unit, { byHand: true })) }, driven: { ...run.driven, [unitId]: withLevers(hand, levers) } }
 }
 /** What whoever steers is told, by how the levers are now. */
-export const toldToSteer = ({ wheel, go }: Levers): string => (wheel === 0 && go === 0 ? `It rolls out and stands. Once nobody has steered it for ${HANDS_OFF} seconds, it goes on by itself`
+export const toldToSteer = ({ wheel, go, brake }: Levers): string => (wheel === 0 && go === 0 && brake === 0 ? `It rolls out and stands. Once nobody has steered it for ${HANDS_OFF} seconds, it goes on by itself`
   : 'It is steered as you order until you order otherwise. You see the other traffic near it, which does not see you, and nothing but you keeps it on the road')
 
 const ofAUnit = (request: Requested, read: Read, run: Run): readonly Intent[] | Refusal => {

@@ -13,14 +13,15 @@
   },
   "actions": {
     "steer": {
-      "means": "Steer it, from the role of its crew: \"wheel\", \"go\" or both; what is left out stays as it is. Hold the request open and send it again with each change: when it ends, both go to 0. With both 0 it rolls out and stands, and once nobody has steered it for 10 seconds, or when the crew leaves, it goes on by itself. While it is steered nothing but its crew keeps it on the road, and it drives through whatever is in its way: the other traffic, other units and houses are not there for it.",
+      "means": "Steer it, from the role of its crew: \"wheel\", \"go\", \"brake\" or more of them; what is left out stays as it is. Hold the request open and send it again with each change: when it ends, all go to 0. With all 0 it rolls out and stands, and once nobody has steered it for 10 seconds, or when the crew leaves, it goes on by itself. While it is steered nothing but its crew keeps it on the road, and it drives through whatever is in its way: the other traffic, other units and houses are not there for it.",
       "with": {
-        "wheel": { "label": "Steering wheel", "sort": "number", "unit": "1", "limits": [-1, 1], "means": "how far the wheel is turned: 1 all the way to the left, -1 to the right", "says": ["Turn right", "Turn left"], "springs to": 0 },
-        "go": { "label": "Drive or brake", "sort": "number", "unit": "1", "limits": [-1, 1], "means": "how hard it drives on, up to 1, or brakes, down to -1; below 0 while it stands, it backs", "says": ["Brake, then back up", "Drive ahead"], "springs to": 0 }
+        "wheel": { "label": "Steering wheel", "sort": "number", "unit": "1", "limits": [-1, 1], "means": "how far the wheel is turned: 1 all the way to the left, -1 to the right", "says": ["Turn right", "Turn left"], "springs to": 0, "lever": "turn" },
+        "go": { "label": "Drive or brake", "sort": "number", "unit": "1", "limits": [-1, 1], "means": "how hard it drives on, up to 1, or brakes, down to -1; below 0 while it stands, it backs", "says": ["Brake, then back up", "Drive ahead"], "springs to": 0, "lever": "go" },
+        "brake": { "label": "Brake", "sort": "number", "unit": "1", "limits": [0, 1], "means": "how hard it brakes, up to 1; it is stronger than go, and never backs it up", "says": ["Off", "Full"], "springs to": 0, "lever": "brake" }
       }
     }
   },
   "visuals": {
-    "3d": { "size": [6.5, 2.2, 2.7], "colour": "#1f6f8b", "action": "steer", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps", "goes to": "goes to", "near": "near" } }
+    "3d": { "size": [6.5, 2.2, 2.7], "colour": "#1f6f8b", "shows": { "label": "label", "heading": "heading", "speed": "goes at", "body": "described-by", "lamps": "lamps", "goes to": "goes to", "near": "near" } }
   }
 }

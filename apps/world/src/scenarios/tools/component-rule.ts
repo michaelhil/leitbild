@@ -10,6 +10,8 @@
 //   the table of its machine   what a machine shows becomes a variable, what is set on it a parameter, its levers one action
 //   its words in that table    "label", and "says" for the options of a setting and the two ends of a lever; what the name or the option
 //                              says already, but for a capital letter, is left out
+//   what each end does         "says", where the table has a sentence for it, else the words at its ends
+//   which lever works it       "lever", as the table says it
 //   a lever let go             "springs to" 0: the table is of what a hand holds, and a run takes a lever that nobody holds as at rest. What
 //                              the lever moved stays: a bucket, the handle of a vessel
 //   the small pictures of it   in the visuals, under "icons" of "help": one of a setting, one for each end of a lever, by their names
@@ -24,7 +26,7 @@ import { definitionOf } from './where-components-lie.ts'
 export type Machine = {
   readonly settings: readonly { readonly id: string; readonly label: string; readonly glyph?: string; readonly options: readonly { readonly id: string; readonly label: string }[] }[]
   readonly readings: readonly { readonly id: string; readonly label: string; readonly unit: string }[]
-  readonly controls?: readonly { readonly signal: string; readonly label: string; readonly ends: readonly [string, string]; readonly from: -1 | 0; readonly glyphs?: readonly [string, string] }[]
+  readonly controls?: readonly { readonly signal: string; readonly label: string; readonly ends: readonly [string, string]; readonly from: -1 | 0; readonly lever?: string; readonly says?: readonly [string, string]; readonly glyphs?: readonly [string, string] }[]
 }
 export type Given = {
   readonly library: Library
@@ -116,10 +118,10 @@ export const definitionsOf = ({ library, described = new Map(), machines = new M
       if (glyph !== undefined) icons[name] = glyph
       return [name, { ...labelled(label, name), means: 'What it is set to.', sort: 'text', 'one of': options.map(one => one.id), ...(options.every(one => isSaid(one.label, one.id)) ? {} : { says }) }]
     }))
-    const levers = Object.fromEntries((table.controls ?? []).map(({ signal, label, ends, from, glyphs }): [string, Spec] => {
+    const levers = Object.fromEntries((table.controls ?? []).map(({ signal, label, ends, from, lever, says = ends, glyphs }): [string, Spec] => {
       const name = asName(signal)
       if (glyphs !== undefined) icons[name] = glyphs
-      return [name, { ...labelled(label, name), means: 'How far it is held towards one of its ends.', sort: 'number', limits: [from, 1], says: ends, 'springs to': 0 }]
+      return [name, { ...labelled(label, name), means: 'How far it is held towards one of its ends.', sort: 'number', limits: [from, 1], says, 'springs to': 0, ...(lever === undefined ? {} : { lever }) }]
     }))
     return {
       parameters, variables, ...(some(levers) ? { actions: { 'move the levers': { means: 'Holds each lever that is named where it is said, until it is said again.', with: levers } } } : {}),

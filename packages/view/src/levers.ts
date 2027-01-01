@@ -43,7 +43,8 @@ const ofDatum = (component: string, action: string, name: string, spec: Spec): r
     return word === undefined ? [] : [{ ...at, lever: word, choice, label: called, says: ['', called] as const }]
   })
   const ends: readonly [Data, Data] | undefined = limits ?? (typeof rest === 'boolean' ? [false, true] : undefined)
-  if (ends === undefined) throw new Error(`"${name}" of "${action}" has the lever "${lever}" and no ends: say "limits", or a lever for each choice`)
+  // No definition says so: the session refuses one that does.
+  if (ends === undefined || rest === undefined) return []
   const called = upper(label), [less = `${called}, less`, more = called] = says ?? []
   // What goes only one way is called by its name: "Brake", and not "Down", as a pedal says.
   return [{ ...at, lever, ends, label: called, says: [inWords(called, less), ends[0] === rest ? called : inWords(called, more)] }]
@@ -58,14 +59,23 @@ export const worksOf = (component: string, actions: Named<ActionSpec> = {}, may:
 /** What is in hand: what its levers work, and every definition it is of. */
 export type InHand = { readonly works: readonly Work[]; readonly ofs: readonly string[] }
 export type Reach = { readonly work: Work; readonly end: 0 | 1 }
-/** What a control is for on what is in hand. The first set that says something of the control and fits what is in hand counts, also where it says that
- *  the control works nothing; and of its levers the first that is there. */
+/** Controls of a controller have the names of its sticks and buttons, all others are of a keyboard, or are drawn. */
+const isOfController = (control: string): boolean => /^(left|right) (stick|trigger|bumper)|^(cross|button) /.test(control)
+/** What a control is for on what is in hand. The sets are asked in their order, and of the levers that one names for the control the first that is there
+ *  counts. What an earlier set has on another control of the same device is not there any more in a later one: a key that is changed is moved, and not
+ *  doubled. A set that names none for it makes the control do nothing. */
 export const reachOf = (control: string, { works, ofs }: InHand, sets: readonly Keys[]): Reach | undefined => {
-  const set = sets.find(one => one.works[control] !== undefined && (one.for === undefined || one.for.some(of => ofs.includes(of))))
-  for (const word of set?.works[control] ?? []) {
-    const isOther = word.startsWith('-'), lever = isOther ? word.slice(1) : word, work = works.find(one => one.lever === lever)
-    // One that goes only one way has nothing at its other end.
-    if (work !== undefined && !(isOther && (work.ends === undefined || work.ends[0] === work.rest))) return { work, end: isOther ? 0 : 1 }
+  const taken = new Set<string>(), all = control.startsWith('drawn ') ? [{ label: '', called: {}, works: { [control]: [control.slice(6)] } }] : sets
+  for (const set of all as readonly Keys[]) {
+    if (set.for !== undefined && !set.for.some(of => ofs.includes(of))) continue
+    const words = set.works[control]
+    if (words?.length === 0) return undefined
+    for (const word of words ?? []) {
+      const isOther = word.startsWith('-'), lever = isOther ? word.slice(1) : word, work = taken.has(word) ? undefined : works.find(one => one.lever === lever)
+      // One that goes only one way has nothing at its other end.
+      if (work !== undefined && !(isOther && (work.ends === undefined || work.ends[0] === work.rest))) return { work, end: isOther ? 0 : 1 }
+    }
+    for (const [other, words] of Object.entries(set.works)) if (other !== control && isOfController(other) === isOfController(control)) for (const word of words) taken.add(word)
   }
   return undefined
 }
@@ -75,7 +85,7 @@ export type Moved = ReadonlyMap<string, number>
 /** What one request holds: its component and action, and its levers that are not where they spring to. */
 export type Holds = { readonly component: string; readonly action: string; readonly sent: Named<Data> }
 /** What the levers are held at while these controls are moved so far. Two controls at the two ends of one lever work against each other, of two at one end
- *  the farther counts; a lever that is at rest is left out, and with that it is let go. */
+ *  the farther counts; a lever that is at rest is left out, and with that it is let go. While the brake of a machine is held its go is let go too. */
 export const heldBy = (moved: Moved, hand: InHand, sets: readonly Keys[]): readonly Holds[] => {
   const far = new Map<Work, [number, number]>(), out = new Map<string, { component: string; action: string; sent: { [name: string]: Data } }>()
   for (const [control, by] of moved) {
@@ -91,6 +101,10 @@ export const heldBy = (moved: Moved, hand: InHand, sets: readonly Keys[]): reado
     one.sent[name!] = choice ?? (typeof end === 'number' && typeof rest === 'number' ? rest + (end - rest) * Math.abs(by) : end!)
     out.set(key, one)
   }
+  for (const work of far.keys()) {
+    const one = work.lever === 'go' ? out.get(`${work.component}\n${work.action}`) : undefined
+    if (one !== undefined && [...far].some(([{ lever, component, action }, [, by]]) => lever === 'brake' && by > 0 && component === work.component && action === work.action)) delete one.sent[work.name!]
+  }
   return [...out.values()]
 }
 /** What one press of a control requests: an action, with a choice where it is one. Undefined: it is no press, but is held, or is for nothing here. */
@@ -100,25 +114,40 @@ export const pressOf = (control: string, hand: InHand, sets: readonly Keys[]): {
     : { component: work.component, action: work.action, ...(work.name === undefined ? {} : { sent: { [work.name]: work.choice! } }) }
 }
 
-/** The levers that a page draws are a device too: each end of each is a control of its own, "drawn go" and "drawn -go". */
-export const DRAWN: Keys = { label: 'Here', called: {}, works: Object.fromEntries([...LEVERS].flatMap(([lever, ends]) => (ends === 1 ? [lever] : [lever, `-${lever}`])).map(word => [`drawn ${word}`, [word]])) }
-/** The drawn control of one end of what a lever works. */
+/** The control of an end that a page draws, as a button or a stick on a glass: it is that lever itself, whatever the keys are. */
 export const drawnOf = ({ work: { lever }, end }: Reach): string => `drawn ${end === 0 ? '-' : ''}${lever}`
+
+/** One's own keys, with one of them changed: from now on `control` works what `reach` is, and no other control of its device does. A lever means the same on
+ *  every machine, so it is changed on all of them; what one machine alone has (own 1 to 9) is changed for its kind. */
+export const withControl = (own: readonly Keys[], { ofs: [kind] }: InHand, { work, end }: Reach, control: string): readonly Keys[] => {
+  const only = work.lever.startsWith('own ') ? kind : undefined, isIts = (one: Keys): boolean => one.for?.[0] === only, word = `${end === 0 ? '-' : ''}${work.lever}`
+  const { works, ...mine } = own.find(isIts) ?? { label: 'My keys', called: {}, works: {}, ...(only === undefined ? {} : { for: [only] }) }
+  const without = Object.entries(works).map(([name, words]) => [name, isOfController(name) === isOfController(control) ? words.filter(one => one !== word) : words] as const).filter(([name, words]) => words.length > 0 || works[name]!.length === 0)
+  const made: Keys = { ...mine, works: { ...Object.fromEntries(without), [control]: [word, ...(works[control] ?? []).filter(one => one !== word)] } }, others = own.filter(one => !isIts(one))
+  return only === undefined ? [...others, made] : [made, ...others]
+}
+/** What is written on a control: a key that no set names is called by its name. */
+export const calledOf = (control: string, sets: readonly Keys[]): string => sets.find(one => one.called[control] !== undefined)?.called[control] ?? upper(control.replace(/^key /, ''))
+
+/** Every definition that something is of, by name and with no edition: what a set of keys is `for`. */
+export const kindsOf = (of: string | undefined, definitions: ReadonlyMap<string, { readonly of?: string }>): readonly string[] => {
+  const all: string[] = []
+  for (let now = of; now !== undefined; now = definitions.get(now)?.of) { const name = now.replace(/#\d+$/, ''); if (all.includes(name)) break; all.push(name) }
+  return all
+}
 
 /** One line of the help: what an end of a lever does, and the controls that do it, each by what is written on it. `held`: for as long as it is held. */
 export type Helps = { readonly lever: string; readonly label: string; readonly does: string; readonly held: boolean; readonly controls: readonly string[]; readonly called: readonly string[] }
 /** What can be done with what is in hand, and with which controls of a device. What no control of it reaches is told too, with none. */
 export const helpOf = (hand: InHand, device: Keys, sets: readonly Keys[]): readonly Helps[] => {
   const mine = [device, ...sets], controls = [...new Set(mine.flatMap(({ works }) => Object.keys(works)))].filter(control => isOf(control, device))
-  const all = controls.map(control => ({ control, reach: reachOf(control, hand, sets) })), called = (control: string): string => mine.find(one => one.called[control] !== undefined)!.called[control]!
+  const all = controls.map(control => ({ control, reach: reachOf(control, hand, sets) }))
   return hand.works.flatMap(work => ([1, 0] as const).flatMap(end => {
     if (end === 0 && (work.ends === undefined || work.ends[0] === work.rest)) return []
     const by = all.flatMap(({ control, reach }) => (reach?.work === work && reach.end === end ? [control] : []))
-    return [{ lever: work.lever, label: work.label, does: work.says[end], held: work.held, controls: by, called: by.map(called) }]
+    return [{ lever: work.lever, label: work.label, does: work.says[end], held: work.held, controls: by, called: by.map(control => calledOf(control, mine)) }]
   }))
 }
-/** Controls of a controller have the names of its sticks and buttons, all others are of a keyboard. */
-const isOfController = (control: string): boolean => /^(left|right) (stick|trigger|bumper)|^(cross|button) /.test(control)
 const isOf = (control: string, device: Keys): boolean => isOfController(control) === isOfController(Object.keys(device.works)[0] ?? '')
 /** "Hold I: Raise the arms", "Press 1: Dig". */
 export const inSentence = ({ held, called, does }: Helps): string => (called.length === 0 ? does : `${held ? 'Hold' : 'Press'} ${called.join(' or ')}: ${does}`)

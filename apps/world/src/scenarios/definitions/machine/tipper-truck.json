@@ -358,15 +358,17 @@
           "sort": "number",
           "limits": [-1, 1],
           "says": ["Right", "Left"],
-          "springs to": 0
+          "springs to": 0,
+          "lever": "wheel"
         },
         "body": {
           "label": "Body lever",
           "means": "How far it is held towards one of its ends.",
           "sort": "number",
           "limits": [-1, 1],
-          "says": ["Lower", "Raise"],
-          "springs to": 0
+          "says": ["Lower the body", "Raise the body"],
+          "springs to": 0,
+          "lever": "lift"
         },
         "throttle": {
           "label": "Accelerator",
@@ -374,12 +376,34 @@
           "sort": "number",
           "limits": [0, 1],
           "says": ["Up", "Down"],
-          "springs to": 0
+          "springs to": 0,
+          "lever": "throttle"
         },
-        "brake": { "means": "How far it is held towards one of its ends.", "sort": "number", "limits": [0, 1], "says": ["Up", "Down"], "springs to": 0 },
-        "horn": { "means": "How far it is held towards one of its ends.", "sort": "number", "limits": [0, 1], "says": ["Off", "On"], "springs to": 0 },
-        "go": { "means": "How far it is held towards one of its ends.", "sort": "number", "limits": [-1, 1], "says": ["Back", "Forward"], "springs to": 0 },
-        "turn": { "means": "How far it is held towards one of its ends.", "sort": "number", "limits": [-1, 1], "says": ["Right", "Left"], "springs to": 0 }
+        "brake": {
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [0, 1],
+          "says": ["Up", "Down"],
+          "springs to": 0,
+          "lever": "brake"
+        },
+        "horn": { "means": "How far it is held towards one of its ends.", "sort": "number", "limits": [0, 1], "says": ["Off", "On"], "springs to": 0, "lever": "horn" },
+        "go": {
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Drive back", "Drive forward"],
+          "springs to": 0,
+          "lever": "go"
+        },
+        "turn": {
+          "means": "How far it is held towards one of its ends.",
+          "sort": "number",
+          "limits": [-1, 1],
+          "says": ["Turn right", "Turn left"],
+          "springs to": 0,
+          "lever": "turn"
+        }
       }
     }
   },

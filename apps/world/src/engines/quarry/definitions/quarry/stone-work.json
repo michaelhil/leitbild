@@ -8,7 +8,7 @@
     "came to": { "sort": "text", "means": "what its last digging or emptying came to, in a sentence, or that something holds the machine while it is driven; not set while it digs or empties, and before the first" }
   },
   "actions": {
-    "empty": { "means": "empty the machine. A wheel loader raises its bucket; where the truck stands before it, at most 12 metres off, it backs off a little if it stands too near, drives in over the truck's side, tips, and backs out, else it tips where it stands; what misses the truck falls on the ground, and it says afterwards how much of it the truck got. A truck raises its body until the stone has run out behind it, and lowers it; where the heap behind it holds stone back, some stays in" }
+    "empty": { "lever": "own 2", "means": "empty the machine. A wheel loader raises its bucket; where the truck stands before it, at most 12 metres off, it backs off a little if it stands too near, drives in over the truck's side, tips, and backs out, else it tips where it stands; what misses the truck falls on the ground, and it says afterwards how much of it the truck got. A truck raises its body until the stone has run out behind it, and lowers it; where the heap behind it holds stone back, some stays in" }
   },
   "visuals": {
     "text": { "shows": { "does": "does", "for": "does for", "came to": "came to" } },

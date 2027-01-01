@@ -1,13 +1,15 @@
 <script lang="ts">
   import { type Data, type Named, timeInWords } from '@leitbild/scenario'
   import type { DriverView } from '../laws/run/views.ts'
-  import { braked, createDeskKeys, type Does, EMERGENCY, handleSays, holdsTo, HORN, keyOf, MOST, protectionSays, standingSays, stepped, typesIn } from '../diagram/hand.ts'
+  import { EMERGENCY, handleSays, holdsTo, MOST, protectionSays, standingSays } from '../diagram/hand.ts'
   import Lamps from '../diagram/Lamps.svelte'
+  import { inHandOf } from '../../../views/in-hand.ts'
+  import Levers from '../../../views/Levers.svelte'
   import type { PanelGiven } from '../../../views/panel.ts'
   import Messages from '../Messages.svelte'
 
-  /** The desk in the cab of a train: how fast it goes, the lamps in sight, what the train protection says, and the handle, by hand and by key. */
-  const { held, all, time, date, request }: PanelGiven = $props()
+  /** The desk in the cab of a train: how fast it goes, the lamps in sight, what the train protection says, its levers, and the handle. */
+  const { held, all, definitions, time, date, may, request, hold }: PanelGiven = $props()
   type Listed<T> = { readonly list?: readonly T[] } | null | undefined
   type Message = { readonly time: number; readonly from: string; readonly to: string; readonly text: string }
   type Stop = { readonly station: string; readonly due: number | null; readonly stops: boolean }
@@ -37,29 +39,8 @@
     // The look that stays open tells it a moment after the answer.
     setTimeout(() => { if (mine === puts) hand = undefined }, done ? 500 : 0)
   }
-  const does = (what: Does): void => {
-    if (what === 'up' || what === 'down') { const to = stepped(notch, what); if (to !== notch) void put(to) }
-    else if (what === 'brake') { if (braked(notch) !== notch) void put(braked(notch)) }
-    else if (what === 'emergency') void put(EMERGENCY)
-    else if (what === 'awake') void tell('press awake')
-    else if (what === 'turn') void tell('change ends')
-    else if (forced) void tell('release brake')
-  }
-  const read = createDeskKeys(() => notch)
-  $effect(() => {
-    const key = (event: KeyboardEvent): void => {
-      if (event.defaultPrevented || event.isComposing || typesIn(event.target)) return
-      // The horn is heard by others too, so it is no key of the train's own desk.
-      const isHorn = event.code === HORN.key && !event.ctrlKey && !event.metaKey && !event.altKey, what = isHorn ? undefined : read(event)
-      if (what === null) return
-      // A button that has the focus is not pressed by the key as well.
-      event.preventDefault(), event.stopPropagation()
-      if (isHorn && !event.repeat) void tell('sound horn')
-      if (what !== undefined) does(what)
-    }
-    window.addEventListener('keydown', key, { capture: true })
-    return () => { window.removeEventListener('keydown', key, { capture: true }) }
-  })
+  /** Its levers and buttons, and of these the two that are only now and then for anything while they are. */
+  const levers = $derived.by(() => { const { works, ofs } = inHandOf(train, all, definitions, may); return { ofs, works: works.filter(({ action }) => (action !== 'release brake' || forced) && (action !== 'change ends' || is['may turn'] === true)) } })
   /** A number that is not told is not 0. */
   const whole = (x: Data | undefined): string => (typeof x === 'number' ? String(Math.round(x)) : 'not set')
   const share = (kmh: number): number => Math.min(100, kmh / 1.6)
@@ -85,19 +66,13 @@
       <p aria-live="assertive"><strong>{protectionSays(view)}</strong></p>
     </div>
     <div>
+      <h3>Drive</h3>
+      <Levers hand={levers} {hold} {request} asked={is.vigilance === 'warns' ? ['own 1'] : []} />
+    </div>
+    <div>
       <label for="{train} handle">Handle: <strong>{hand === undefined && typeof is.handle !== 'number' ? 'not set' : handleSays(notch)}</strong></label>
       <input id="{train} handle" type="range" min={EMERGENCY} max={MOST} step="1" value={notch} aria-valuetext={hand === undefined && typeof is.handle !== 'number' ? 'not set' : handleSays(notch)} onchange={event => put(event.currentTarget.valueAsNumber)} />
-      <div class="row">
-        <button type="button" disabled={notch <= EMERGENCY} onclick={() => put(notch - 1)}>− Brake <kbd>S</kbd></button>
-        <button type="button" onclick={() => put(0)}>Roll</button>
-        <button type="button" disabled={notch >= MOST} onclick={() => put(notch + 1)}>Power + <kbd>W</kbd></button>
-        <button type="button" onclick={() => does('brake')}>Full brake <kbd>{keyOf('brake')}</kbd></button>
-        <button type="button" class:asked={is.vigilance === 'warns'} onclick={() => does('awake')}>Awake <kbd>{keyOf('awake')}</kbd></button>
-        <button type="button" onclick={() => tell('sound horn')}>Horn <kbd>H</kbd></button>
-        {#if forced}<button type="button" onclick={() => does('release')}>Let the forced brake go <kbd>{keyOf('release')}</kbd></button>{/if}
-        {#if is['may turn'] === true}<button type="button" onclick={() => does('turn')}>Change ends <kbd>{keyOf('turn')}</kbd></button>{/if}
-        <button type="button" class="emergency" onclick={() => put(EMERGENCY)}>Emergency brake <kbd>{keyOf('emergency')}</kbd></button>
-      </div>
+      <div class="row"><button type="button" onclick={() => put(0)}>Roll</button></div>
     </div>
     <details open><summary>Timetable</summary><ol>{#each stations as stop, at (at)}<li>{#if stop.due !== null}<span class="quiet">{timeInWords(stop.due, date, time)}</span>{' '}{/if}{stop.station}{stop.stops ? '' : ', drive through'}</li>{:else}<li class="quiet">None.</li>{/each}</ol></details>
     <Messages {messages} own={String(all.get(train)?.parameters?.label)} to={['the dispatcher']} ready={['Ready to leave', 'I stand at a signal at stop', 'I passed a signal at stop', 'Understood']} now={time} {date} say={(_to, text) => tell('say', { text })} />
@@ -112,6 +87,6 @@
   .desk :global(.lamps) { flex-wrap: wrap; }
   .stop { min-height: 48px; padding: 8px 12px; border: 2px solid var(--edge); border-radius: 6px; } .stop.warns { border-color: #e0a100; } .stop.brakes, .alarm { border-color: var(--wrong); }
   .alarm { padding: 8px 12px; border: 2px solid var(--wrong); font-weight: 600; } input[type='range'] { width: 100%; padding: 0; }
-  .row { display: flex; flex-wrap: wrap; gap: 6px; } .row button { min-height: 32px; padding: 2px 9px; } .asked { outline: 3px solid #e0a100; } .emergency { border: 2px solid var(--text); font-weight: 700; }
-  kbd { margin-left: 4px; padding: 0 4px; border: 1px solid var(--edge); border-radius: 3px; color: var(--quiet); font: inherit; font-size: 11px; } ol { list-style: none; } .small { font-size: 11px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; } .row button { min-height: 32px; padding: 2px 9px; }
+  ol { list-style: none; } .small { font-size: 11px; }
 </style>

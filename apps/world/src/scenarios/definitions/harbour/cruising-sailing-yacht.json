@@ -505,7 +505,8 @@
           "sort": "number",
           "limits": [-1, 1],
           "says": ["Right", "Left"],
-          "springs to": 0
+          "springs to": 0,
+          "lever": "wheel"
         },
         "ahead": {
           "label": "Thrust handle (it stays)",
@@ -513,23 +514,26 @@
           "sort": "number",
           "limits": [-1, 1],
           "says": ["Astern", "Ahead"],
-          "springs to": 0
+          "springs to": 0,
+          "lever": "thrust"
         },
         "go": {
           "label": "Ordered speed",
           "means": "How far it is held towards one of its ends.",
           "sort": "number",
           "limits": [-1, 1],
-          "says": ["Slower", "Faster"],
-          "springs to": 0
+          "says": ["Go slower", "Go faster"],
+          "springs to": 0,
+          "lever": "go"
         },
         "turn": {
           "label": "Ordered course",
           "means": "How far it is held towards one of its ends.",
           "sort": "number",
           "limits": [-1, 1],
-          "says": ["Right", "Left"],
-          "springs to": 0
+          "says": ["Turn right", "Turn left"],
+          "springs to": 0,
+          "lever": "turn"
         }
       }
     }

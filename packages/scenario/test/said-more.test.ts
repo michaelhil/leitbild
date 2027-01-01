@@ -41,6 +41,7 @@ test('a lever is a word, or one for each of the choices that have one; of an act
   expect(sent({ sort: 'number', limits: [-1, 1], 'springs to': 0, lever: 'lift' })).toEqual([])
   expect(sent({ 'one of': ['hold', 'home'], sort: 'text', lever: { home: 'own 3' } })).toEqual([])
   expect(sent({ 'one of': ['hold', 'home'], sort: 'text', lever: { land: 'own 2' } })).toEqual(['actions.move.with.lift.lever.land: is none of "one of": a lever is said for each choice, or for all of it with one word'])
+  for (const not of [{ sort: 'number', limits: [0, 1] }, { sort: 'number', 'springs to': 0 }, { sort: 'text', 'one of': ['a'] }]) expect(sent({ ...not, lever: 'lift' })).toEqual([expect.stringContaining('one lever is for what is held')])
   expect(faultsOf({ parameters: { lift: { means, is: 0, lever: 'lift' } } })).toEqual(['parameters.lift.lever: only what is sent with an action is worked by a lever'])
   expect(faultsOf({ actions: { dig: { means, lever: 'own 1' }, empty: { means, lever: 'own 2', with: { deep: { means, is: 1 } } } } })).toEqual([])
   expect(faultsOf({ actions: { say: { means, lever: 'own 1', with: { text: { means, sort: 'text' } } } } })).toEqual(['actions.say.lever: one press sends nothing, and this action is sent something: say the lever there'])

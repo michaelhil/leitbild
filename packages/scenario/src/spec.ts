@@ -116,6 +116,8 @@ const specBy = (byEngine: boolean, isSent = false): Shape<Spec> => shape<Spec>({
   if (read.lever !== undefined && !isSent) wrong(faults, under(here, 'lever'), 'only what is sent with an action is worked by a lever')
   else if (isNamed(read.lever)) for (const choice of Object.keys(read.lever)) if (!all?.some(one => String(one) === choice))
     wrong(faults, under(here, `lever.${choice}`), 'is none of "one of": a lever is said for each choice, or for all of it with one word')
+  else if (read.lever !== undefined && (read['springs to'] === undefined || (read.limits === undefined && says !== 'true or false')))
+    wrong(faults, under(here, 'lever'), 'one lever is for what is held: say "springs to", and "limits" or true or false. For "one of", say a lever for each choice that has one')
   if (read.step !== undefined && (says !== 'number' || read.step <= 0)) wrong(faults, under(here, 'step'), 'a step is above 0, and for a number')
   const ends = endsOf(read)
   if (read.says !== undefined && read.says.length !== ends?.length) wrong(faults, under(here, 'says'), ends === undefined
