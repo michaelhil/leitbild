@@ -484,7 +484,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const { name } = one, logs = given.logs(name)
     one.last = undefined
     const started = await startSession({
-      definitions: writingFor(one), may: (agent, of) => hasIn(one, personOf(one, agent), of), code: forOneSession(given.code), files: given.files, ...(given.stamps && { stamps: given.stamps }), ...(given.programs && { programs: programsFor(one, given.programs.start), 'room for programs': roomIn(one), 'program files': given.programs.read, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'lines have': limits.linesBytes, 'a refusal keeps': limits.refusedSigns, 'real time': realTimeFor(one), 'has begun': hasBegun,
+      definitions: writingFor(one), may: (agent, of) => hasIn(one, personOf(one, agent), of), code: forOneSession(given.code), files: given.files, ...(given.stamps && { stamps: given.stamps }), ...(given.programs && { programs: programsFor(one, given.programs.start), 'room for programs': roomIn(one), 'program files': given.programs.read, tells: (words: string) => tell(oneLine(words)) }), logs, name, by: toPackage(who), scenario, limits: given.sessionLimits, 'lines have': limits.linesBytes, ...(limits.heldFor === Infinity ? {} : { 'held for': limits.heldFor }), 'a refusal keeps': limits.refusedSigns, 'real time': realTimeFor(one), 'has begun': hasBegun,
     })
     if (started.session === undefined) logs.drop()
     one.stuck = started.session?.goesOn === false ? started.session : undefined
@@ -607,10 +607,11 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     const noRoom = sent.do === 'request' && sent.action === 'keep' && !sent.tried ? await isDiskFull() : undefined
     if (noRoom !== undefined) return noRoom
     one.busy += 1, one.came = now()
-    let stays = false
+    // Only what this message added is taken back: others that are held open over the same socket stay so.
+    let stays = false, isAdded = false
     try {
-      if (sent.open === true && until !== undefined && !until.aborted && !one.open.has(until)) {
-        one.open.add(until)
+      if (sent.open !== undefined && until !== undefined && !until.aborted && !one.open.has(until)) {
+        one.open.add(until), isAdded = true
         until.addEventListener('abort', () => { one.open.delete(until), one.came = now() }, { once: true })
       }
       const session = await heldOf(one, who)
@@ -629,8 +630,8 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
       throw failure
     } finally {
       one.busy -= 1, one.came = now()
-      // A look that was refused does not stay open, and keeps nothing awake.
-      if (!stays && until !== undefined) one.open.delete(until)
+      // What was refused does not stay open, and keeps nothing awake.
+      if (!stays && isAdded) one.open.delete(until!)
       const session = await one.held?.catch(() => undefined)
       if (session !== undefined) await settle(one, session)
     }
@@ -672,7 +673,9 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     if (stopping) return no('server', 'This server is stopping, and every session rests.', 'Send it again when the server is there again.')
     const { data: sent, faults } = checkMessage(message)
     if (sent === undefined) return no('message', `The message is not understood: ${inOneText(faults!)}.`, 'Send one of the four messages, as the guide writes them.')
-    if ('open' in sent && sent.open && told === undefined) return no('message', 'What stays open is sent over a socket, and this came as one request.', 'Open a socket at the same path, or leave "open" out and send "since".')
+    if (sent.do === 'look' && sent.open && told === undefined) return no('message', 'A look that stays open is sent over a socket, and this came as one message.', 'Open a socket at the same path, or leave "open" out and send "since".')
+    // Nobody would hear that whoever sent it is gone.
+    if (sent.do === 'request' && 'open' in sent && sent.open === true && told === undefined && limits.heldFor === Infinity) return no('message', 'A request that stays open until it is ended is sent over a socket, and this came as one message.', 'Say with "open" for how many seconds it is held, or open a socket at the same path.')
     const signs = 'word' in sent ? sent.word?.length ?? 0 : 0
     if (signs > limits.wordSigns) return no('limit', `The words to look for have ${signs} signs, and they have at most ${limits.wordSigns} together.`, 'Look for fewer words.')
     if (sent.do === 'look at definitions') {

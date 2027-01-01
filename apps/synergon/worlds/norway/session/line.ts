@@ -20,7 +20,7 @@ type Named<T> = { readonly [name: string]: T };
 export interface Use { readonly of?: string; readonly at?: Data; readonly where?: Data; readonly parameters?: Named<Data>; readonly variables?: Named<Data>; readonly role?: Data; readonly taken?: Data; readonly "may be requested"?: readonly string[]; readonly "may be changed"?: readonly string[]; readonly contains?: Named<Use | null> }
 /** A component as the page holds it, with its full name. */
 export type Held = Omit<Use, "contains"> & { readonly name: string; readonly contains: readonly string[] };
-export interface Answer { readonly done: boolean; readonly why?: string; readonly instead?: string; readonly because?: string; readonly told?: string; /** What an action tells that is more than a sentence. */ readonly tells?: unknown; readonly session?: string; readonly seen?: unknown; readonly time?: number; readonly cut?: { readonly after: string } }
+export interface Answer { readonly done: boolean; /** Of what is held: for so many real seconds, unless it is sent again. */ readonly "held for"?: number; readonly why?: string; readonly instead?: string; readonly because?: string; readonly told?: string; /** What an action tells that is more than a sentence. */ readonly tells?: unknown; readonly session?: string; readonly seen?: unknown; readonly time?: number; readonly cut?: { readonly after: string } }
 /** What a definition says of how a view shows it, by the sort of view. */
 export type Visuals = Named<Named<Data>>;
 export type Message = Named<Data> & { readonly do: string };
@@ -200,14 +200,21 @@ export class Line {
       socket.onmessage = ({ data }) => { let a: Answer; try { a = answerIn(String(data)); } catch (e) { why = (e as Error).message; return socket.close(); } one.waits.shift()?.(a); };
       socket.onclose = () => { if (this.requests === one) this.requests = undefined; for (const h of [...one.held]) h.lost(why); };
     }
+    // The server lets go when it hears no more of a hand: what is held is sent again three times within the seconds its answer says, also where it is as it was.
+    let again: ReturnType<typeof setInterval> | undefined; const ends = () => { over = true; clearInterval(again); };
     const { socket, waits, held } = this.requests!; let over = false, last = message(sent), isSent = false, isThere: boolean | undefined;
-    const say = (m: Message, hears: (a: Answer) => void) => { waits.push(hears); socket.send(JSON.stringify(m)); }, answered = (a: Answer) => { isThere ??= a.done; if (!over) told(a); };
+    const say = (m: Message, hears: (a: Answer) => void) => { waits.push(hears); socket.send(JSON.stringify(m)); }, answered = (a: Answer) => {
+      isThere ??= a.done; if (over) return;
+      if (a.done && a["held for"] !== undefined) again ??= setInterval(() => { if (socket.readyState === WebSocket.OPEN) say(last, answered); }, a["held for"] * 1000 / 3);
+      if (!a.done && a.because === "message") clearInterval(again);
+      told(a);
+    };
     // the last one not sent yet goes when the socket is open: of a request that is held only the newest data count
-    const one = { begins: () => { isSent = true; say(last, answered); }, lost: (why: string) => { if (over) return; over = true; held.delete(one); told({ done: false, because: "server", why: `It is not held any more: ${why}`, instead: "Look at what is so now, and request it again." }); } };
+    const one = { begins: () => { isSent = true; say(last, answered); }, lost: (why: string) => { if (over) return; ends(); held.delete(one); told({ done: false, because: "server", why: `It is not held any more: ${why}`, instead: "Look at what is so now, and request it again." }); } };
     held.add(one); if (socket.readyState === WebSocket.OPEN) one.begins();
     return {
       change: (data) => { if (over) return; last = message(data); if (isSent && socket.readyState === WebSocket.OPEN) say(last, answered); },
-      close: () => { if (over) return; over = true; const { open: _, ...ended } = last; if (isSent && isThere !== false && socket.readyState === WebSocket.OPEN) say(ended as Message, () => {}); held.delete(one); },
+      close: () => { if (over) return; ends(); const { open: _, ...ended } = last; if (isSent && isThere !== false && socket.readyState === WebSocket.OPEN) say(ended as Message, () => {}); held.delete(one); },
     };
   }
 }

@@ -30,7 +30,7 @@ test('105: what the engine refuses while a request is open is only answered: the
   // The data it is closed with are refused: that is the answer, and the request ends all the same.
   refused(await helm(session, 1500, false), 'engine', 'at most 1200')
   expect((await look(PUMP)).written).toMatchObject([{ n: 2, action: 'drive', with: { turns: 200 }, once: 'hand', answer: { done: true } }])
-  refused(await helm(session, 300), 'message', 'belongs to another request')
+  refused(await helm(session, 300), 'message', 'has ended')
 })
 test('105: where the first data are refused nothing is open, and it is written at once', async () => {
   const { session, look } = await atDesk()

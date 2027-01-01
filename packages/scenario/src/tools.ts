@@ -58,6 +58,7 @@ export const MESSAGE_TOOLS: readonly MessageTool[] = [
       component: text('Its full name, as a look told it: /plant/unit/rcp-a.'), action: text('stop, set, take, …'),
       with: { type: 'object', description: 'What is sent with the action, by name: {"parameters": {"capacity": 60}}.' },
       once: text('A name of your own for this request: sent again with it, it is carried out once.'),
+      open: { type: 'number', exclusiveMinimum: 0, description: 'With once, for an action that springs back: for how many seconds it is held. Sent again with the same once, it is held for as long again; with no open, it is let go at once.' },
       tried: { type: 'boolean', description: 'true: you are told what would happen, and nothing is changed. Else leave it out.' },
       reverses: { type: 'integer', minimum: 1, description: 'Only to take a change back: the n of the answer to it. Refused where the same was set since.' },
       name: text('Only for take out and bring back of a session you started or of what you kept, in place of session, from and component: session/7kq2-m4x9, agent/one/monday.'),

@@ -67,7 +67,7 @@ export type InSession = {
   watch(from: string, told: (told: Told) => void, component?: string, undone?: true): Promise<Watch | Refused>
   /** Requests an action of a component, from a role or, for take, leave and end, with none. Requests are sent in the order given. */
   request(from: string | undefined, component: string, action: string, sent?: Named<Data>, more?: RequestMore): Promise<Answer>
-  /** Requests an action that stays open; `told` is given each answer to it. */
+  /** Requests an action that stays open, and holds it on until it is closed; `told` is given each answer that says something else than the one before. */
   hold(from: string, component: string, action: string, sent: Named<Data>, told: (answer: Answer) => void): HeldRequest
 }
 export type Client = {
@@ -94,6 +94,8 @@ export const HOLDS = 1000
 const SENDS = 3
 /** The longest wait before a broken look is opened again, in real seconds. */
 const LONGEST = 30
+/** So many times what is held is sent within the time after which the server lets go: one that is lost or late on the way lets go of nothing. */
+const SENT_WITHIN = 3
 const NONE: Told = { came: [], went: [], changed: [], written: [] }
 const inside = (name: string, place: string): boolean => place === '/' || name === place || name.startsWith(`${place}/`)
 /** Whether both are the same line, also where one of them counts and the other does not. When each was written in real time is not looked at: a server that
@@ -279,9 +281,21 @@ export const createClient = ({ transport, wait, newName }: Given): Client => {
 
     const hold: InSession['hold'] = (from, component, action, sent, told) => {
       const message = (data: Named<Data>): RequestMessage => ({ do: 'request', session: name, from, component, action, with: data, once, open: true }), once = newName()
+      let last = sent, isOver = false, again = 0, before: Answer | undefined
+      // The server lets go when it hears no more of a hand: what is held is sent again in time, also where it is as it was.
+      const holdsOn = async (): Promise<void> => { for (;;) { await wait(again); if (isOver) return; one.send(message(last)) } }
+      const answered = (answer: Answer): void => {
+        // It has ended there: whoever still holds it is told so, and nothing is sent any more.
+        if (!answer.done && answer.because === 'message') isOver = true
+        const holds = answer.done ? answer['held for'] : undefined, isFirst = again === 0
+        if (holds !== undefined) { again = holds / SENT_WITHIN; if (isFirst && !isOver) void holdsOn() }
+        const isNew = before === undefined || !same({ ...before, n: 0, time: 0 }, { ...answer, n: 0, time: 0 })
+        before = answer
+        if (isNew) told(answer)
+      }
       // It is not opened again by itself: what was held would come back when nobody holds it any more.
-      const { send, close } = transport.open(message(sent), told, why => told({ done: false, because: 'server', why: `It is not held any more: ${why}`, instead: 'Look at what is so now, and request it again.' }))
-      return { change: data => send(message(data)), close }
+      const one = transport.open(message(sent), answered, why => { isOver = true; told({ done: false, because: 'server', why: `It is not held any more: ${why}`, instead: 'Look at what is so now, and request it again.' }) })
+      return { change: data => { last = data; one.send(message(data)) }, close: () => { isOver = true; one.close() } }
     }
 
     return {

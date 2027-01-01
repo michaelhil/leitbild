@@ -6,7 +6,7 @@ import { isHigherPriority } from './laws/engine/model.ts'
 import { patch } from './laws/engine/values.ts'
 import { refusalCode } from './laws/refusal.ts'
 import { HANDS_OFF, type Levers, takenInHand, withLevers } from './in-hand.ts'
-import { type Driven, idOf, isUnit, type Run, whyOf } from './run.ts'
+import { idOf, isUnit, type Run, whyOf } from './run.ts'
 import { CRUISING_HEIGHT, pointOf } from './setup.ts'
 import { facedBy } from './told.ts'
 
@@ -116,12 +116,6 @@ export const askedOf = (request: Requested, read: Read, run: Run): Asked | Refus
   return { intents: all as readonly Intent[], orders, by: { by: from ?? 'nobody', commandable: commandsEveryUnit, commandId: `order-${orders}` as NonNullable<EngineActor['commandId']> } }
 }
 
-/** The units whose "steer" was held open and has ended (105): the hand is gone, or the way to it was lost. Where something else was ordered since,
- *  that holds. */
-export const lostHands = (driven: Driven, read: Read): readonly string[] => read.requested.flatMap(({ component, action, done, with: sent }) => {
-  const hand = action === 'steer' && done ? driven[component] : undefined
-  return hand === undefined || (sent.wheel ?? hand.wheel) !== hand.wheel || (sent.go ?? hand.go) !== hand.go ? [] : [component]
-})
 /** The units in somebody's hands that go on by themselves now: their crew left, or for a while nobody has had a hand on their levers. */
 export const letGo = ({ law, driven }: Run, read: Read): readonly string[] => [...law.units.values()].flatMap(({ id, byHand }) =>
   (byHand === true && ((driven[id]?.off ?? HANDS_OFF) >= HANDS_OFF || !read.component(id)!.contains.some(name => read.component(name)?.taken === true)) ? [id] : []))

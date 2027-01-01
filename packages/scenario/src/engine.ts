@@ -47,6 +47,8 @@ export type Requested = {
   readonly component: string; readonly action: string; readonly with: Named<Data>; readonly from?: string; readonly tried?: true
   /** What was sent to say where, by its name in `with`: the same place, counted from "/" (102). */
   readonly where?: Named<At>
+  /** The levers in `with` that nobody holds any more: they stand there as where they spring to (105). What is left out of `with` stays as it is. */
+  readonly 'let go'?: readonly string[]
 }
 
 /** What an engine may read, and no more (29, 30). It is the same when the engine starts, computes and carries out an action. */

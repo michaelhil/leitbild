@@ -186,7 +186,7 @@ export const engine: EngineCode = async started => {
     const sat = parts[kind], q = readings(kind), at = quarry.onEarth(quarry[kind].run.place!())
     return [sat.name, { label: sat.label, at: [at.lon, at.lat], heading: 0, ...(taken[kind] ? { by: sat.driver } : {}), readings: [{ id: 'speed', label: 'Speed', unit: 'km/h', value: q.speed! }, { id: 'load', label: 'Load', unit: 't', value: q.load! }] }]
   }))
-  /** Before the laws go on: who has a driver, which switches were set, and whose hold of the levers has ended. A machine is braked for
+  /** Before the laws go on: who has a driver, and which switches were set. A machine is braked for
    *  want of a driver only where time passes: what was kept does not say who drove, and they take their machines again first. */
   const heeds = (read: Read, passes: boolean): Record<Kind, boolean> => {
     const taken = { loader: false, truck: false }
@@ -203,14 +203,6 @@ export const engine: EngineCode = async started => {
         }
         seen[kind] = here.parameters
       }
-    }
-    // A request that held the levers and has ended is told here (105), and no other: its hand is gone, or the way to it was lost. The
-    // levers go to rest, if they still stand as it held them.
-    for (const { component, action, done, with: sent } of read.requested) {
-      const kind = action === 'move the levers' && done ? KINDS.find(one => parts[one].name === component) : undefined
-      if (kind === undefined || held[kind]) continue
-      const now = leversOf(kind)
-      if (Object.keys(now).every(lever => typeof sent[lever] !== 'number' || now[lever] === sent[lever])) quarry[kind].run.steer!({})
     }
     return taken
   }
@@ -264,10 +256,12 @@ export const engine: EngineCode = async started => {
     return false
   }
 
-  const carriedOut = ({ component, action, from, with: sent, tried }: Requested): CarriedOut | Refusal => {
+  const carriedOut = ({ component, action, from, with: sent, tried, 'let go': lets }: Requested): CarriedOut | Refusal => {
     const kind = KINDS.find(one => parts[one].name === component || parts[one].stoneWork === component)
     if (kind === undefined) return no('It is in no machine of this quarry.', 'Request it of the one in a wheel loader or a truck.')
     const sat = parts[kind], { run, controls } = quarry[kind], q = readings(kind), d = doing[kind]
+    // It digs or empties by itself by now, or stands braked with no driver: nobody's hand is on its levers any more.
+    if (lets !== undefined && (d !== undefined || held[kind])) return { done: true }
     if (from !== sat.driver) return no('Only its driver moves it.', `Take the role ${sat.driver} and request it from there.`)
     const now = (said: string): CarriedOut => {
       if (tried) return { done: true, told: said }

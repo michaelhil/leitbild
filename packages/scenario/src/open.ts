@@ -151,12 +151,14 @@ export const tellOpen = (on: Inside): void => {
 export const endLooks = (on: Inside, why: Answer): void => { for (const open of [...on.openLooks]) { on.openLooks.delete(open); open.told(why) } }
 
 export const keyOf = (agent: string, once: string): string => `${agent}\n${once}`
-/** A request that stayed open ends: it is written as one line, with the last that was carried out and its answer. */
+/** A request that stayed open ends: it is written as one line, with the last that was carried out and its answer. Its levers are loose from then on. */
 export const endRequest = (on: Inside, key: string, time = on.time): Answer | undefined => {
   const open = on.openRequests.get(key)
   if (open === undefined) return undefined
   on.openRequests.delete(key)
-  // The engine that carried it out reads it too, as any other: so it learns that nobody holds it open any more.
+  open.off?.()
+  if (open.hold !== undefined) on.loose.push({ hold: open.hold, from: open.sent.from })
+  // The engine that carried it out reads it too, as any other: so it learns that what is no lever is not held open any more.
   const { who, sent, done: { carriedBy: _by, ...done } } = open, { answer } = done, line = addLine(on, who.agent, sent, done, time)
   return { ...answer, n: line.n, time: answer.time ?? line.time }
 }

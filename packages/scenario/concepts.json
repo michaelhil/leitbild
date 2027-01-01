@@ -905,12 +905,12 @@
   {
    "id": 104,
    "word": "action",
-   "text": "A request may carry a name the agent gives it: sent again with that name it is carried out once, and the same answer is given. The name belongs to that one request: sent with another request, it is refused."
+   "text": "A request may carry a name the agent gives it: sent again with that name it is carried out once, and the same answer is given. The name belongs to that one request: sent with another request, or to hold again what has ended, it is refused."
   },
   {
    "id": 105,
    "word": "action",
-   "text": "A request can stay open, under a name the agent gives it: what is sent with it may change, the engine follows the latest it did not refuse, and that is written down once, when the request ends."
+   "text": "A request can stay open, under a name the agent gives it: for some seconds, and for as many again each time it is sent again. What is sent with it may change, the engine follows the latest it did not refuse, and that is written down once, when the request ends. What is held goes back then to where it springs to. Of several that hold the same, the one farthest from there counts."
   },
   {
    "id": 106,
@@ -1197,7 +1197,8 @@
     "faults",
     "cut",
     "stays",
-    "keeps under"
+    "keeps under",
+    "held for"
    ]
   },
   {

@@ -35,6 +35,7 @@ const OF_THE_SERVER: { readonly [L in Exclude<keyof ServerLimits, 'startCounts' 
   binsFor: server('seconds', 'How long what lies in the bin can be brought back. Then it is gone.'),
   diskFree: server('bytes', 'How much of the disk is kept free. With less, no session starts and nothing more is kept; what runs goes on, and clearing away works.'),
   linesBytes: server('bytes', 'How much the lines of what was done in one session have together. With more, nothing more is requested in it: it can be looked at, kept, left and ended. Whoever raises this raises the size of a file that is read too: else a session could grow so large that it is not read again.'),
+  heldFor: server('seconds', 'How long a lever, or whatever else is held, stays as it is after the last word of whoever holds it. Then it springs back. Switched off, it stays until they let go or the way to them is closed.'),
   refusedSigns: server('signs', 'How much is written down of what was sent with a request that was refused. Of more only how it begins, and how much it was.'),
   fileBytes: server('bytes', 'How large a file of a session at rest, or of what somebody kept, may be to be read. A larger one is not read, and its session does not go on: it is cleared away like any other that nobody comes to. Hold it several times as large as what the lines of a session may have.'),
   runsOnAlone: server('seconds', 'How long a session runs on with nobody looking. Its scenario may say less. Then it rests, and goes on when somebody looks.'),

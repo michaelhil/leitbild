@@ -2,7 +2,7 @@
 // A name of the model is told from a name of an author by where it stands: `properties`, `parameters` and `variables` hold only
 // the names an author gives, and no check here reads a name inside them.
 
-import { type Check, type Data, type Fault, type Named, type Shape, byName, checked, data, dataWithNames, either, held, isNamed, lazy, listOf,
+import { type Check, type Data, type Fault, type Named, type Shape, above0, byName, checked, data, dataWithNames, either, held, isNamed, lazy, listOf,
   notBelow0, number, oneOf, orNull, refuse, seconds, shape, text, under, whole, wrong, yes } from './data.ts'
 import { type ComponentName, SESSION_ACTIONS, agent, componentName, definitionName, fullComponentName, isInOneOf, isPart, isSessionAction, outermostOf, part, readComponentName,
   readDefinitionName } from './names.ts'
@@ -117,6 +117,8 @@ export type Done = InEveryAnswer & {
   readonly seen?: Seen | Definition | readonly Named<Data>[] | string
   readonly written?: readonly Line[]; readonly tells?: Data; readonly session?: string; readonly cut?: { readonly after: string }
   readonly stays?: readonly string[]; readonly 'keeps under'?: string
+  /** Of a request that stays open: for so many real seconds from now, unless it is sent again. Left out: until it is ended, or whoever sent it is gone. */
+  readonly 'held for'?: number
 }
 export type Refused = InEveryAnswer & { readonly done: false; readonly why: string; readonly instead: string; readonly because: Because }
 /** Every answer says whether it was done (97). */
@@ -294,7 +296,7 @@ const anySeen: Check<Seen | Definition | readonly Named<Data>[] | string> =
 const wasSo = shape<Use & { readonly name?: string }>({ ...useNames(true, true), name: part })
 export const answer: Shape<Answer> = shape<Answer>({
   done: oneOf(true, false), told: text, now: orNull(useBySession), was: orNull(wasSo), seen: anySeen, written: lines, tells: data, session: part,
-  stays: listOf(definitionName), 'keeps under': definitionName,
+  stays: listOf(definitionName), 'keeps under': definitionName, 'held for': above0,
   n: whole, time: notBelow0, why: text, instead: text, because: oneOf(...BECAUSE), faults: listOf(fault),
     cut: shape<{ readonly after: string }>({ after: text }, ['after']),
 }, ['done'], (read, here, faults: Fault[]) => {

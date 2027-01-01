@@ -30,8 +30,14 @@ export type OpenLook = {
 export type ToldOnce = { readonly here: unknown; readonly shape: number; readonly use: Use }
 /** What carrying out a request gave beside its answer: where a link passed it on to, as which request, and which engine did it. */
 export type CarriedOut = { readonly answer: Answer; readonly through?: string; readonly request?: Requested; readonly carriedBy?: string }
-/** The latest that was sent with it and carried out. */
-export type OpenRequest = { readonly who: Who; readonly sent: RequestSent & { readonly from: string }; readonly done: CarriedOut }
+/** Where each lever stands that one open request holds. `moved`: the count of the change that put it there, so that of two the newer is known. */
+export type Levers = Named<{ readonly is: Data; readonly moved: number }>
+/** The levers one open request holds: of which component and action, at the end of the links, and where each springs to. */
+export type Hold = { readonly component: string; readonly action: string; readonly springs: Named<Data>; readonly levers: Levers }
+/** The latest that was sent with it and carried out. `until`: the real seconds of the session at which it ends, unless it is sent again. `off`: called when it
+ *  has ended: nobody waits any more for whoever sent it to be gone. */
+export type OpenRequest = { readonly who: Who; readonly sent: RequestSent & { readonly from: string }; readonly done: CarriedOut; hold?: Hold | undefined
+  until: number; off?: (() => void) | undefined }
 export type Inside = {
   readonly given: Given; readonly name: string; readonly reader: Reader; readonly copy: Copy; readonly logs: LogLines
   readonly startedBy: string
@@ -62,6 +68,9 @@ export type Inside = {
   waiting: (readonly [engine: string, request: EngineRequest])[]
   readonly openLooks: Set<OpenLook>
   readonly openRequests: Map<string, OpenRequest>
+  /** Levers whose hand is gone and that have not gone back yet, with the role they were held from; and how often a lever was moved. */
+  readonly loose: { readonly hold: Hold; readonly from: string }[]
+  moves: number
   /** How a role was lost since open looks were last told, by role and agent: who sent `leave`, and from which role; or after how many
    *  seconds in which nothing came; or because its right to it ended. */
   readonly lost: Map<string, { readonly by: string; readonly from?: string } | { readonly after: number } | { readonly may: true }>

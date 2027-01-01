@@ -52,6 +52,7 @@ Every answer has `done`. Done: `told`, a text; after a change `now` and `was`, a
 - The time: `set` of "/" with `{"session": {"speed": 0}}`. 0 lets it stand.
 - To see what a request would do: send `"tried": true`. Nothing is changed.
 - If you may have to send a request again, send `"once"` with a name of your own: it is carried out once.
+- To hold a lever: send `"open": 2` with `"once"`, a name of your own. It stays where you put it for 2 seconds, and for as long again each time you send it again under that name. Then it springs back. To let go at once, send it with no `open`. Look at how it goes meanwhile. A lever sent with no `open` stays until somebody orders otherwise: on what moves, hold it.
 
 ## What is written down
 

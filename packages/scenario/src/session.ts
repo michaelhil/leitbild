@@ -5,6 +5,7 @@ import { type NotGiven, carriesAll, end, letStand, round } from './engines.ts'
 import { type Named, copyOf, inOneText } from './data.ts'
 import type { Answer, Definition, Listed, Refused, RoleForm, Use } from './form.ts'
 import type { Agent, Given, LookSent, RequestSent, Session, Started, Told } from './given.ts'
+import { endLate, nextEnd, springBack } from './hold.ts'
 import { type Inside, comes, whenLeft } from './inside.ts'
 import { atRest, ofItself } from './keep.ts'
 import { no, tooLarge } from './limits.ts'
@@ -57,16 +58,25 @@ export const startSession = async (given: Given): Promise<Started> => {
 
   /** What the session holds while it runs. At rest it holds nothing, and is what was written (78). */
   let on: Inside | undefined = first, is: Session['is'] = 'running', written: Definition | undefined, last: Promise<unknown> = Promise.resolve()
+  /** The levers that nobody holds any more go back, and what engines request because of it is carried out. */
+  const letsLoose = async (now: Inside): Promise<void> => { if (now.loose.length > 0) { await springBack(now); await requestsOfEngines(now) } }
   /** One after the other, in the order they arrive (61). Then every open look is told what changed. What it gives is a copy. */
   const inTurn = <T>(does: () => Promise<T>): Promise<T> => {
-    const now = last.then(async () => { if (on !== undefined) on.since = given['real time']?.now() ?? 0; const made = copyOf(await does()); if (on !== undefined) endRequests(on, 'gone'), tellOpen(on); return made })
+    const now = last.then(async () => {
+      if (on !== undefined) on.since = given['real time']?.now() ?? 0
+      const made = copyOf(await does())
+      if (on !== undefined) { endRequests(on, 'gone'); await letsLoose(on); tellOpen(on) }
+      return made
+    })
     last = now.catch(() => undefined)
     return now
   }
   /** What rests or has ended is left as it is. */
   const whileItRuns = <T>(does: (now: Inside) => Promise<T>, other: T): Promise<T> => inTurn(async () => (on === undefined ? other : does(on)))
   /** Looks that are not held open wait for the requests their agent sent before them, and for no engine that computes (92). */
-  const looks = new Set<() => void>(), requests = new Set<Who>()
+  const looks = new Set<() => void>(), requests = new Set<Who & { readonly key?: string | undefined }>()
+  /** Whether a request that is held was sent again and waits its turn: the session may be slow, and nobody lets go because of that. */
+  const isComing = (key: string): boolean => [...requests].some(one => one.key === key)
   const withLooks = (now: Inside): Inside => { now.looks = () => { for (const answers of [...looks]) answers() }; return now }
   withLooks(first)
   const allEngines = async (now: Inside): Promise<void> => end(now, nearIn(now.copy).engines.flatMap(engine => now.copy.get(engine)!.runs ?? []))
@@ -120,6 +130,7 @@ export const startSession = async (given: Given): Promise<Started> => {
   }
   const rest = async (now: Inside): Promise<void> => {
     endRequests(now, 'all')
+    await letsLoose(now)
     await settle(now)
     written = await whole(now)
     const full = await given.definitions.write(written)
@@ -154,8 +165,12 @@ export const startSession = async (given: Given): Promise<Started> => {
     if ((sent.do !== 'look' && sent.do !== 'request') || !('session' in sent) || sent.session !== name)
       return no('name', `This is the session ${name}: it takes a look and a request that name it.`,
         'Send what names no session, or another, to whoever holds the sessions.')
-    /** Whoever let the agent in says it is gone: what it holds open ends, and nothing else does. */
-    const whenGone = (does: () => void): void => until?.addEventListener('abort', () => void inTurn(async () => does()), { once: true })
+    /** Whoever let the agent in says it is gone: what it holds open ends, and nothing else does. It gives how to wait for that no longer. */
+    const whenGone = (does: () => void): (() => void) => {
+      const ends = (): void => void inTurn(async () => does())
+      if (until?.aborted) ends(); else until?.addEventListener('abort', ends, { once: true })
+      return () => until?.removeEventListener('abort', ends)
+    }
     if (sent.do === 'look' && sent.open !== true) {
       const { do: _do, session: _session, open: _open, ...rest } = sent, before = [...requests].filter(one => one.agent === who.agent)
       const looked = (now: Inside): Answer => { comes(now, sent.from, who.agent); return look(now, who.agent, rest) }
@@ -171,7 +186,7 @@ export const startSession = async (given: Given): Promise<Started> => {
         }).catch(fail)
       })
     }
-    const mine = { ...who }
+    const mine = { ...who, key: sent.do === 'request' && sent.open !== undefined && sent.once !== undefined ? keyOf(who.agent, sent.once) : undefined }
     if (sent.do === 'request') requests.add(mine)
     const gives = inTurn<Answer>(async () => {
       const now = await inside()
@@ -197,7 +212,8 @@ export const startSession = async (given: Given): Promise<Started> => {
       const key = rest.once === undefined ? undefined : keyOf(who.agent, rest.once)
       if (key === undefined || (rest.open === undefined && !now.openRequests.has(key))) return carry(now, who, rest)
       const was = now.openRequests.has(key), answer = await carryOpen(now, who, rest, until)
-      if (!was && now.openRequests.has(key)) whenGone(() => { if (on !== undefined) endRequest(on, key) })
+      const open = was ? undefined : now.openRequests.get(key)
+      if (open !== undefined) open.off = whenGone(() => { if (on?.openRequests.has(key)) endRequest(on, key) })
       return answer
     }), gone = (): void => void requests.delete(mine)
     void gives.then(gone, gone)
@@ -223,11 +239,13 @@ export const startSession = async (given: Given): Promise<Started> => {
       (port === undefined ? 0 : port.now() - began)
     let slow = false
     for (let still = seconds; still > 1e-9;) {
-      const left = whenLeft(now), until = left.it === 'runs on' ? Infinity : left.after - now.left, one = Math.min(still, until > 0 ? until : still)
+      const left = whenLeft(now), until = left.it === 'runs on' ? Infinity : left.after - now.left, one = Math.min(still, until > 0 ? until : still, nextEnd(now))
       const to = now.speed > 0 && !slow ? Math.min(now.time + one * now.speed, Math.round((now.time + step) * 1e6) / 1e6) : now.time
       const real = to > now.time ? (to - now.time) / now.speed : slow ? Math.min(one, 1) : one
       if (to > now.time) { await round(now, to); await requestsOfEngines(now) }
       still -= real, now.real += real, now.left += real
+      endLate(now, isComing)
+      await letsLoose(now)
       if (now.openLooks.size > 0 || now.openRequests.size > 0) now.left = 0
       if (left.it !== 'runs on' && now.left >= left.after - 1e-9) { await (left.it === 'ends' ? ends(now) : rest(now)); return }
       letGo(now)

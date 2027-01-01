@@ -143,6 +143,27 @@ test('a request that is held follows what is sent under one name, and is not tak
   expect(open[0]!.closed).toBe(true)
 })
 
+test('what is held is sent again in time for as long as it is held, as it was last; and not any more once the server has ended it', async () => {
+  const waited: { readonly seconds: number; readonly goes: () => void }[] = [], sent: Message[] = [], told: Answer[] = []
+  let answers: (answer: Answer) => void = () => undefined
+  const transport: Transport = { send: () => { throw new Error('not asked') }, open: (_first, hears) => { answers = hears; return { send: message => { sent.push(message) }, close: () => undefined } } }
+  const client = createClient({ transport, wait: seconds => new Promise(goes => waited.push({ seconds, goes })), newName: () => 'hand' })
+  const held = client.session('s').hold('/r', '/a', 'steer', { go: 1 }, answer => told.push(answer)), goes = async (): Promise<void> => { waited.at(-1)!.goes(); await settle() }
+  await settle()
+  expect(waited).toHaveLength(0)
+  answers({ done: true, told: 'Now.', 'held for': 3, n: 1, time: 1 })
+  expect(waited.map(({ seconds }) => seconds)).toEqual([1])
+  await goes()
+  expect(sent).toMatchObject([{ with: { go: 1 }, once: 'hand', open: true }])
+  // The same said again is not told again.
+  answers({ done: true, told: 'Now.', 'held for': 3, n: 1, time: 2 })
+  expect(told).toHaveLength(1)
+  held.change({ go: 0.5 }); await goes()
+  expect(sent.map(message => (message as { with: unknown }).with)).toEqual([{ go: 1 }, { go: 0.5 }, { go: 0.5 }])
+  answers({ done: false, because: 'message', why: 'It has ended.', instead: 'Request it again.' }); await goes()
+  expect([sent.length, told.length]).toEqual([3, 2])
+})
+
 test('a list that was cut is asked for to its end, and a definition is told with what it is of', async () => {
   const { client } = byHand(message => {
     if (message.do !== 'look at definitions') throw new Error('not asked')
