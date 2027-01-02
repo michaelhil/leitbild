@@ -3,7 +3,8 @@
 // whoever reads keys and devices leaves them alone while a dialog is open (`hand.ts`), and the page lets go of everything before it opens this one.
 import { type Device, type DeviceNames, type OwnKeys, controlOn, devicesMoved, devicesOf, sinceRest } from './hand.ts'
 import { type Helps, type InHand, type Keys, type Reach, SHIPPED, calledOf, controlOf, deviceOf, handWith, helpOf, reachOf, withControl, wordOf } from './levers.ts'
-import { type Mouse, type OwnMouse, OUR_MOUSE, SPEEDS } from './mouse.ts'
+import { type Mouse, type OwnMouse, OUR_MOUSE, SPEEDS, ownMouse } from './mouse.ts'
+import { inOwn, kindOf, ownInText, ownToText, withKeysOf } from './own-file.ts'
 
 export type SetUp = {
   readonly page: Window
@@ -31,7 +32,7 @@ const LOOK = `
 .set-up [role=tablist] { margin-top: 10px; border-bottom: 1px solid var(--edge, #ffffff2b); } .set-up [role=tab] { border: 0; border-bottom: 3px solid transparent; border-radius: 0; } .set-up [role=tab][aria-selected=true] { border-color: var(--accent, #ffc94d); font-weight: 600; }
 .set-up .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(96px, auto) minmax(140px, auto); align-items: center; gap: 4px 8px; padding: 4px 6px; border-bottom: 1px solid var(--edge, #ffffff2b); } .set-up .row.down { background: var(--accent, #ffc94d); color: var(--panel, #121c17); } .set-up .row.waits { outline: 2px solid var(--accent, #ffc94d); outline-offset: -2px; }
 .set-up .row.waits { grid-template-columns: minmax(0, 1fr); } .set-up .heads { padding-bottom: 0; } .set-up .none { opacity: .55; } .set-up section { padding-bottom: 12px; }
-.set-up .choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 8px 6px; border-bottom: 1px solid var(--edge, #ffffff2b); } .set-up [aria-pressed=true] { border-color: var(--accent, #ffc94d); background: var(--accent, #ffc94d); color: var(--panel, #121c17); } .set-up input[type=range] { flex: 0 1 200px; padding: 0; border: 0; accent-color: var(--accent, #ffc94d); }
+.set-up .choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 8px 6px; border-bottom: 1px solid var(--edge, #ffffff2b); } .set-up [aria-pressed=true] { border-color: var(--accent, #ffc94d); background: var(--accent, #ffc94d); color: var(--panel, #121c17); } .set-up > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; } .set-up > footer p { flex: 1 1 18em; } .set-up input[type=range] { flex: 0 1 200px; padding: 0; border: 0; accent-color: var(--accent, #ffc94d); }
 .set-up .what { flex: 1 1 100%; min-height: 1.4em; } .set-up .ends { gap: 4px; padding-top: 6px; } .set-up .end { min-width: 2.2em; box-sizing: border-box; padding: 2px 6px; border: 1px solid var(--edge, #ffffff2b); border-radius: 6px; text-align: center; font-size: 12px; } .set-up .end.down { border-color: var(--accent, #ffc94d); background: var(--accent, #ffc94d); color: var(--panel, #121c17); }
 .set-up .way { position: relative; width: 84px; height: 22px; border: 1px solid var(--edge, #ffffff2b); border-radius: 6px; font-size: 11px; line-height: 20px; text-align: center; } .set-up .way i { position: absolute; top: 1px; bottom: 1px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--accent, #ffc94d); }
 @media (pointer: coarse) { .set-up button, .set-up input { min-height: 44px; } } @media (max-width: 560px) { .set-up .choice { grid-template-columns: minmax(0, 1fr); } .set-up .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .set-up .row > :first-child { grid-column: 1 / -1; } .set-up .heads { display: none; } }`
@@ -136,6 +137,34 @@ export const openSetUp = ({ page, hand, called: thing, view = 'The view', note, 
       h('div', { className: 'choice' }, h('span', {}, 'How fast'), h('div', { className: 'line' }, speed, h('span', { className: 'quiet' }, inTimes(now.speed)))),
       h('p', { className: 'quiet' }, 'It holds for every view of this site, in this browser. The buttons of the mouse itself stay with the page: a click chooses.'))]
   }
+  /** One's mouse holds for a whole site, also where this page's view is turned by none. */
+  const itsMouse = mouse?.own ?? ownMouse(page)
+  const saves = (): void => {
+    const its = { keys: own.read(), mouse: itsMouse.read(), devices: names.read() }, what = inOwn(its)
+    waits = undefined
+    if (what === '') said = 'There is nothing to save yet: everything is as ours.'
+    else {
+      const link = h('a', { href: URL.createObjectURL(new Blob([ownToText(its)], { type: 'application/json' })), download: 'my controls.json' })
+      link.click(), page.setTimeout(() => URL.revokeObjectURL(link.href), 10_000), said = `Given to your browser as “my controls.json”: ${what}.`
+    }
+    draw('saves')
+  }
+  const loads = async (file: File): Promise<void> => {
+    const at = `“${file.name}”`, text = await file.text().catch(() => undefined), its = text === undefined ? { wrong: 'this browser cannot read it' } : ownInText(text)
+    if (!box.isConnected) return
+    waits = undefined
+    if ('wrong' in its) { said = `${at} changes nothing: ${its.wrong}.`; return draw('loads') }
+    const what = inOwn(its), now = hand(), here = [now, ...(now.beside === undefined ? [] : [now.beside])].filter(one => one.ofs[0] !== undefined && one.works.length > 0), before = { mouse: itsMouse.read(), devices: names.read() }
+    if (what === '') { said = `${at} changes nothing: it names no key, no mouse and no device.`; return draw('loads') }
+    const keysBack = own.change(mine => withKeysOf(mine, its.keys))
+    if (its.mouse !== undefined) itsMouse.change(its.mouse)
+    names.all({ ...before.devices, ...its.devices })
+    undo.push(() => { keysBack(), itsMouse.change(before.mouse), names.all(before.devices) })
+    const for_ = here.filter(one => its.keys.some(set => set.for === undefined || one.ofs.includes(kindOf(set)!))).map(one => (one === now ? thing : view))
+    said = `Loaded from ${at}: ${what}. What it does not name stays as it was.${its.keys.length === 0 ? '' : for_.length === 0 ? ' None of its keys is for what this page shows: they wait for what they are for.' : ` Its keys count here for: ${for_.join(', ')}.`}${own.isKept() ? '' : ' This browser keeps nothing of it: it holds until this page is closed.'}`
+    draw('loads')
+  }
+  const chooses = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: event => { const from = event.currentTarget as HTMLInputElement, file = from.files?.[0]; if (file !== undefined) void loads(file).finally(() => { from.value = '' }) } })
   const shapeOf = (all: readonly Device[]): string => all.map(one => `${one.id} ${one.buttons.length} ${one.axes.length}`).join('\n')
   const draw = (focus = (document.activeElement as HTMLElement | null)?.dataset?.at): void => {
     rows.clear(), live = [], shape = shapeOf(there()), word.textContent = said
@@ -150,6 +179,8 @@ export const openSetUp = ({ page, hand, called: thing, view = 'The view', note, 
   const keysTab = button('What does what', opens('keys')), mouseTab = button('Mouse', opens('mouse')), devicesTab = button('Devices', opens('devices')), undoes = button('Undo', back)
   for (const one of [keysTab, mouseTab, devicesTab]) one.setAttribute('role', 'tab')
   undoes.dataset.at = 'back'
+  const savesIt = button('Save to a file', saves), loadsIt = button('Load from a file', () => chooses.click())
+  savesIt.dataset.at = 'saves', loadsIt.dataset.at = 'loads', chooses.setAttribute('aria-label', 'Load from a file')
 
   /** What is pressed now is lit in the list: so one tries a key without moving anything. */
   const lights = (moved: Iterable<readonly [string, number]>): void => {
@@ -184,7 +215,7 @@ export const openSetUp = ({ page, hand, called: thing, view = 'The view', note, 
   const stops = own.heard(() => { if (waits === undefined) draw() })
   const close = (): void => { page.clearInterval(every), page.removeEventListener('keydown', typed, true), page.removeEventListener('keyup', up, true), stops(), box.remove(), closed?.() }
   box.append(h('style', {}, LOOK), h('header', {}, h('div', { className: 'line' }, h('h2', {}, 'Set up controls'), Object.assign(undoes, { className: 'far' }), button('Close', () => box.close())), word, h('div', { className: 'line', role: 'tablist' }, keysTab, ...(mouse === undefined ? [] : [mouseTab]), devicesTab)), main,
-    h('footer', { className: 'quiet' }, 'We send nothing while this is open. Your keys are kept in this browser and hold for everything of the same kind.'))
+    h('footer', {}, h('p', { className: 'quiet' }, 'We send nothing while this is open. Your keys are kept in this browser and hold for everything of the same kind. A file you save has your keys, your mouse and the names of your devices in it.'), h('div', { className: 'line' }, savesIt, loadsIt, chooses)))
   box.addEventListener('close', close, { once: true }), page.addEventListener('keydown', typed, true), page.addEventListener('keyup', up, true)
   document.body.append(box), draw(), box.showModal()
   return () => { if (box.isConnected) box.close() }

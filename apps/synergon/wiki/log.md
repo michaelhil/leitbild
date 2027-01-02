@@ -5277,3 +5277,8 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **What:** Leitbild is the one app (`server/live-apps.json`), its origin is the one that is framed beside the public sites, and the layout leaves the rigs' two curved monitors free.
 - **A scene that still holds it** opens, and says on each of its screens that it is no longer offered here. The card says why and has **Use the built-in picture**; **Stop** and Undo work, and **Restart** is not
   offered ([live screen content](50-implementation/live-screen-content.md)). The same holds for any app or scenario that is taken out later. Fieldwork's own site is as it was.
+
+## 2027-01-02 · One's own controls as a file
+
+- **Why:** what somebody set up stayed in one browser; the owner asked for a way to keep and to share it.
+- **What:** **Set up controls** has **Save to a file** and **Load from a file**, on every page that opens it, the same in Leitbild ([to a file and back](50-implementation/room-layout.md#game-controller)).

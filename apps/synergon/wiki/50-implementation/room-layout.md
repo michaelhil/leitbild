@@ -254,6 +254,10 @@ A controller works in Chrome and Edge on Windows and macOS, in Firefox on Window
 round, and how fast it turns, from a quarter to four times. It holds for the 3D view, the operator's eye, the plan (its wheel), a component's page, a machine that is driven and the Norway page, and is kept in
 the browser. The shared part is `packages/view/src/mouse.ts`; `viewer/src/mouse.ts` lays it on three's own controls.
 
+**To a file and back.** At the foot of the panel, **Save to a file** gives the browser one file (`my controls.json`) with everything a person set: their own keys for every kind of thing, the mouse and the
+names of their devices. **Load from a file** takes such a file on another computer, or from somebody else, and Leitbild reads and writes the same one. What the file has for a kind of machine takes the place
+of what was there for it, what it does not name stays, and **Undo** takes all of it back. A file that does not fit says what is wrong and where, and changes nothing (`packages/view/src/own-file.ts`).
+
 A short note at the top of the view says what a button did. The view centre stays within the room and 1.5 m about it. The controller does nothing while a dialog asks a question, while another window is in front, while a live screen is used, or while a part is dragged; a button that is held when the window comes back has to be let go first; a mouse or touch gesture still works alongside it. A controller that nobody touches is looked at twenty times a second and asks for no frame; while a stick, a trigger or a button is off rest the page reads and draws it once per frame; with none connected nothing runs. Of a device the browser does not report in the standard layout (a flight stick, a panel, Firefox on macOS with some Xbox controllers) only the buttons are read: the view says so once, when one of them is pressed, and nothing of one that only lies on the desk. `packages/bar/gamepad.ts` reads it, for the scene and for a machine that is driven alike; speeds are `RoomOrbit.PAD` and `RoomPlan.PAD` in the source; the check is [C-108](../40-method/checks.md#the-game-controller-2026-12-02).
 
 <a id="headset"></a>

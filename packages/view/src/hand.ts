@@ -178,13 +178,15 @@ export type OwnKeys = {
   read(): readonly Keys[]
   /** A change, made on what is kept at this moment: another window may have changed it since. What is given back takes back this change and no other. */
   change(how: (own: readonly Keys[]) => readonly Keys[]): () => void
+  /** Whether the browser keeps what was changed last. Where it keeps nothing, it holds in this page alone. */
+  isKept(): boolean
   /** Told after every change, in this window or in another one. */
   heard(told: () => void): () => void
 }
 const hears = new Set<() => void>()
 /** One's own keys, as this browser keeps them for every page of this address. What this page cannot read is left out and kept: a later edition wrote it. */
 export const ownKeys = (page: Kept): OwnKeys => {
-  let strange: readonly unknown[] = [], here: readonly Keys[] = []
+  let strange: readonly unknown[] = [], here: readonly Keys[] = [], isKept = true
   const read = (): readonly Keys[] => {
     try {
       const all: unknown = JSON.parse(page.localStorage.getItem(KEPT) ?? '[]')
@@ -194,13 +196,13 @@ export const ownKeys = (page: Kept): OwnKeys => {
     return here
   }
   const write = (own: readonly Keys[]): void => {
-    here = own
-    try { if (own.length + strange.length === 0) page.localStorage.removeItem(KEPT); else page.localStorage.setItem(KEPT, JSON.stringify([...own, ...strange])) } catch { /* They hold in this page alone. */ }
+    here = own, isKept = true
+    try { if (own.length + strange.length === 0) page.localStorage.removeItem(KEPT); else page.localStorage.setItem(KEPT, JSON.stringify([...own, ...strange])) } catch { isKept = false /* They hold in this page alone. */ }
     for (const told of [...hears]) told()
   }
   const kindOf = (one: Keys): string => one.for?.join('\n') ?? '', ofKind = (own: readonly Keys[], kind: string): readonly Keys[] => own.filter(one => kindOf(one) === kind)
   return {
-    read,
+    read, isKept: () => isKept,
     change: how => {
       const before = read(), after = how(before), changed = new Set([...before, ...after].map(kindOf).filter(kind => JSON.stringify(ofKind(before, kind)) !== JSON.stringify(ofKind(after, kind))))
       write(after)
@@ -218,9 +220,10 @@ const isKeys = (x: unknown): x is Keys => {
   const one = x as Partial<Keys> | null
   return typeof one === 'object' && one !== null && typeof one.label === 'string' && (one.for === undefined || Array.isArray(one.for)) && typeof one.called === 'object' && one.called !== null && typeof one.works === 'object' && one.works !== null && Object.values(one.works).every(Array.isArray)
 }
-export type DeviceNames = { read(): Readonly<Record<string, string>>; write(id: string, name: string): void }
+export type DeviceNames = { read(): Readonly<Record<string, string>>; write(id: string, name: string): void; /** All of them at once. */ all(names: Readonly<Record<string, string>>): void }
 /** What somebody calls a device, by its numbers, in this browser alone. An empty name is none. */
 export const deviceNames = (page: Pick<Window, 'localStorage'>): DeviceNames => {
   const read = (): Readonly<Record<string, string>> => { try { const all: unknown = JSON.parse(page.localStorage.getItem(NAMES) ?? '{}'); return typeof all === 'object' && all !== null ? all as Record<string, string> : {} } catch { return {} } }
-  return { read, write: (id, name) => { const { [id]: _, ...others } = read(); try { page.localStorage.setItem(NAMES, JSON.stringify(name.trim() === '' ? others : { ...others, [id]: name.trim() })) } catch { /* It is not kept. */ } } }
+  const all = (names: Readonly<Record<string, string>>): void => { try { page.localStorage.setItem(NAMES, JSON.stringify(names)) } catch { /* They are not kept. */ } }
+  return { read, all, write: (id, name) => { const { [id]: _, ...others } = read(); all(name.trim() === '' ? others : { ...others, [id]: name.trim() }) } }
 }

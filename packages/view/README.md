@@ -31,6 +31,9 @@ works each lever, and one's own keys come before ours.
   the page, picture by picture, how far each is held (`steers`) and what was pressed. The page moves its own camera, and nothing is sent. Alone a view has the keys of
   `input/view.json` before those of every machine.
 - `openSetUp({ page, hand, called, own, names })` opens the panel: what does what, and the devices, live. It sends nothing, so it needs no session.
+- **As a file** (`src/own-file.ts`): the panel saves one's own keys, the mouse and the names of one's devices to a file, and loads one. Every page of both sites
+  writes and reads the same one. A file is taken whole or not at all: what does not fit is said by its place. What it has for a kind of thing takes the place of
+  all one had for it, and what it does not name stays. Undo takes the whole file back.
 
 `proof` says who the agent is (`src/over-the-net.ts`):
 

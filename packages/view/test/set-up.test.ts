@@ -48,7 +48,7 @@ test('the devices come and go, have names, and say what is pressed; any button o
   const panel = 'A panel (Vendor: 1234 Product: abcd)', { page, button, dialog, change, cells, said } = opened()
   button('Devices').click(); expect(dialog.textContent).toContain('No controller is seen yet.')
   page.pads = [device(panel, '', 3), device('Pad (STANDARD GAMEPAD Vendor: 0001 Product: 0002)', 'standard')]; page.tick(); page.pads[0] = device(panel, '', 2, 3); page.tick(); page.tick()
-  expect([dialog.all('input').map(({ value }) => value), dialog.all('p').map(({ textContent }) => textContent)]).toEqual([['A panel', 'Pad'], expect.arrayContaining(['3: nothing yet'])])
+  expect([dialog.all('input').filter(({ said }) => said.get('aria-label') === 'Its name').map(({ value }) => value), dialog.all('p').map(({ textContent }) => textContent)]).toEqual([['A panel', 'Pad'], expect.arrayContaining(['3: nothing yet'])])
   const name = dialog.all('input')[0]!; name.value = 'Side'; name.onchange!({ currentTarget: name })
   button('What does what').click(); change('Dig'); page.tick(); expect(cells('Go: forward')[0]).toBe('W')
   // The switch stood on already: it is no press. Off and on again is one.
