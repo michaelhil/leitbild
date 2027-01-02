@@ -384,6 +384,13 @@
     62,
     74
    ]
+  },
+  {
+   "word": "group",
+   "means": "Persons under one name, for whom a right can be written. Never a scenario inside a scenario, nor components that lie together: those are a component and a scenario.",
+   "statements": [
+    119
+   ]
   }
  ],
  "statements": [
@@ -950,7 +957,7 @@
   {
    "id": 113,
    "word": "session",
-   "text": "Who may come into a session is said by rights, which lie beside the session and not in it. A right says who, what they may, from when, until when, and how many come in by it. It is for everybody, for one person, or for whoever opens a link with its secret."
+   "text": "Who may come into a session is said by rights, which lie beside the session and not in it. A right says who, what they may, from when, until when, and how many come in by it. It is for everybody, for one person, for a group, or for whoever opens a link with its secret."
   },
   {
    "id": 114,
@@ -980,7 +987,7 @@
   {
    "id": 119,
    "word": "agent",
-   "text": "A group is a name into which persons are let in by rights of its own, and whoever is in charge of it says what it is called. A right of a session, or of what somebody kept, may be for a group: it gives its word to everybody who is in the group, for as long as they are. Nobody is in charge of anything by a group, no group is in another, and an AI is in none: it has what the person it comes for has."
+   "text": "A group is persons under one name, let in by rights of its own; a right for a group holds for everybody who is in it, for as long as they are."
   }
  ],
  "form": [
