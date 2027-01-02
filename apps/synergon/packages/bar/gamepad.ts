@@ -17,20 +17,21 @@ const BUTTONS = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "View", "Menu", "L 
 /** What a person finds on the controller under a table's name: its letters, and for an axis L or R, the stick; a button of a device that no list names is called by its number; nothing for what is not on one. */
 export const padSign = (name: string) => { const other = /^[0-9a-f]{4}:[0-9a-f]{4} button (\d+)$/.exec(name); if (other) return "B" + other[1]; const [, , kind, n] = NAME.exec(name) ?? []; return !kind ? undefined : kind === "button" ? BUTTONS[Number(n)] : Number(n) < 2 ? "L" : "R"; };
 
-/** What is said of one in no standard order. */
+/** What is said of one in no standard order, once one of its buttons was pressed: what only lies on the desk is not spoken of. */
 export const PAD_STRANGE = "A device is connected that this browser shows with no standard order of buttons. Any of its buttons can be given to what you like: the cog, Set up controls.";
 /** One reading: nothing there (or the one that was read is gone), the page not in front, a controller in no standard order, or one that can be used. */
-export interface Pad { readonly state: "none" | "away" | "strange" | "ready"; /** Buttons that went down since the last reading. */ readonly pressed: readonly string[]; /** How far, 0 to 1. */ at(name: string): number }
+export interface Pad { readonly state: "none" | "away" | "strange" | "ready"; /** Buttons that went down since the last reading. */ readonly pressed: readonly string[]; /** Of one in no standard order: a button of it went down since it is there. */ readonly used?: boolean; /** How far, 0 to 1. */ at(name: string): number }
 const none = (state: Pad["state"]): Pad => ({ state, pressed: [], at: () => 0 });
 export class PadReader {
-  private mine?: number; private down = new Map<number, Set<number>>(); private others: ReadonlyMap<string, number> = new Map();
+  private mine?: number; private down = new Map<number, Set<number>>(); private others: ReadonlyMap<string, number> = new Map(); private used = false;
   constructor(private readonly list = (): readonly (Gamepad | null)[] => { try { return navigator.getGamepads(); } catch { return []; } /* a page's policy may forbid them */ }, private readonly here = () => document.hasFocus() && !document.querySelector("dialog[open]")) {}
   read(): Pad {
-    const all = this.list().filter((p): p is Gamepad => !!p?.connected), good = all.filter((p) => p.mapping === "standard");
+    const all = this.list().filter((p): p is Gamepad => !!p?.connected), good = all.filter((p) => p.mapping === "standard"); if (!all.length) this.used = false;
     if (this.mine !== undefined && !good.some((p) => p.index === this.mine)) { this.mine = undefined; return none("none"); }
     if (!good.length || !this.here()) { this.down.clear(); if (good.length || !all.length || !this.here()) { this.others = new Map(); return none(good.length ? "away" : all.length ? "strange" : "none"); } }
     const before = this.others, others = this.others = devicesMoved(devicesOf(all.filter((p) => p.mapping !== "standard"))), fresh = [...others].flatMap(([k, far]) => far && before.get(k) === 0 ? [k] : []);
-    if (!good.length) return { state: "strange", pressed: fresh, at: (name) => others.get(name) ?? 0 };
+    if (fresh.length) this.used = true;
+    if (!good.length) return { state: "strange", used: this.used, pressed: fresh, at: (name) => others.get(name) ?? 0 };
     let p = good.find((x) => x.index === this.mine) ?? good[0]!, pressed: string[] = [];
     for (const x of good) { const now = new Set(x.buttons.flatMap((b, i) => b.pressed ? [i] : [])), was = this.down.get(x.index) ?? now, went = [...now].filter((i) => !was.has(i)); this.down.set(x.index, now); if (went.length) { p = x; pressed = went.map((i) => "button" + i); } }
     this.mine = p.index; const left = stick(p.axes[0]!, p.axes[1]!), right = stick(p.axes[2]!, p.axes[3]!);

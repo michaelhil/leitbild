@@ -56,7 +56,7 @@ export class DriveInput {
   /** What moved a lever last, or, while none is held, what was touched last: the screen shows its signs. */ device?: Device;
   /** The screen shows the simple way: a key is what it is there, and one that is not there does nothing. */ simple = false;
   /** Levers of this device that have to be let go before they act. */ held: string[] = [];
-  /** What the page knows of a controller. */ pad: "none" | "away" | "strange" | "ready" = "none";
+  /** What the page knows of a controller. */ pad: "none" | "away" | "strange" | "ready" = "none"; /** One in no standard order has been used. */ used = false;
   readonly values: Record<string, number> = {};
   /** The letters W A S D are not the arrows here: they have levers of their own, or the arrows only turn the look, which no letter does. */ readonly apart: boolean;
   /** Keys that are down, picture by picture, so that a tap shorter than one is still seen; and the name each was taken for when it went down. */ private readonly down = new Keys(); private readonly names = new Map<string, string>(); private readonly hand: Record<string, number> = {}; private by: Device = "Mouse"; private gentle = false; private looking = 0; private playing = false;
@@ -101,7 +101,7 @@ export class DriveInput {
   pull(signal: string, value: number | undefined, by: "Mouse" | "Touch", paced = false) { if (value !== undefined) { this.wake(); this.unseen.add(signal); this.gone.delete(signal); } else if (this.unseen.has(signal)) { this.gone.add(signal); return; } this.by = by; this.hand[signal] = value ?? 0; if (paced) this.paced.add(signal); else this.paced.delete(signal); }
   /** On by so many seconds: what every lever asks for now. Nothing while the run waits. */
   step(seconds: number, playing: boolean): Readonly<Record<string, number>> {
-    const pad = this.from.read(), was = this.pad, keys = new Set([...this.down.picture()].map((k) => this.names.get(k)!)), far = (k: string) => k.startsWith("hand ") ? Math.abs(this.hand[k.slice(5)] ?? 0) : keys.has(k) ? 1 : pad.at(k); this.playing = playing; this.pad = pad.state; if (was !== pad.state) this.rested.clear();
+    const pad = this.from.read(), was = this.pad, keys = new Set([...this.down.picture()].map((k) => this.names.get(k)!)), far = (k: string) => k.startsWith("hand ") ? Math.abs(this.hand[k.slice(5)] ?? 0) : keys.has(k) ? 1 : pad.at(k); this.playing = playing; this.pad = pad.state; this.used = !!pad.used; if (was !== pad.state) this.rested.clear();
     if (pad.state === "ready" && was === "none" && !this.acts.size) this.device = "Game controller"; if (playing && this.device === "Game controller" && pad.state !== "ready") if (was === "ready") this.wishes.play(false); else if (pad.state !== "strange") this.device = undefined;      // gone, and somebody goes on without it
     for (const b of pad.pressed) { if (!playing && b !== GO && this.presses(b)) this.wake(); this.press(b, "Game controller"); }
     const look = far(LOOK[0]) - far(LOOK[1]); if (look !== this.looking) this.wishes.look(this.looking = look, 0);

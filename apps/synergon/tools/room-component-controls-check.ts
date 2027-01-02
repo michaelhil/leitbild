@@ -728,7 +728,7 @@ try {
   );
 
   // Verify that the workspace tools remain clickable when a component occupies the sidebar.
-  await clickControl(page, '.rm-panel-tools [aria-label="Settings"]');
+  await clickControl(page, '[aria-label="Settings"]');
   await page.waitFor(element('.rw-pop[aria-label="Settings"]:not([hidden])'), "the settings panel");
   await clickControl(page, '[aria-label="Close settings"]');
   await clickControl(page, '.rm-panel-tools [aria-label="Trace"]');

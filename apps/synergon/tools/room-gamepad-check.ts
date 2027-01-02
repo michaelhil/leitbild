@@ -66,7 +66,7 @@ try {
   assert((await flash(page)).startsWith("Controller connected"), "the press that woke the controller was taken for more");
   const rest = await quiet(page, 600);
   assert.equal(rest.renders, 0, "a controller at rest made the 3D view draw");
-  assert(rest.frames >= 10, "the controller is not read every frame while connected (" + rest.frames + " frames)");
+  assert(rest.frames <= 2, "a controller that nobody touches makes the page ask for frames (" + rest.frames + " of them)");
 
   // right stick: the view turns about its centre (the centre stays, the distance stays)
   let a = (await link(page)).orbit;
@@ -191,13 +191,16 @@ try {
   await wait(page, "document.querySelector('.rw-pad-flash')?.textContent==='Controller disconnected'", "the disconnect note");
   a = (await link(page)).orbit;
   await page.evaluate("window.__pads=[window.__makePad('')];window.__pads[0].axes=[1,1,1,1];window.dispatchEvent(new Event('gamepadconnected'))");
+  await Bun.sleep(300);
+  assert.equal(await page.evaluate("document.body.textContent.includes('no standard order of buttons')"), false, "a pad that nobody touches is spoken of");
+  await page.evaluate("window.__pads[0].buttons[3]={pressed:true,touched:true,value:1}");
   await wait(page, "document.body.textContent.includes('no standard order of buttons')", "the note on a pad outside the standard layout");
   assert.deepEqual((await link(page)).orbit, a, "a pad outside the standard layout moved the view");
   await page.evaluate("window.__pads=[];window.dispatchEvent(new Event('gamepaddisconnected'))");
   await Bun.sleep(300);
   const gone = await quiet(page, 600);
   assert(gone.frames <= 2, "the page kept reading after the controller was gone (" + gone.frames + " frames)");
-  console.log("Passed the game controller: read only while connected and drawing nothing at rest; turn, tilt, move over the floor, zoom and raise in 3D; fit, the named views, the operator's eye (look, narrow, ahead, leave), the floor plan (move, zoom) and back, the controls under Menu; nothing by the press that wakes it, behind a dialog or behind another window; a pad outside the standard layout named.");
+  console.log("Passed the game controller: at rest it draws nothing and asks for no frame; turn, tilt, move over the floor, zoom and raise in 3D; fit, the named views, the operator's eye (look, narrow, ahead, leave), the floor plan (move, zoom) and back, the controls under Menu; nothing by the press that wakes it, behind a dialog or behind another window; a pad outside the standard layout named.");
 } finally {
   await browser.close();
   service.close();

@@ -18,4 +18,8 @@ test("one is read, the one pressed last, and they do not add up; when it goes on
   let list: (Gamepad | null)[] = [pad([.9, 0, 0, 0]), pad([0, 0, 0, 0], {}, { index: 1 })]; const r = new PadReader(() => list, () => true); expect(r.read().at("axis0")).toBeGreaterThan(.5); list = [list[0]!, pad([-1, 0, 0, 0], { 0: 1 }, { index: 1 })]; { const p = r.read(); expect([p.at("axis0"), p.at("-axis0"), p.pressed]).toEqual([0, 1, ["button0"]]); }
   list = [list[0]!, null]; expect(r.read().state).toBe("none"); expect(r.read().state).toBe("ready");
 });
+test("one in no standard order is used only once a button of it goes down: not by what stands on when it comes", () => {
+  const other = (down: Record<number, number>) => [pad(undefined, down, { mapping: "", id: "Panel (Vendor: 1234 Product: abcd)" })]; let list: (Gamepad | null)[] = other({ 5: 1 }); const r = new PadReader(() => list, () => true), now = () => { const p = r.read(); return [p.state, p.used, p.pressed]; };
+  expect(now()).toEqual(["strange", false, []]); expect(now()).toEqual(["strange", false, []]); list = other({ 5: 1, 2: 1 }); expect(now()).toEqual(["strange", true, ["1234:abcd button 3"]]); expect(now()).toEqual(["strange", true, []]); list = []; r.read(); list = other({}); expect(now()).toEqual(["strange", false, []]);
+});
 test("a page that may not ask for controllers has none", () => { const was = navigator.getGamepads; Object.defineProperty(navigator, "getGamepads", { value: () => { throw new Error("not here"); }, configurable: true, writable: true }); expect(new PadReader(undefined, () => true).read().state).toBe("none"); Object.defineProperty(navigator, "getGamepads", { value: was, configurable: true, writable: true }); });

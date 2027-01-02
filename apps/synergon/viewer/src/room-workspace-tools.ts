@@ -604,11 +604,12 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
       if (pad.state !== padState && pad.state !== "away") {
         if (pad.state === "ready") say("Controller connected · the Menu button shows its controls", 3600);
         else if (pad.state === "none" && padState === "ready") say("Controller disconnected");
-        else if (pad.state === "strange" && !toldOther) {
-          toldOther = true;
-          if (!o.framed) o.notify(STRANGE);
-        }
         padState = pad.state;
+      }
+      // One that only lies on the desk is not spoken of: it says something once a button of it is pressed.
+      if (pad.state === "strange" && pad.used && !toldOther) {
+        toldOther = true;
+        if (!o.framed) o.notify(STRANGE);
       }
       if (pad.state === "away") return undefined;
       if (pad.pressed.includes("button1")) {

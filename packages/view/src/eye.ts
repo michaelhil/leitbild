@@ -37,29 +37,40 @@ const MENU = 'button menu'
 /** A button or a link has these two keys for itself. */
 const PRESSES = /^(Enter|Space)$/
 
-/** Keys and devices work the eye, until what is given back is called. Pictures are asked for only while something is held or a device is there. */
+/** A device that nobody touches is looked at this often, ms, and no picture is asked for. And the first step of what was just pressed is as long as it is down by then, s, but at least
+ *  one picture of an ordinary screen and at most `MOST`, as every step is. */
+const LOOKS = 50, FIRST = 1 / 60, MOST = 0.05
+
+/** Keys and devices work the eye, until what is given back is called. Pictures are asked for only while something is held: who has a controller plugged in and
+ *  leaves it alone has a page that rests. A key that was let go before the next picture still moves the eye by one step. */
 export const eyeWorks = (page: Window, { hand, sets, steers, presses, reads, opens, isHere = () => true }: EyeGiven): (() => void) => {
-  const { document } = page, keys = new Map<string, number>(), rest = sinceRest()
-  let frame = 0, at = 0, was = new Set<string>()
+  const { document } = page, keys = new Map<string, number>(), /** Pressed since the last picture, and those of them that are up again. */ fresh = new Set<string>(), over = new Set<string>(), rest = sinceRest()
+  let frame = 0, timer = 0, at = 0, isFirst = true, was = new Set<string>()
   const isAsked = (): boolean => document.querySelector('dialog[open]') !== null, isOfEye = (control: string): boolean => !isTaken(control) && reachOf(control, hand(), sets())?.work.component === 'view'
   const devices = (): Moved | undefined => (reads !== undefined ? reads() : !isHere() || !document.hasFocus() || document.activeElement?.tagName === 'IFRAME' ? undefined : devicesMoved(devicesOf([...page.navigator.getGamepads()])))
   const isThere = (): boolean => [...page.navigator.getGamepads()].some(one => one?.connected === true)
   const pressed = (control: string): void => { if (isTaken(control)) return; if (opens !== undefined && control === MENU) return opens(); const press = pressOf(control, hand(), sets()); if (press?.component === 'view') presses(press.action) }
+  const movedNow = (): Moved => { const read = devices(); if (read === undefined || isAsked()) { rest.anew(); return new Map() } return rest.of(read) }
+  const isAny = (moved: Moved): boolean => [...moved.values()].some(far => far > 0)
+  const rests = (): void => { timer = isThere() ? page.setTimeout(looks, LOOKS) : 0 }
+  const looks = (): void => { timer = 0; if (isAny(movedNow())) starts(); else rests() }
   const tick = (now: number): void => {
-    const read = devices(), all = isAsked() ? undefined : read, moved = all === undefined ? new Map<string, number>() : rest.of(all)
-    if (all === undefined) rest.anew()
+    const moved = movedNow()
     // A stick is pushed through half of its way before it counts as a press.
     const down = new Set([...moved].filter(([, far]) => far > 0.5).map(([control]) => control))
     for (const control of down) if (!was.has(control)) pressed(control)
     was = down
     const held = heldBy(new Map([...moved, ...keys].filter(([control]) => !isTaken(control))), hand(), sets()).find(({ component, action }) => component === 'view' && action === 'move')?.sent
-    const seconds = at === 0 ? 0 : Math.min(0.05, (now - at) / 1000)
-    at = now
+    const seconds = Math.min(MOST, Math.max(isFirst ? FIRST : 0, (now - at) / 1000))
+    at = now, isFirst = false
     if (held !== undefined && seconds > 0) { const far = (name: EyeMove): number => Number(held[name] ?? 0); steers({ ahead: far('ahead'), aside: far('aside'), up: far('up'), turn: far('turn'), tilt: far('tilt'), near: far('near'), lean: far('lean'), faster: held.faster === true }, seconds) }
-    frame = keys.size > 0 || isThere() ? page.requestAnimationFrame(tick) : 0
+    fresh.clear()
+    for (const control of over) keys.delete(control)
+    over.clear()
+    if (keys.size > 0 || isAny(moved)) frame = page.requestAnimationFrame(tick); else frame = 0, rests()
   }
-  const starts = (): void => { if (frame === 0) at = 0, frame = page.requestAnimationFrame(tick) }
-  const off = (): void => keys.clear()
+  const starts = (): void => { if (frame !== 0) return; page.clearTimeout(timer), timer = 0, at = page.performance.now(), isFirst = true, frame = page.requestAnimationFrame(tick) }
+  const off = (): void => { keys.clear(), fresh.clear(), over.clear() }
   const down = (event: KeyboardEvent): void => {
     if (event.code === 'Escape') return off()
     // With a machine in hand its own panel opens, which has the keys of the view beside it.
@@ -68,11 +79,11 @@ export const eyeWorks = (page: Window, { hand, sets, steers, presses, reads, ope
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || isAsked() || !isHere(event) || typeof target?.closest === 'function' && (target.closest(OWN) !== null || (PRESSES.test(event.code) && target.closest('button, a, summary') !== null))) return
     if (!isOfEye(control)) return
     event.preventDefault()
-    if (event.repeat || keys.has(control)) return
-    pressed(control), keys.set(control, 1), starts()
+    if (event.repeat || (keys.has(control) && !over.delete(control))) return
+    pressed(control), keys.set(control, 1), fresh.add(control), starts()
   }
-  const up = (event: KeyboardEvent): void => { keys.delete(controlOf(event.code)) }, left = (event: Event): void => { if (event.target === page) off() }, hidden = (): void => { if (document.hidden) off() }
+  const up = (event: KeyboardEvent): void => { const control = controlOf(event.code); if (fresh.has(control)) over.add(control); else keys.delete(control) }, left = (event: Event): void => { if (event.target === page) off() }, hidden = (): void => { if (document.hidden) off() }
   page.addEventListener('keydown', down), page.addEventListener('keyup', up), page.addEventListener('blur', left), document.addEventListener('visibilitychange', hidden), page.addEventListener('gamepadconnected', starts)
   starts()
-  return () => { page.removeEventListener('gamepadconnected', starts), page.cancelAnimationFrame(frame), page.removeEventListener('keydown', down), page.removeEventListener('keyup', up), page.removeEventListener('blur', left), document.removeEventListener('visibilitychange', hidden), off() }
+  return () => { page.removeEventListener('gamepadconnected', starts), page.cancelAnimationFrame(frame), page.clearTimeout(timer), page.removeEventListener('keydown', down), page.removeEventListener('keyup', up), page.removeEventListener('blur', left), document.removeEventListener('visibilitychange', hidden), off() }
 }

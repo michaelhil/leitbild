@@ -5260,3 +5260,11 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   keys are laid over its table in one place (`packages/bar/own.ts`), so what is drawn, what is told and what works are always the same. Without a change the overlay is the one it was.
 - **The mouse:** which button turns the view, which way up and down and the wheel go, and how fast ([the room's view](50-implementation/room-layout.md#game-controller)).
 - **Mended on the way:** the key for the sound no longer works behind an open panel.
+
+## 2027-01-02 · Devices that only lie on the desk, and a short press
+
+- **Why:** four browser checks of the change above failed on a PC with several sticks and panels plugged in.
+- **Mended in the pages:** a connected controller that nobody touches no longer makes the page ask for a frame each time, and is not spoken of; a key that is up again before the next frame still moves the view by
+  one step; on a narrow screen the line above a driven machine's overlay stands above the cog and the fold button, not over them.
+- **In the checks:** their browser shows no device of the computer it runs on (`tools/render.ts`); a check that wants one sets its own. The room's controls are looked for with the cog where it
+  stands now, beside the camera. The check of the links presses a key once, for a moment, and waits until the address has taken in the turn; a turn that never comes is a fault.

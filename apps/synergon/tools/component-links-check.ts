@@ -115,8 +115,9 @@ async function walk(c: { id: string; model: boolean }): Promise<void> {
     const was = await p.evaluate("location.hash") as string, [what, which, , name] = press, said = `${what} ${which}`;
     // in a window of another size the address still stands for this picture; seen once for each place in the walk
     if (what === "size") { if (!c.model || offered.has(press)) continue; offered.add(press); await p.viewport(1000, 760); await sleep(80); const s = await settled(p, said), q = await open(s.address, { calm: true, size: [1000, 760] }); same(`${s.address} after the window has changed its size`, s, await settled(q, s.address)); await q.close(); await p.viewport(1440, 900); await sleep(80); await settled(p, said); continue; }
-    const before = await entries(), how = await p.evaluate(PRESS(press)) as string; if (!how) continue;
-    if (what === "turn") await p.waitFor("window.__components.at().view", "a hand's turn to be noted", 1500).catch(() => {});
+    const before = await entries(), stood = await p.evaluate("window.__components.at().view ?? ''") as string, how = await p.evaluate(PRESS(press)) as string; if (!how) continue;
+    // a turn is noted when the picture is at rest again, and a model that was only now cut open may take seconds for its first pictures
+    if (what === "turn") await p.waitFor(`(window.__components.at().view ?? '') !== ${JSON.stringify(stood)}`, "a hand's turn to be noted", READY_MS).catch(() => { wrong.push(`${c.id}, ${said}: a key that was pressed for a moment does not move the view`); });
     offered.add(press); count.pressed++; const s = await note(said), more = await entries() - before;
     if (name && !Object.keys(readAt(s.address)).some((k) => name.endsWith(".") ? k.startsWith(name) : k === name)) wrong.push(`${c.id}, ${said}: the address ${s.address} says nothing of ${name}`);
     if (more !== (how === "link" && s.address !== was ? 1 : 0)) wrong.push(`${c.id}, ${said}: ${more} Back steps from a ${how}`);

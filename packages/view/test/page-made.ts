@@ -27,11 +27,19 @@ export class MadePage extends EventTarget {
   readonly body: Made = new Made('body', this); activeElement: Made | undefined; readonly kept = new Map<string, string>(); pads: unknown[] = []; hidden = false
   readonly document = Object.assign(new EventTarget(), { body: this.body, createElement: (tag: string) => new Made(tag, this), hasFocus: () => true, querySelector: () => this.body.all('dialog').find(({ open }) => open) ?? null })
   readonly localStorage = { getItem: (name: string) => this.kept.get(name) ?? null, setItem: (name: string, is: string) => { this.kept.set(name, is) }, removeItem: (name: string) => { this.kept.delete(name) } }
+  readonly performance = { now: (): number => 0 }
   readonly navigator = { getGamepads: () => this.pads }
   private readonly every = new Set<() => void>()
+  private readonly waits = new Map<number, () => void>()
+  private asked = 0
   constructor() { super(); Object.defineProperty(this.document, 'activeElement', { get: () => this.activeElement ?? null }) }
   setInterval(does: () => void): () => void { this.every.add(does); return does }
   clearInterval(one: () => void): void { this.every.delete(one) }
+  setTimeout(does: () => void): number { this.waits.set(++this.asked, does); return this.asked }
+  clearTimeout(one: number): void { this.waits.delete(one) }
+  /** What waits for a time does it now. */
+  late(): void { const now = [...this.waits.values()]; this.waits.clear(); for (const one of now) one() }
+  get waiting(): number { return this.waits.size }
   /** The time of one reading goes by. */
   tick(): void { for (const one of [...this.every]) one() }
   get reads(): number { return this.every.size }

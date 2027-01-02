@@ -168,6 +168,9 @@ export class Browser {
     await page.call("Runtime.enable"); await page.call("Log.enable"); await page.call("Page.enable");
     // on Windows only the page opened last is drawn, every other one is hidden and waits for its next frame for ever: each is told it is in front
     if (process.platform === "win32") await page.call("Emulation.setFocusEmulationEnabled", { enabled: true });
+    // the controllers that are plugged into this computer are not the check's: what somebody has on the desk must not change what a page does. A check that wants one sets its own.
+    const none = "Object.defineProperty(navigator, 'getGamepads', { configurable: true, writable: true, value: () => [] })";
+    await page.call("Page.addScriptToEvaluateOnNewDocument", { source: none }); await page.evaluate("void " + none);
     // a page is opened empty and then goes to its address: until then it is "complete" with nothing in it, and all that is asked of it ends when it goes
     if (url !== "about:blank") await page.waitFor("location.href !== 'about:blank'", "the page to go to " + url);
     return page;
