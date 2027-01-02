@@ -1,13 +1,13 @@
 <script lang="ts">
   import { type Answer, type Data, type Named, same } from '@leitbild/scenario'
   import { type HeldRequest, type Helps, type InHand, type Keys, type Moved, SHIPPED, asksSetUp, createHand, deviceNames, deviceOf, drawnOf, helpOf, keysWork, type Turn, ownKeys, padsWork, reachOf, turnOf } from '@leitbild/view'
-  import { type Checklist, type Listed, createChecklist, keysOfLine, wordsOf } from '@leitbild/view/checklist'
+  import { type Checklist, type Listed, type Stand, createChecklist, keysOfLine, standsOf, wordsOf } from '@leitbild/view/checklist'
   import { openSetUp } from '@leitbild/view/set-up'
 
   /** What can be done with what is in hand: a button for each end of each lever, with the key or the stick that does the same. A lever is held for as long as
    *  its button is, or its key; anything else is a press. What a key is for, `@leitbild/view` says, the same on every page; "Set up controls" shows it all and
    *  changes it. Folded, the buttons are gone and the keys go on. */
-  const { hand, hold, request, refused = () => undefined, asked = [], about, called = 'What you have in hand', beside, lists = [] }: {
+  const { hand, hold, request, refused = () => undefined, asked = [], about, called = 'What you have in hand', beside, lists = [], reads = () => undefined }: {
     readonly hand: InHand
     readonly hold: (component: string, action: string, sent: Named<Data>, told: (answer: Answer) => void) => HeldRequest
     readonly request: (component: string, action: string, sent?: Named<Data>) => unknown
@@ -22,6 +22,8 @@
     readonly beside?: InHand | undefined
     /** Lists of what has to be so, which somebody may open: none is there by itself. */
     readonly lists?: readonly Listed[]
+    /** How a variable of what is in hand stands, for the lines of a list that the machine itself knows. */
+    readonly reads?: (variable: string) => Stand | undefined
   } = $props()
   const FOLDED = 'levers folded', kept = ownKeys(window), names = deviceNames(window)
   /** A browser that keeps nothing has them open. */
@@ -60,11 +62,12 @@
 
   $effect(() => {
     if (listed.length === 0 || listAt === undefined) return
-    const one = createChecklist({ page: window, lists: listed, keys: line => keysOfLine(wordsOf(line, held.ofs), held, sets, hasPad, press), changed: () => { listIs = !one.isOpen() ? undefined : one.isJoined() ? 'joined' : 'separate' } })
+    const one = createChecklist({ page: window, lists: listed, keys: line => keysOfLine(wordsOf(line, held.ofs), held, sets, hasPad, press), knows: line => standsOf(line, held.ofs, reads), changed: () => { listIs = !one.isOpen() ? undefined : one.isJoined() ? 'joined' : 'separate' } })
     list = one, listAt.append(one.at)
     return () => { list = undefined, listIs = undefined, one.stops() }
   })
   $effect(() => { void [held, sets, hasPad]; list?.draws() })
+  $effect(() => { void reads; list?.stands() })
 
   const setUp = (): void => { works.off(); closes = openSetUp({ page: window, hand: () => (beside === undefined ? held : { ...held, beside }), called, own: kept, names, closed: () => { closes = undefined } }) }
   const fold = (): void => { isFolded = !isFolded; works.off(); try { if (isFolded) localStorage.setItem(FOLDED, 'yes'); else localStorage.removeItem(FOLDED) } catch { /* It holds while this page is open. */ } }

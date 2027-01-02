@@ -14,7 +14,7 @@ import { ARROW, DriveInput, EASY, easily, onKeyboard, stickOf, type Wishes } fro
 import css from "./bar.css" with { type: "text" };
 import { padSign } from "./gamepad.ts";
 import { type Glyph, icon, isGlyph } from "./icons.ts";
-import { asksSetUp, deviceNames, type Helps, type Keys, ownKeys, ownMouse } from "@leitbild/view"; import { type Checklist, createChecklist, keysOfLine, type Listed, wordsOf } from "@leitbild/view/checklist"; import { openSetUp } from "@leitbild/view/set-up"; import { controlNamed } from "./levers.ts"; import { kept, shownOf } from "./own.ts";
+import { asksSetUp, deviceNames, type Helps, type Keys, ownKeys, ownMouse } from "@leitbild/view"; import { type Checklist, createChecklist, keysOfLine, type Listed, type Stand, standsOf, wordsOf } from "@leitbild/view/checklist"; import { openSetUp } from "@leitbild/view/set-up"; import { controlNamed } from "./levers.ts"; import { kept, shownOf } from "./own.ts";
 
 /** At most so many readings in the overlay (the first four while it is small). */
 const READINGS = 6;
@@ -86,7 +86,7 @@ export interface Driven {
   /** The page's own buttons: to go and to wait; to start again from somewhere; what else one can be, at its end; and to start again at once. */ go?: readonly Node[]; again?: readonly (Node | undefined)[]; ways?: readonly Node[]; anew?(): void;
   /** Seconds a key takes to move a lever to its end, and back; left out: as a hand does it. */ pace?: { readonly rise: number; readonly fall: number };
   /** One line on top of it. */ above?: HTMLElement; /** The longest a reading can be written, where that is not a number on its scale. */ widest?: Readonly<Record<string, readonly string[]>>;
-  /** Lists of what has to be so, which somebody may open: none is there by itself. */ lists?: readonly Listed[];
+  /** Lists of what has to be so, which somebody may open: none is there by itself. */ lists?: readonly Listed[]; /** How a reading or a switch of it stands now, for the lines of a list that the machine itself knows. */ reads?(variable: string): Stand | undefined;
   /** Something on it has changed. */ fresh?(): void;
 }
 /** What every bar has on a key of its own, which nothing else can be given; the sound where there is one. */
@@ -107,14 +107,14 @@ export function openBar(given: Driven) {
     // joined, a line has the keys of its levers as they are now, and the overlay is folded for as long; separate, it stays as it is
     const word = (one: Helps) => { const { action, held } = one.reach.work; return held ? o.controls.find((c) => c.signal === action)?.lever ?? action : action.replaceAll("-", " "); };
     list = createChecklist({ page: window, lists: o.lists,
-      keys: (line) => { const { input, kept: { real, simple } } = bar, { hand, ours } = simple && !bar.isOpen() ? simple : real; return keysOfLine(wordsOf(line, kinds), hand, [...own.read(), ours], input.device === "Game controller", (one, far) => bar.works(one, far), word); },
+      keys: (line) => { const { input, kept: { real, simple } } = bar, { hand, ours } = simple && !bar.isOpen() ? simple : real; return keysOfLine(wordsOf(line, kinds), hand, [...own.read(), ours], input.device === "Game controller", (one, far) => bar.works(one, far), word); }, knows: (line) => standsOf(line, kinds, (variable) => o.reads?.(variable)),
       changed() { const isOpen = !!list?.isOpen(), joins = isOpen && !!list?.isJoined(); if (joins && unfolds === undefined) { unfolds = !bar.isFolded(); bar.fold(true); } else if (!joins && unfolds !== undefined) { bar.fold(!unfolds); unfolds = undefined; } o.root.dataset.list = joins ? "joined" : isOpen ? "separate" : ""; bar.listed(isOpen); } });
     o.root.append(list.at);
   }
   return {
     /** What the hands ask, of the bar that is there now. */ input: new Proxy({} as DriveInput, { get: (_, k) => { const v = Reflect.get(bar.input, k, bar.input) as unknown; return typeof v === "function" ? v.bind(bar.input) : v; } }), says: told.says,
     named: () => bar.named(), changed(otherwise = "") { bar.changed(was.changed = otherwise); }, moved() { bar.moved(); }, size(w: number, d: number, foot = 0) { was.size = [w, d, foot]; bar.size(w, d, foot); }, ready() { was.ready = true; bar.ready(); },
-    step: (real: number, playing: boolean) => bar.step(real, playing), show(...a: Parameters<Bar["show"]>) { bar.show(...a); }, say(...a: Parameters<Bar["say"]>) { bar.say(...a); }, light(...a: Parameters<Bar["light"]>) { was.light = a; bar.light(...a); }, begun(on: boolean) { was.begun = on; bar.begun(on); }, begin() { was.begun = false; bar.begin(); },
+    step: (real: number, playing: boolean) => bar.step(real, playing), show(...a: Parameters<Bar["show"]>) { bar.show(...a); list?.stands(); }, say(...a: Parameters<Bar["say"]>) { bar.say(...a); }, light(...a: Parameters<Bar["light"]>) { was.light = a; bar.light(...a); }, begun(on: boolean) { was.begun = on; bar.begun(on); }, begin() { was.begun = false; bar.begin(); },
     stop() { removeEventListener("keydown", asks); ends(); closes?.(); list?.stops(); bar.stop(); told.says.remove(); },
   };
 }

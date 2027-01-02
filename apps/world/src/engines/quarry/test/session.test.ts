@@ -8,8 +8,8 @@ import { type Answer, checkData, checkEngine, type Data, type Definition, defini
 import { anchorAt, lonLat, mercator, toGrid } from '@leitbild/workplace'
 import { metresBetween } from '../laws/task.ts'
 import { KEYBOARD, type Held, SHIPPED, helpOf, inSentence } from '@leitbild/view'
-import { LINES } from '@leitbild/view/checklist'
-import { inHandOf, listsOf } from '../../../views/in-hand.ts'
+import { CHECKS, LINES, standsOf } from '@leitbild/view/checklist'
+import { inHandOf, listsOf, standsIn } from '../../../views/in-hand.ts'
 import { definitionsOnDisk } from '../../../scenarios/store.ts'
 import { filesIn } from '../../../session-server/engine-code.ts'
 import { engine as guide } from '../../guide/engine.ts'
@@ -379,6 +379,11 @@ test('the driver\'s panel says what each key does with the machine, its bucket o
   const ofLoader = await read('quarry/wheel-loader'), lists = listsOf('/loader', new Map([['/loader', { name: '/loader', of: 'quarry/wheel-loader' } as Held]]), new Map([['quarry/wheel-loader', ofLoader]])), lines = lists.flatMap(one => one.lines)
   expect(lists.map(({ label }) => label)).toEqual(['Before it drives off', 'Before it is left alone', 'Before it is driven from a distance'])
   for (const set of LINES.filter(one => one.for?.includes('machine/wheel-loader'))) expect(Object.values(set.works).flat().filter(line => !lines.includes(line))).toEqual([])
+  // What it knows of them: each line is there, each variable that a comparison reads is there or is known elsewhere alone, and the bucket's line is told by the engine.
+  for (const { ticks, shows } of CHECKS.filter(one => one.for.includes('machine/wheel-loader'))) expect([ticks, shows].flatMap(Object.keys).filter(line => !lines.includes(line))).toEqual([])
+  const of = 'quarry/wheel-loader', stands = (variables: Named<Data>, line: string) => standsOf(line, ['machine/wheel-loader'], standsIn('/loader', new Map([['/loader', { name: '/loader', of, variables } as Held]]), new Map([[of, ofLoader]])))
+  expect(stands({ edge: 0.031, angle: -0.4 }, 'Bucket flat on the ground')).toEqual({ isSo: true, says: ['Cutting edge above the ground: 0.03\u00a0m', 'Bucket angle: -0.4°'] })
+  expect([stands({ edge: 1.2, angle: 0 }, 'Bucket flat on the ground').isSo, stands({}, 'Bucket flat on the ground').isSo, stands({ gear: 0, brake: 1 }, 'Neutral, brake set').isSo]).toEqual([false, null, null])
 })
 
 test('a brake that was pressed stays on when whoever pressed it is gone, until somebody drives or moves it; one that is let go is off', async () => {
