@@ -5277,3 +5277,9 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **What:** Leitbild is the one app (`server/live-apps.json`), its origin is the one that is framed beside the public sites, and the layout leaves the rigs' two curved monitors free.
 - **A scene that still holds it** opens, and says on each of its screens that it is no longer offered here. The card says why and has **Use the built-in picture**; **Stop** and Undo work, and **Restart** is not
   offered ([live screen content](50-implementation/live-screen-content.md)). The same holds for any app or scenario that is taken out later. Fieldwork's own site is as it was.
+
+## 2027-01-02 · The ferry quay barrier's small gear turns
+
+- **Why:** the owner looked at the gears in the barrier's box and asked for it. The pinion of the gear motor stood still while the arm rose, its teeth tip to tip with those of the gear segment.
+- **What:** the pinion is a node of its own whose joint follows the arm's, six turns to one and the other way round. Both wheels have involute teeth of the same size (5 mm, 25 degrees, 0.4 mm of play;
+  `rim` in the barrier's `src/lib/shapes.ts`), so they roll on one another: over the whole swing the gap between them stays at 0.2 mm. The shared component is unchanged: there the pinion belongs to the gear motor.

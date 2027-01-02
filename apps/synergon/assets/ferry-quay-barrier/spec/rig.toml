@@ -11,8 +11,8 @@
 # the gear motor behind it on +Y: the page's cut takes the door's side away and shows the drive. Parts are drawn with the arm down, the door shut and the signal head
 # facing +Y, which is how a scene gets them; the second unit of a pair is turned half round and has its head at 180 degrees.
 #
-# The gear segment and the pinion are drawn with their tips half a millimetre apart, not in mesh: the pinion does not turn in this model, and teeth in mesh would run
-# through one another as the arm rises.
+# The gear segment and the pinion are in mesh: J_pinion follows J_boom, six turns to one and the other way round, so their teeth roll on one another as the arm rises.
+# The pinion is a node of its own so that it can turn; for the shared component it belongs to the gear motor.
 
 asset = "ferry-quay-barrier"
 title = "Ferry quay barrier"
@@ -22,7 +22,7 @@ stage = { min = [-1.7, -1.0, -1.9], max = [6.2, 1.0, 6.1] }
 
 [clearance]
 min = 0.008
-watch = [["C_counterweight_lever,C_counterweight_plates", "C_box,C_stand,C_gear_motor,C_limit_switches,C_hand_crank,C_door"], ["C_fork,C_arm,C_support_leg", "C_box,C_door,C_cover,C_signal_post,C_signal_head"], ["C_gear_segment,C_main_shaft", "C_gear_motor,C_limit_switches,C_stand"]]
+watch = [["C_counterweight_lever,C_counterweight_plates", "C_box,C_stand,C_gear_motor,C_limit_switches,C_hand_crank,C_door"], ["C_fork,C_arm,C_support_leg", "C_box,C_door,C_cover,C_signal_post,C_signal_head"], ["C_gear_segment,C_main_shaft", "C_gear_motor,C_pinion,C_limit_switches,C_stand"]]
 
 [light]
 groups = ["box", "arm", "signal"]
@@ -59,6 +59,7 @@ C_cover = { parent = "C_box", group = "box", label = "Cover" }
 C_hand_crank = { parent = "C_door", group = "drive", label = "Hand crank" }
 C_stand = { parent = "C_ferry_quay_barrier", group = "drive", label = "Stand" }
 C_gear_motor = { parent = "C_stand", group = "drive", label = "Gear motor" }
+C_pinion = { parent = "C_gear_motor", group = "drive", label = "Pinion of the gear motor (not a part of its own)", joints = ["J_pinion"] }
 C_limit_switches = { parent = "C_stand", group = "drive", label = "Limit switches" }
 C_turning = { parent = "C_ferry_quay_barrier", group = "arm", label = "What turns with the shaft", assembly = true, joints = ["J_boom"] }
 C_main_shaft = { parent = "C_turning", group = "arm", label = "Main shaft" }
@@ -74,16 +75,18 @@ C_stop_lamp_left = { parent = "C_signal_head", group = "signal", label = "Stop l
 C_stop_lamp_right = { parent = "C_signal_head", group = "signal", label = "Stop lamp, right", lit = "#ff2a1a", lamp = "stop", from = [-80, 10] }
 C_foundation = { parent = "C_ferry_quay_barrier", group = "around", label = "Concrete foundation with the cable duct (not a part)", tags = ["surroundings"] }
 
-# ---- the joints. J_boom is the one that works: it lifts the arm, and the lever, the plates and the gear segment turn with it. The leg follows and stays plumb.
+# ---- the joints. J_boom is the one that works: it lifts the arm, and the lever, the plates and the gear segment turn with it. The leg follows and stays plumb; the pinion follows and rolls on the gear segment.
 [joints]
 J_boom = { type = "revolute", axis = [0, -1, 0], pos = ["0", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "arm.swing", neutral = "0", kind = "adjustment", evidence = "seen", locked = false, says = ["Down", "Up"] }
 J_leg = { type = "revolute", axis = [0, 1, 0], pos = ["arm.pivot[0]", "0", "arm.pivot[1]"], rpy = ["0", "0", "0"], lower = "0", upper = "arm.swing", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["0", "0"], ["arm.swing", "arm.swing"]] } }
+J_pinion = { type = "revolute", axis = [0, 1, 0], pos = ["-segment.pitch - gear.pinion[0]", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "arm.swing * segment.teeth / gear.pinion_teeth", neutral = "0", kind = "adjustment", evidence = "inferred", locked = true, follows = { joint = "J_boom", points = [["0", "0"], ["arm.swing", "arm.swing * segment.teeth / gear.pinion_teeth"]] } }
 J_door = { type = "revolute", axis = [0, 0, -1], pos = ["door.plate[0]", "-box.width / 2 - box.sheet - door.hinge[1]", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "door.open[1]", neutral = "0", shown = "door.open[0]", kind = "adjustment", evidence = "inferred", locked = false, says = ["Shut", "Open"] }
 J_head = { type = "revolute", axis = [0, 0, 1], pos = ["post.x", "0", "0"], rpy = ["0", "0", "0"], lower = "0", upper = "head.turn", neutral = "0", shown = "head.shown", kind = "adjustment", evidence = "inferred", locked = false, says = ["Facing the door's far side", "Turned half round"] }
 
 [motion]
 J_boom = ["C_turning", "C_main_shaft", "C_gear_segment", "C_counterweight_lever", "C_counterweight_plates", "C_fork", "C_arm", "C_support_leg"]
 J_leg = ["C_support_leg"]
+J_pinion = ["C_pinion"]
 J_door = ["C_door", "C_hand_crank"]
 J_head = ["C_signal_head", "C_stop_lamp_left", "C_stop_lamp_right"]
 
