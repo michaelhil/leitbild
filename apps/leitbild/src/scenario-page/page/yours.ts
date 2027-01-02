@@ -111,7 +111,7 @@ const cameThere = (by: string | undefined, me: string | undefined): string => {
 /** What is said of one that lies in the bin. What was kept nobody else can lay there, so it is not said who did. */
 export const detailsInBin = (one: InBin, me: string | undefined): readonly string[] => {
   const goes = one['gone at']
-  return [...whoseInWords(one.whose), ...numbersOf(one.numbers), ...(one.scenario !== undefined ? [one.name.replace(/^session\//, ''), cameThere(one.by, me)] : one.means !== undefined ? [one.means] : []), ...(goes === undefined ? [] : [`gone for good on ${inOwnTime(goes)}`])]
+  return [...whoseInWords(one.whose), ...numbersOf(one.numbers), ...(isGroup(one) ? [cameThere(one.by, me)] : one.scenario !== undefined ? [one.name.replace(/^session\//, ''), cameThere(one.by, me)] : one.means !== undefined ? [one.means] : []), ...(goes === undefined ? [] : [`gone for good on ${inOwnTime(goes)}`])]
 }
 
 /** What became of many requests: those that were done and those that were refused, each with its answer. */

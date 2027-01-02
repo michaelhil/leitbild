@@ -183,10 +183,11 @@ export const ownThings = (given: OwnGiven) => {
       const { bytes, at } = await sizeOf(one), runs = one.held !== undefined, goes = binAt(one, at)
       return { name: one.name, scenario: one.scenario, is: runs ? 'running' : 'resting', roles: [], bytes, last: inText(runs ? today() : at), others: new Set((await given.insideNow(one)).map(({ person }) => person)).size, ...(goes === undefined ? {} : { 'bin at': goes }), whose }
     }
+    const whoseGroup = (name: string): Whose => { const its = groups.inCharge(name); return isOf(its?.person ?? '', its?.called) }
     const ofGroupNow = async (name: string): Promise<ListedOwn> => { const { may: _may, ...its } = ofGroups(name, ''), whose = groups.inCharge(name); return { ...its, ...(whose === undefined ? {} : { whose }) } }
     const answer = await cut([
       ...groups.names().map(name => ({ name: groupName(name), tells: () => ofGroupNow(name) })),
-      ...groups.inBin().map(name => ({ name: groupName(name), tells: async (): Promise<ListedBin> => ({ ...groupInBin(name), whose: isOf('') }) })),
+      ...groups.inBin().map(name => ({ name: groupName(name), tells: async (): Promise<ListedBin> => ({ ...groupInBin(name), whose: whoseGroup(name) }) })),
       // One that is still being started has no scenario yet.
       ...[...known.values()].filter(({ scenario }) => scenario !== '').map(one => ({ name: rights.binOf(nameOfSession(one)) === undefined ? one.name : nameOfSession(one), tells: () => ofSession(one) })),
       ...[...grouped(definitions.names('agent', true)).values()].map(inNumbers).map(fulls => ({ name: fulls.at(-1)!, tells: async (): Promise<ListedOwn> => { const { bytes, at } = await definitions.sizeOf(fulls); return { name: fulls.at(-1)!, bytes, last: inText(at), numbers: fulls.length, whose: whoseIs(fulls[0]!) } } })),

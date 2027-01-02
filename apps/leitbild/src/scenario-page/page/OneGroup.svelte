@@ -24,19 +24,18 @@
   let all = $state.raw<readonly ListedOwn[]>([]), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map())
   let busy = $state(false), said = $state.raw<Answer>(), made = $state<string>(), says = $state<HTMLElement>()
   let asked = $state.raw<{ readonly words: string; readonly yes: string; readonly does: () => Promise<Answer>; readonly goes?: true }>(), question = $state<HTMLElement>()
-  let many = $state<number | null>(null), until = $state(''), called = $state<string>()
+  let many = $state<number | null>(null), until = $state(''), called = $state<string>(), moved = $state<string>(), movedTo = $state('')
   const things = $derived(newest(all.map(one => asOwn(one, definitions)), all.length)), inCharge = $derived(its === undefined ? [] : inChargeOf(its)), isAlone = $derived(its?.inCharge === true && its.many === 1)
 
   const look = async (): Promise<void> => {
     const found = await looksAtGroup(messages, group)
     looked = true, now = Date.now()
     if (found === undefined) return
-    if ('out' in found) {
-      its = undefined
+    // Whoever looks after the server sees a group they are not in, and can be invited to it as everybody else.
+    if ('out' in found || (!found.isIn && link !== undefined)) {
       const by = link === undefined ? undefined : await invitedTo(messages, group, link)
-      if (by !== undefined && 'people' in by) invited = by, out = undefined, untrack(() => named(by.called))
-      else invited = undefined, out = by === undefined || by.done ? found.out : by.why
-      return
+      if (by !== undefined && 'people' in by) { its = undefined, invited = by, out = undefined; untrack(() => named(by.called)); return }
+      if ('out' in found) { its = undefined, invited = undefined, out = by === undefined || by.done ? found.out : by.why; return }
     }
     its = found, out = undefined, invited = undefined
     untrack(() => named(found.called))
@@ -70,6 +69,12 @@
     event.preventDefault()
     const ends = timeSent(until)
     void does(changes({ action: 'let in', sent: { who: 'link', may: 'use', ...(many === null ? {} : { many }), ...(ends === undefined ? {} : { until: ends }) } }))
+  }
+  /** Another time until which those who came by a link are in the group. A link that was shut lets people in again with it. */
+  const moves = (one: Line): void => {
+    const ends = timeSent(movedTo)
+    moved = undefined
+    void does(changes({ action: 'let in', sent: { who: one.name, may: one.may, ...(one.many === undefined ? {} : { many: one.many }), ...(ends === undefined ? {} : { until: ends }) } }))
   }
   const secretOf = ({ name }: Line): string => name.slice('link '.length)
   const thingAt = (one: Own): string => writeAddress(isSession(one) ? { session: one.name } : { scenario: one.under })
@@ -113,7 +118,7 @@
         <ul>{#each rights.people as one (one.name)}
           <li><div class="what"><b>{one.called}</b>{one.isYou && one.called !== 'You' ? ' (you)' : ''}<p class="quiet">{memberInWords(one)}</p></div>
             {#if one.word !== 'in charge'}<button type="button" disabled={busy} onclick={() => asks(`${one.called} can then invite and remove people, you too, and lay the group in the bin.`, 'Put in charge', changes({ action: 'let in', sent: { who: `person ${one.name}`, may: 'in charge' } }))}>Put in charge …<span class="hidden"> {one.called}</span></button>{/if}
-            {#if rights.inCharge && !one.isYou}<button type="button" disabled={busy} onclick={() => asks(`${one.called} is out at once, and cannot use what is shared with this group alone. The links to join are shut too, or they could come back.`, 'Remove', changes({ action: 'let out', sent: { who: `person ${one.name}` } }))}>Remove …<span class="hidden"> {one.called}</span></button>{/if}</li>
+            {#if rights.inCharge && !one.isYou}<button type="button" disabled={busy} onclick={() => asks(`${one.called} is out at once, and cannot use what is shared with this group alone. All links to join are shut too, or they could come back. Everybody else stays.`, 'Remove', changes({ action: 'let out', sent: { who: `person ${one.name}` } }))}>Remove …<span class="hidden"> {one.called}</span></button>{/if}</li>
         {/each}</ul>
         {#if rights.people.length > 1 && !rights.looksAfter}<p class="quiet">Names are what people call themselves. Nobody has checked them.{inCharge.length === 1 ? ' Only you are in charge: put a second person in charge, in case you are away.' : ''}</p>{/if}
       {:else}<p class="quiet">Only whoever is in charge sees who is in it.</p>{/if}
@@ -127,6 +132,8 @@
           <li><div class="wide"><p>{inviteInWords(one, now)}</p>{#if isUsed(one, now)}<CopyText label={secretOf(one) === made ? 'The new link: send it to them' : 'Link'} text={new URL(groupWithLink(group, secretOf(one)), location.href).href} />{/if}</div>
             {#if isUsed(one, now)}<button type="button" disabled={busy} onclick={() => does(changes({ action: 'let out', sent: { who: one.name, stay: true } }))}>Shut this link</button>{/if}
             {#if back !== undefined}<button type="button" disabled={busy} onclick={() => does(changes({ action: 'let in', sent: back }))}>Open it again</button>{/if}
+            {#if moved === one.name}<form onsubmit={event => { event.preventDefault(); moves(one) }}><label>They are in the group until (empty: without end) <input type="datetime-local" bind:value={movedTo} /></label><button disabled={busy}>{one.closed ? 'Set, and open the link again' : 'Set'}</button> <button type="button" onclick={() => { moved = undefined }}>Not now</button></form>
+            {:else}<button type="button" disabled={busy} onclick={() => { moved = one.name, movedTo = '' }}>Until when …</button>{/if}
             <button type="button" disabled={busy} onclick={() => asks(`The link is gone for good, and whoever joined by it alone is out of the group: ${peopleInWords(one.came ?? 0)}. To keep them, shut the link instead.`, 'Take it away', changes({ action: 'let out', sent: { who: one.name } }))}>Take it away …</button></li>
         {/each}</ul>{/if}
       {/if}

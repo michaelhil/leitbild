@@ -21,7 +21,7 @@ export type Thing = {
   /** Whether this person ever came: nobody else is let in by name. */
   hasCome(person: string): boolean
   comes(who: Proven): void
-  /** What they would see that was not for them, by its names with no number. `person` left out: anybody; or `group` and a name: whoever is in it. Or why it cannot be shown. */
+  /** What they would see that was not for them, by its names with no number. `person` left out: anybody; or the full name of a group, `group/…`: whoever is in it. Or why it cannot be shown. */
   shows(person: string | undefined, by: string): Promise<readonly string[] | Refused>
   write(rights: readonly Right[]): Promise<void>
   inTurn<T>(does: () => Promise<T>): Promise<T>
@@ -91,7 +91,7 @@ const OF_WHAT_WAS_KEPT: Words = {
 const OF_A_GROUP: Words = {
   aiByLink: 'An AI is in no group: it has what the person it comes for has by theirs.', aiChanges: 'Tell the person you come for: whoever is in charge does it on the page of the group.',
   notInCharge: 'Who is in a group is said by a person who is in charge of it.', nobodyNew: 'Nobody new can join now. Whoever is in it stays.', onlyThose: 'Only those you let in are in it now.',
-  youAreOut: 'You are out of the group.', stillCan: 'be in it', theyAreOut: 'They are out, and nobody new can join until you open a link again. What was open to them by this group alone is closed to them now.', neverCame: 'is in this group', can: 'join',
+  youAreOut: 'You are out of the group.', stillCan: 'be in it', theyAreOut: 'They are out, and nobody new can join until you open a link again. Whoever joined by a link they made stays. What was open to them by this group alone is closed to them now.', neverCame: 'is in this group', can: 'join',
   seesToo: () => '',
 }
 
@@ -129,6 +129,9 @@ export const changeRights = (given: { readonly groups: Groups; readonly limits: 
       return done(now.rights, isGroup(thing) ? `You are in the group "${thing.called?.() ?? ''}" now.` : isKept(thing) ? 'You can use it now.' : 'You are in.')
     }
     const owner = ownerOf(thing)
+    /** Whom somebody in charge may know of here. Who is in a group is told to nobody who is not in it, so not by what is said of one who never came either. */
+    const isKnown = (person: string): boolean => thing.hasCome(person) || inside.some(one => one.person === person)
+      || rights.some(right => right.who === `person ${person}` || (right.came?.includes(person) === true && (groupIn(right.who) === undefined || right.came.includes(who.name))))
     // Nobody is held: whoever goes by themselves needs nobody for it, and shuts nothing behind them.
     if (sent.action === 'let out' && (sent.with as unknown as LetOut).who === `person ${who.name}` && who.name !== owner) {
       const now = leave(rights, who.name, inside, today)
@@ -143,26 +146,28 @@ export const changeRights = (given: { readonly groups: Groups; readonly limits: 
     if (hasNow(rights, who.name, today).word !== 'in charge' && !isOfTheirGroup && !isHandedOn) return no('role', say.notInCharge, 'Tell whoever is in charge.')
     // One who is in no such group is told the same as where there is none.
     if (sent.action === 'let in' && group !== undefined && groups.hasIn(group, who.name).word === undefined) return noGroup(group)
-    if (sent.action === 'nobody new') return done(nobodyNew(rights, inside, today), say.nobodyNew)
+    /** Said where new ones are shut out, and a group still brings some. */
+    const byGroups = (its: readonly Right[]): string => (its.some(right => groupIn(right.who) !== undefined) ? ` Whoever joins a group it is open to still can ${say.stillCan}.` : '')
+    if (sent.action === 'nobody new') return done(nobodyNew(rights, inside, today), `${say.nobodyNew}${byGroups(rights)}`)
     const its = sent.with as unknown as LetIn & LetOut, person = personIn(its.who)
     if (person !== undefined && person === owner) return no('role', 'It lies under their name: they stay in charge of it.', 'Whoever keeps it can lay it in the bin.')
     if (sent.action === 'let out') {
-      const now = letOut(rights, its.who, inside, today, its.stay)
+      // Somebody in charge of a group goes, and not with them everybody who joined by a link they made.
+      const now = letOut(rights, its.who, inside, today, its.stay ?? (isGroup(thing) && person !== undefined))
       if ('done' in now) return now
       if (group !== undefined) return done(now.rights, `It is open to ${calledFor(group, who.name)} no more. Whoever had it by that group alone is out.`)
-      const still = person === undefined || !mayComeIn(hasNow(now.rights.filter(({ who }) => who !== 'everybody'), person, today)) ? '' : groupsOf(person, now.rights)
-      return done(now.rights, its.who === 'everybody' ? say.onlyThose : person !== undefined ? still === '' ? say.theyAreOut : `They can still ${say.stillCan} by ${still}. Let them out of that group, or stop sharing with it. Nobody else who is new can ${say.stillCan}.`
+      const still = person === undefined || !isKnown(person) || !mayComeIn(hasNow(now.rights.filter(({ who }) => who !== 'everybody'), person, today)) ? '' : groupsOf(person, now.rights)
+      return done(now.rights, its.who === 'everybody' ? `${say.onlyThose}${byGroups(now.rights)}` : person !== undefined ? still === '' ? say.theyAreOut : `They can still ${say.stillCan} by ${still}. Let them out of that group, or stop sharing with it. Nobody else who is new can ${say.stillCan}.`
         : its.stay ? 'Nobody new comes in by this link. Those who came by it stay.' : 'This link lets nobody in any more, and whoever came in by it alone is out.', still === '' ? {} : { 'still by': still })
     }
     // A name that is written wrong would be a right that nobody ever has.
-    // Who is in a group is told to nobody who is not in it, so not by this either.
-    if (person !== undefined && !thing.hasCome(person) && !inside.some(one => one.person === person) && !rights.some(right => right.who === its.who || (right.came?.includes(person) && (groupIn(right.who) === undefined || right.came.includes(who.name)))))
+    if (person !== undefined && !isKnown(person))
       return no('name', `Nobody called ${person} ${say.neverCame}.`, 'Give them a link, or let them in once they have come.')
     const called = person === undefined ? undefined : calledIn(person)
     const now = letIn(rights, who.name, its, { now: today, inside, secret: given.secret, ...(called === undefined ? {} : { called }), ...(group === undefined ? {} : { inGroup: groups.into([{ who: its.who, may: its.may, by: who.name, at: '' }])[0]!.came ?? [] }), most: { rights: limits.rights, beginsWithin: limits.beginsWithin } })
     if ('done' in now) return now
     if (isHandedOn && sent.tried !== true) given.tell(`person ${who.name}, who looks after this server, puts ${its.who} in charge of ${thing.name}`)
-    const shows = await thing.shows(person ?? (group === undefined ? undefined : its.who), who.name)
+    const shows = await thing.shows(person ?? (group === undefined ? undefined : `group/${group}`), who.name)
     if ('done' in shows) return shows
     // What somebody without an account opens to everybody has nobody who answers for it: it is there by its address, and in no search.
     const isNamed = isKept(thing) && its.who === 'everybody', lines = isNamed && who.signed !== undefined ? now.rights.map((right): Right => (right.who === 'everybody' ? { ...right, signed: true } : right)) : now.rights

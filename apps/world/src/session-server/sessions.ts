@@ -503,10 +503,10 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
 
   /** The session in memory. One that rests goes on from what was written: the same name, and whoever started it (78). */
   const heldOf = (one: Known, who: Proven): Promise<Session> => one.held ??= (async () => {
-    const next = groups.nextIn(rightsOf(one)), { answer, session } = await begin(one, who, `session/${one.name}`)
+    const from = given.today(), { answer, session } = await begin(one, who, `session/${one.name}`)
     if (session === undefined) { one.held = undefined; throw new CannotGoOn(answer) }
     // A right that ended while it rested is seen to by the session. One that ends while it starts is seen to next.
-    one.nextRight = next
+    one.nextRight = groups.nextIn(rightsOf(one), from)
     return session
   })().catch(failure => { one.held = undefined; throw failure })
 
@@ -709,8 +709,7 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
     }
     if (sent.do === 'start') return start(who, sent.scenario)
     if (sent.do === 'request' && 'name' in sent && sent.action === 'set') return setsLimits(who, sent)
-    if (sent.do === 'request' && 'name' in sent && sent.action === CALL) return groups.call(who, { ...sent, action: CALL })
-    if (sent.do === 'request' && 'name' in sent) return isRightsAction(sent.action) ? toItsRights(who, { ...sent, action: sent.action }) : theirOwn.request(who, { ...sent, action: sent.action })
+    if (sent.do === 'request' && 'name' in sent) return sent.action === CALL ? groups.call(who, { ...sent, action: sent.action }) : isRightsAction(sent.action) ? toItsRights(who, { ...sent, action: sent.action }) : theirOwn.request(who, { ...sent, action: sent.action })
     if (sent.do === 'look' && sent.name !== undefined) return sent.rights ? toItsRights(who, sent) : theirOwn.ofGroup(who, sent.name.slice(groupName('').length), sent.after)
     if (sent.do === 'look' && sent.all !== undefined) return sent.all === 'limits' ? { done: true, seen: given.limits.told() } : theirOwn.look(who, sent.all, sent.after)
     return sent.session === undefined ? own(who) : toSession(who, { ...sent, session: sent.session }, told, until)

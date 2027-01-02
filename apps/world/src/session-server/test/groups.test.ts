@@ -186,6 +186,36 @@ test('whoever looks after the server sees every group, puts somebody in charge w
   refused(await on.send(two, asks('group/harbour', 'call', { called: 'Harbour' })), 'name', 'There is no group harbour')
   done(await on.send(eva, asks('group/harbour', 'call', { called: 'Harbour' })))
 })
+test('one in charge is let out, and whoever joined by a link they made stays; the link lets in nobody new', async () => {
+  const on = await server(), { group } = await classOf(on, two)
+  done(await on.send(one, asks(group, 'let in', { who: 'person two', may: 'in charge' })))
+  const link = await linkTo(on, group, two)
+  done(await on.send(three, asks(group, 'go in', { link })))
+  done(await on.send(one, asks(group, 'let out', { who: 'person two' })))
+  expect((await listed(on, three, { all: 'mine' })).map(({ name }) => name)).toContain(group)
+  refused(await on.send(two, asks(group, 'go in', { link })), 'role', 'Nobody new')
+})
+test('the name of a group that is gone is given to nobody while something is open to it', async () => {
+  const on = await server(undefined, { binsFor: 100 }), session = await closed(on)
+  done(await on.send(eva, asks('group/harbour', 'call', { called: 'Harbour' })))
+  const link = await linkTo(on, 'group/harbour', eva)
+  done(await on.send(one, asks('group/harbour', 'go in', { link })))
+  done(await on.send(one, asks(`session/${session}`, 'let in', { who: 'group harbour', may: 'change' })))
+  done(await on.send(eva, asks('group/harbour', 'take out')))
+  expect((await listed(on, eva, { all: 'everything' })).filter(({ name }) => name === 'group/harbour')).toMatchObject([{ whose: { person: 'eva' } }])
+  on.later(101)
+  await on.sessions.sweep()
+  refused(await on.send(eva, asks('group/harbour', 'call', { called: 'Harbour' })), 'name', 'something is open to it still')
+  refused(await on.send(eva, look(session)), 'role', 'not open to everybody')
+})
+test('whoever is in charge of a session and in no group of it learns from no answer who is in one', async () => {
+  const on = await server(), { who } = await classOf(on, three), session = await closed(on), to = `session/${session}`
+  done(await on.send(one, asks(to, 'let in', { who, may: 'use' })))
+  const link = (done(await on.send(one, asks(to, 'let in', { who: 'link', may: 'use' }))).tells as { readonly link: string }).link
+  done(await on.send(two, asks(to, 'go in', { link }))), done(await on.send(one, asks(to, 'let in', { who: 'person two', may: 'in charge' })))
+  const letsOut = async (name: string): Promise<Answer> => await on.send(two, { ...asks(to, 'let out', { who: `person ${name}` }), tried: true })
+  expect(JSON.stringify(await letsOut('three'))).toBe(JSON.stringify(await letsOut('nobody')))
+})
 test('a server holds so many groups, and says so; switched off, any number', async () => {
   const on = await server(undefined, { groups: 1 })
   await made(on)

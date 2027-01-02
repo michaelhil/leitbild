@@ -95,7 +95,7 @@
       <p class="quiet">If you have signed in here before, you come back to that account, and what is in this browser waits as well.</p>
     {/if}
     {#if (here?.ais.length ?? 0) > 0}<p>Your AIs lose what they do here when you sign in. You can ask them in again.</p>{/if}
-    {#if goesOn?.byLink}<p class="quiet">You came into the session by a link, and go back into it by the same link. If it lets in only so many, you may count once more, or find it full: then sign out, and you are in as before.</p>{/if}
+    {#if goesOn?.byLink && goesOn.session !== undefined}<p class="quiet">You came into the session by a link, and go back into it by the same link. If it lets in only so many, you may count once more, or find it full: then sign out, and you are in as before.</p>{/if}
     {#each services as { name, called } (name)}
       <p class="press">{#if has.length > 0}<button type="button" class="first" onclick={() => goes(name, false)}>It is mine: sign in with {called}</button> <button type="button" onclick={() => goes(name, true)}>Not mine: sign in with {called}</button>
         {:else}<button type="button" class="first" disabled={here === undefined} onclick={() => goes(name, false)}>Sign in with {called}</button>{/if}</p>

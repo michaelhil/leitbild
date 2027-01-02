@@ -6,7 +6,7 @@ import { linkIn, readAddress, writeAddress } from './address.ts'
 import type { Listed, conversationsAt } from './conversations.ts'
 import { numberInWords } from './in-words.ts'
 import { type Messages, asksBin, listIn, newName, saidBy } from './messages.ts'
-import { leavesIt, looksAtRights } from './rights.ts'
+import { leavesIt, looksAtRights, rightsRequest } from './rights.ts'
 import { type Own, asOwn, isGroup, isSession, isTheirs } from './yours.ts'
 
 /** Who this browser is. `signed in` left out: nobody can sign in on this site, and the page says nothing of it. */
@@ -105,6 +105,10 @@ export const leavesRoles = async (messages: Messages, session: string, roles: re
  *  in words, and then the account is still there. `tells`: what is under way. */
 export const deletesAll = async (asks: Asks, tells: (words: string) => void): Promise<readonly string[]> => {
   const { messages, conversations, ask, ais, lettingIn } = asks, left: string[] = [], here = await whatIsHere(asks)
+  // Who is in charge of a group alone, with others in it, hands it on first: asked before anything is taken away, for then it is no use to begin.
+  const held = await Promise.all(here.own.filter(one => isGroup(one) && one.people !== 1 && one.may === 'in charge').map(async one => [one, here.me === undefined ? undefined : await rightsRequest(messages, one.under, { action: 'let out', sent: { who: `person ${here.me}` } }, true)] as const))
+  const stands = held.flatMap(([one, answer]) => (answer?.done === true ? [] : [`${one.called}: ${answer === undefined ? 'The server did not answer.' : saidBy(answer)}`]))
+  if (stands.length > 0) return stands
   const is = (what: string, answer: Answer | undefined): void => { if (answer?.done !== true) left.push(`${what}: ${answer === undefined ? 'The server did not answer.' : saidBy(answer)}`) }
   if ('wrong' in here) return [saidBy(here.wrong)]
   tells('Your name is taken away …')

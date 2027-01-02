@@ -20,14 +20,14 @@ const inOne = (full: string): string => full.slice(GROUP.length + 1)
 export type Groups = {
   /** The rights as they are read: beside each of a group, who is in that group now. */
   into(rights: readonly Right[]): readonly Right[]
-  /** When one of them begins or ends next, or one of a group that they name. */
-  nextIn(rights: readonly Right[]): number
+  /** When one of them begins or ends next, or one of a group that they name: after this time, or after now. */
+  nextIn(rights: readonly Right[], from?: number): number
   /** What a person has in a group, by its name of one part: nothing, also where it lies in the bin or there is none. */
   hasIn(name: string, person: string): Has
   /** How many are in it now. */
   many(name: string): number
   calledOf(name: string): string | undefined
-  /** Who is in charge, and what they call themselves. */
+  /** Who is in charge, and what they call themselves: also of one in the bin. */
   inCharge(name: string): { readonly person: string; readonly called?: string } | undefined
   /** All that are not in the bin, by their names of one part; and those a person is in. */
   names(): readonly string[]
@@ -49,7 +49,7 @@ export type Groups = {
 export const noGroup = (name: string): Refused => no('name', `There is no group ${name} that you are in.`, 'Look with "all": "mine" for the groups you are in, or open the link somebody sent you.')
 
 export const holdGroups = (given: { readonly rights: RightsHeld; readonly limits: ServerLimits; readonly today: () => number; readonly newName: () => string; readonly tell: (words: string) => void
-  /** Called once it is written that somebody came or went: what runs and is open to the group is told. */
+  /** Called once it is written that somebody came or went: what runs and is open to the group is told. It never fails. */
   readonly changed: (name: string) => Promise<void> }): Groups => {
   const { rights, today } = given, turns = new Map<string, Promise<unknown>>(), visitors = new Map<string, string>()
   const now = (): Now => ({ time: today(), of: '' })
@@ -58,6 +58,8 @@ export const holdGroups = (given: { readonly rights: RightsHeld; readonly limits
   /** Of one in the bin, and of one whose file cannot be read: nobody is in it. */
   const linesOf = (name: string): readonly Right[] => (rights.binOf(groupName(name)) !== undefined ? [] : written(name))
   const isThere = (name: string): boolean => linesOf(name).length > 0
+  /** Whether a right of anything is for a group of this name, also where the group itself is gone. */
+  const isNamed = (name: string): boolean => rights.names().some(full => { const its = rights.of(full); return Array.isArray(its) && (its as readonly Right[]).some(({ who }) => groupIn(who) === name) })
   const all = (): readonly string[] => rights.names().filter(full => full.startsWith(`${GROUP}/`)).map(inOne)
   const names = (): readonly string[] => all().filter(isThere)
   const hasIn: Groups['hasIn'] = (name, person) => hasNow(linesOf(name), person, now())
@@ -79,9 +81,11 @@ export const holdGroups = (given: { readonly rights: RightsHeld; readonly limits
     }
   }
   const write = async (name: string, its: readonly Right[], called = calledOf(name)!): Promise<void> => {
-    const now = withNames(name, its, called)
-    await rights.write(groupName(name), now.rights, now.called)
-    await given.changed(name)
+    const before = peopleIn(linesOf(name), now()), written = withNames(name, its, called)
+    await rights.write(groupName(name), written.rights, written.called)
+    // Whoever goes has lost all by it before this is answered. Where somebody only comes, nobody waits for the sessions: a whole class joins at once.
+    const after = peopleIn(linesOf(name), now()), told = given.changed(name)
+    if (before.some(person => !after.includes(person))) await told
   }
   const thing = (name: string): Thing => ({
     name: groupName(name), rights: () => linesOf(name), now, inside: async () => [], needs: async () => undefined, calledIn: person => calledIn(name, person), hasCome: () => false,
@@ -90,9 +94,9 @@ export const holdGroups = (given: { readonly rights: RightsHeld; readonly limits
   })
   return {
     into, hasIn, calledOf, names, thing, inTurn,
-    nextIn: its => Math.min(nextChange(its, today()), ...its.flatMap(({ who }) => { const name = groupIn(who); return name === undefined ? [] : [nextChange(linesOf(name), today())] })),
+    nextIn: (its, from = today()) => Math.min(nextChange(its, from), ...its.flatMap(({ who }) => { const name = groupIn(who); return name === undefined ? [] : [nextChange(linesOf(name), from)] })),
     many: name => peopleIn(linesOf(name), now()).length,
-    inCharge: name => { const person = linesOf(name).find(({ may }) => may === 'in charge')?.who.slice('person '.length); if (person === undefined) return undefined; const called = calledIn(name, person); return { person, ...(called === undefined ? {} : { called }) } },
+    inCharge: name => { const person = written(name).find(({ may }) => may === 'in charge')?.who.slice('person '.length); if (person === undefined) return undefined; const called = calledIn(name, person); return { person, ...(called === undefined ? {} : { called }) } },
     of: person => names().filter(name => hasIn(name, person).word !== undefined),
     binOf: name => rights.binOf(groupName(name)),
     inBin: () => all().filter(name => rights.binOf(groupName(name)) !== undefined),
@@ -104,6 +108,8 @@ export const holdGroups = (given: { readonly rights: RightsHeld; readonly limits
         const isNew = !all().includes(name)
         if (!isNew && hasIn(name, who.name).word !== 'in charge') return isThere(name) && hasIn(name, who.name).word !== undefined ? no('role', 'What a group is called is said by whoever is in charge of it.', 'Tell them.') : noGroup(name)
         if (isNew && full !== GROUP && who.administers !== 'always') return noGroup(name)
+        // What was open to a group of that name once, and never was closed, would be open to whoever takes the name.
+        if (isNew && full !== GROUP && isNamed(name)) return no('name', `There was a group ${name}, and something is open to it still.`, 'Take another name.')
         if (isNew && all().length >= given.limits.groups) return no('limit', `This server holds no more groups: ${given.limits.groups}, with those in the bin. Whoever runs the server can change that.`, 'Use one you have.')
         if (tried !== true) try {
           if (who.called !== undefined) visitors.set(who.name, who.called)

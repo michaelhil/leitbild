@@ -64,9 +64,9 @@ const holdsNow = (right: Right, now: Now): boolean => isHere(right, now) && hasB
 const isFull = ({ many, came = [] }: Right): boolean => many !== undefined && came.length >= many
 /** The group a right is for, by its name of one part. */
 export const groupIn = (who: string): string | undefined => (who.startsWith('group ') ? who.slice('group '.length) : undefined)
-/** Whether a right is this person's, whatever the time. Asked of a group, as `group` and its name, it says what whoever is in it has by that alone: no person has a
- *  name with a space and these words before it. */
-const isOf = (right: Right, person: string): boolean => right.who === `person ${person}` || (groupIn(person) !== undefined && right.who === person) || right.came?.includes(person) === true
+/** Whether a right is this person's, whatever the time. Asked of a group, by its full name `group/…`, it says what whoever is in it has by that alone: the name of a
+ *  person is of one part, so none is taken for a group. */
+const isOf = (right: Right, person: string): boolean => right.who === `person ${person}` || (person.startsWith('group/') && groupIn(right.who) === person.slice('group/'.length)) || right.came?.includes(person) === true
   || (right.who === EVERYBODY && right.closed !== true && !isFull(right))
 
 export const hasNow = (rights: readonly Right[], person: string, now: Now): Has => {
@@ -77,12 +77,12 @@ export const hasNow = (rights: readonly Right[], person: string, now: Now): Has 
 export const mayComeIn = (has: Has): boolean => has.word !== undefined || has.roles.length > 0
 /** Whether everybody comes in, now or later, whom nobody has named: also where all places are taken just now. */
 export const isOpen = (rights: readonly Right[], now: Now): boolean => rights.some(right => right.who === EVERYBODY && !right.closed && !hasEnded(right, now))
-/** Who else comes in by these rights, now or later: their names, or `anybody` where a right that lets people in still names nobody. A group is told as one, by `group` and
- *  its name: whoever joins it later comes in too. */
+/** Who else comes in by these rights, now or later: their names, or `anybody` where a right that lets people in still names nobody. A group is told as one, by its full
+ *  name `group/…`: whoever joins it later comes in too. */
 export const othersIn = (rights: readonly Right[], person: string, now: Now): readonly string[] | 'anybody' => {
   const left = rights.filter(right => !hasEnded(right, now)), isNamed = ({ who }: Right): boolean => who.startsWith('person ')
   if (left.some(right => !isNamed(right) && groupIn(right.who) === undefined && !right.closed)) return 'anybody'
-  return both([], left.flatMap(right => (isNamed(right) ? [right.who.slice('person '.length)] : groupIn(right.who) !== undefined ? [right.who] : right.came ?? []))).filter(name => name !== person)
+  return both([], left.flatMap(right => (isNamed(right) ? [right.who.slice('person '.length)] : groupIn(right.who) !== undefined ? [`group/${groupIn(right.who)!}`] : right.came ?? []))).filter(name => name !== person)
 }
 /** Why a person who has no right now does not come in: it opens later, nobody new comes in, all places are taken, it was open until a time that is past, or
  *  nobody let them in. */
@@ -157,7 +157,7 @@ const LAST = no('role', 'Somebody has to be in charge, and nobody else is.', 'Pu
 
 const withoutIn = (right: Right, person: string): Right => (right.came === undefined || groupIn(right.who) !== undefined ? right : { ...right, came: right.came.filter(one => one !== person) })
 /** A right is taken away, with whoever came in by it alone. `stay`: of a link, those who came in stay and nobody new comes. Of a person: all their rights and
- *  the links they made go, and nobody new comes in, for they could come again under another name. By a group they are in still: that group lets them out. */
+ *  the links they made go, with whoever came by these; with `stay` they only are shut, and the others stay. Nobody new comes in, for they could come again under another name. By a group they are in still: that group lets them out. */
 export const letOut = (rights: readonly Right[], who: string, inside: readonly HasRole[], now: Now, stay = false): Changed | Refused => {
   const person = who.startsWith('person ') ? who.slice('person '.length) : undefined
   if (person === undefined) {
@@ -165,7 +165,7 @@ export const letOut = (rights: readonly Right[], who: string, inside: readonly H
     return { rights: counted(stay ? rights.map(right => (right.who === who ? { ...right, closed: true } : right)) : rights.filter(right => right.who !== who), inside, now) }
   }
   if (!rights.some(right => right.may === 'in charge' && right.who !== who)) return LAST
-  const its = rights.filter(right => isLink(right) && right.by === person)
+  const its = stay ? [] : rights.filter(right => isLink(right) && right.by === person)
   const left = rights.filter(right => right.who !== who && !its.includes(right)).map(right => withoutIn(right, person))
   const others = inside.filter(one => one.person !== person)
   return { rights: nobodyNew(counted(left, others, now), others, now) }

@@ -116,6 +116,9 @@ test('whoever is let out is out by every way, with the links they made', () => {
   const out = so(letOut(so(goIn(made.rights, 'three', secret, NOW, 100)).rights, 'person two', inRole('two', 'four'), NOW))
   expect(['two', 'three', 'four'].map(name => hasNow(out.rights, name, NOW).word)).toEqual([undefined, undefined, 'change'])
   not(goIn(out.rights, 'two', secret, NOW, 100), 'lets nobody in')
+  // Or the links are only shut, and whoever else came by them stays.
+  const stays = so(letOut(so(goIn(made.rights, 'three', secret, NOW, 100)).rights, 'person two', [], NOW, true)).rights
+  expect(['two', 'three'].map(name => hasNow(stays, name, NOW).word)).toEqual([undefined, 'use']); not(goIn(stays, 'two', secret, NOW, 100), 'Nobody new')
 })
 test('somebody is always in charge, by name and with no end', () => {
   not(letOut(open, 'person one', [], NOW), 'Somebody has to be in charge')
@@ -132,8 +135,8 @@ test('what makes no sense or is above a limit is refused, and says so', () => {
 })
 test('a right of a group gives its word to whoever is in it, and is told to others as the group', () => {
   const made = so(letIn(closed, 'one', { who: 'group class', may: 'use' }, { ...given, inGroup: ['two'] })).rights
-  expect([hasNow(made, 'two', NOW).word, hasNow(made, 'three', NOW).word, hasNow(made, 'group class', NOW).word]).toEqual(['use', undefined, 'use'])
-  expect(othersIn(made, 'one', NOW)).toEqual(['group class'])
+  expect([hasNow(made, 'two', NOW).word, hasNow(made, 'three', NOW).word, hasNow(made, 'group/class', NOW).word, hasNow(made, 'group class', NOW).word]).toEqual(['use', undefined, 'use', undefined])
+  expect(othersIn(made, 'one', NOW)).toEqual(['group/class'])
   // Letting one of them out, and nobody new, leave the group as it is: who is in it is said there.
   const out = so(letOut(made, 'person two', [], NOW)).rights
   expect(hasNow(out, 'two', NOW).word).toBe('use')
