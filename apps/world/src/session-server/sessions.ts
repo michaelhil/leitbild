@@ -630,8 +630,10 @@ export const holdSessions = async (given: SessionsGiven): Promise<Sessions> => {
   const theirOwn = ownThings({
     definitions, rights: given.rights, limits, today: given.today, tell, known, listedFor, hasIn, insideNow, calledIn, inTurn, settle, forget, isFull, kept, starterOf: one => personOf(one, one.starter),
     numbers: async () => {
+      // A session that cannot be read is counted among the sessions.
+      const skipped = [...definitions.skipped()].filter(([full]) => !/^session\/[^/]+$/.test(full))
       const all = [...known.values()], there = all.filter(one => !isInBin(one)), free = await given.free(), runs = there.filter(one => one.held !== undefined).length
-      return { running: runs, resting: there.length - runs, 'in the bin': all.length - there.length, 'cannot be read': unread.size, 'memory in use': Math.round(await given.memory()), ...(free === Infinity ? {} : { 'disk free': free }) }
+      return { running: runs, resting: there.length - runs, 'in the bin': all.length - there.length, 'cannot be read': unread.size, 'kept and skipped': skipped.length, ...(skipped.length === 0 ? {} : { skipped: Object.fromEntries(skipped.slice(0, limits.listed)) }), 'memory in use': Math.round(await given.memory()), ...(free === Infinity ? {} : { 'disk free': free }) }
     },
     agentsNow: async one => [...await rolesNow(one) ?? []].flatMap(([, { 'taken by': agents }]) => agents).filter(agent => readAgent(agent)?.is !== 'engine'),
   })

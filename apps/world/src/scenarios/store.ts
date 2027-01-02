@@ -8,6 +8,7 @@
 //   numbers.json                          the last number of each name, so that no number is given twice
 
 import { createHash } from 'node:crypto'
+import { createReadStream } from 'node:fs'
 import { mkdir, readFile, readdir, rename, rm, stat, utimes } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { CannotRead, type Definition, type Definitions, type Later, type Named, type NotAfter, checkDefinition, inOneText, isOfItself, namesIn, naming, readDefinitionName } from '@leitbild/scenario'
@@ -35,6 +36,8 @@ export type DefinitionsHeld = Omit<Definitions, 'find' | 'names'> & {
   touch(name: string, at: number): Promise<void>
   /** Clears away what is held, was put there more than so many seconds ago, and is named by nothing kept or resting any more. */
   clear(seconds: number): Promise<void>
+  /** What the last clearing left as it is, by name and number, each with why: a file that cannot be read, or not be taken away. All else it cleared. */
+  skipped(): ReadonlyMap<string, string>
 }
 type Last = { readonly number: number; readonly digest?: string }
 /** What a session kept of itself, or of what was taken out of it: its bytes, when it was written, and the definitions it names, once they were read. */
@@ -119,9 +122,9 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
 
   const numberNow = (name: string): number | undefined => (byPeople(name) ? (people.has(name) ? last.get(name)!.number : undefined) : kept.get(name)?.at(-1))
   const isNow = (name: string, number: number): boolean => (byPeople(name) ? numberNow(name) === number : kept.get(name)?.includes(number) === true)
-  /** The files that were told to be unreadable; and whether the clearing waits for one of them, which is told once too. */
+  /** The files that were told to be unreadable; what the last clearing skipped; and whether it waits for a file, which is told once too. */
   const toldOf = new Set<string>()
-  let isPaused = false
+  let skipped: ReadonlyMap<string, string> = new Map(), isPaused = false
   const readFrom = async (where: Where, full: string): Promise<Definition> => {
     const file = fileOf(where, full)
     let why: string, large: string | undefined
@@ -138,6 +141,20 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
     }
     if (!toldOf.has(file)) toldOf.add(file), tell(`${file} cannot be read, and is left as it is: ${why.slice(0, 500).replaceAll(/\p{Cc}+/gu, ' ')}`)
     throw new CannotRead(full, large)
+  }
+  /** What is held and stands by its name in a file that cannot be read: too much rather than too little. It is gone through in pieces, for it may be larger than is read.
+   *  Undefined: the disk does not give it. */
+  const standsIn = async (file: string): Promise<readonly string[] | undefined> => {
+    const found = new Set<string>(), longest = Math.max(0, ...[...held].map(full => full.length)), decoder = new TextDecoder()
+    let end = ''
+    try {
+      for await (const piece of createReadStream(file)) {
+        const text = end + decoder.decode(piece as Uint8Array, { stream: true })
+        for (const full of held) if (text.includes(full)) found.add(full)
+        end = text.slice(-longest)
+      }
+    } catch (failure) { return (failure as NodeJS.ErrnoException).code === 'ENOENT' ? [] : undefined }
+    return [...found]
   }
   const read = async (name: string): Promise<Definition | undefined> => {
     const asked = readDefinitionName(name), number = asked && (asked.number ?? numberNow(asked.name)), full = `${asked?.name}#${number}`
@@ -246,30 +263,45 @@ export const definitionsOnDisk = async (data: string, folders: readonly string[]
       return go
     },
     clear: seconds => inTurn(async () => {
-      const named = new Set<string>()
+      const named = new Set<string>(), left = new Map<string, string>()
       let isAllRead = true
       const follow = async (where: Where, full: string): Promise<void> => {
-        const its = ofItself.get(full), read = its?.names === undefined ? await ifReadable(readFrom(where, full)) : undefined, names = its?.names ?? (read && [...new Set(namesIn(read))])
-        if (names === undefined) { isAllRead = false; return }
-        if (its !== undefined) its.names = names
+        const its = ofItself.get(full)
+        let names = its?.names
+        if (names === undefined) try {
+          names = [...new Set(namesIn(await readFrom(where, full)))]
+          if (its !== undefined) its.names = names
+        } catch (failure) {
+          if (!(failure instanceof CannotRead)) throw failure
+          // It is skipped, and the others are seen to. What it names stays for as long as it does.
+          names = await standsIn(fileOf(where, full))
+          left.set(full, names === undefined ? 'cannot be opened, and nothing is cleared away until it can be' : failure.why)
+          if (names === undefined) { isAllRead = false; return }
+        }
         for (const name of names) if (held.has(name) && !named.has(name)) named.add(name), await follow('held', name)
       }
-      if (held.size > 0) for (const [name, numbers] of kept) for (const number of numbers) await follow('definitions', `${name}#${number}`)
-      const isOver = async (full: string): Promise<boolean> => Date.now() - (await stat(fileOf('held', full))).mtimeMs >= seconds * 1000
+      for (const [name, numbers] of kept) for (const number of numbers) await follow('definitions', `${name}#${number}`)
+      // One that is gone from the disk, as where somebody took it away by hand, is over.
+      const isOver = async (full: string): Promise<boolean> => { const its = await stat(fileOf('held', full)).catch(ifThere); return its === undefined || Date.now() - its.mtimeMs >= seconds * 1000 }
       // What lies in the bin comes back with all it is of and contains: that is held for as long as it lies there.
       for (const full of [...held]) if (full.startsWith('agent/') && !named.has(full) && !await isOver(full)) named.add(full), await follow('held', full)
-      // What one that cannot be read names is not known: until it is read again, or is gone, nothing that is held is cleared away.
+      skipped = left
+      // What one names that the disk does not give is not known: until it does, or the file is gone, nothing that is held is cleared away.
       if (!isAllRead) {
-        if (!isPaused) tell('nothing that was taken away or changed is cleared away for now: a kept file cannot be read, and what it needs is not known. Its name is in this log.')
+        if (!isPaused) tell('nothing that was taken away or changed is cleared away for now: a kept file cannot be opened, and what it needs is not known. Its name is in this log.')
         isPaused = true
         return
       }
       isPaused = false
       for (const full of [...held]) {
         if (named.has(full) || !await isOver(full)) continue
-        held.delete(full)
-        await rm(fileOf('held', full), { force: true })
+        const file = fileOf('held', full)
+        try { await rm(file, { force: true }); held.delete(full) } catch (failure) {
+          left.set(full, 'could not be taken from the disk')
+          if (!toldOf.has(file)) toldOf.add(file), tell(`${file} could not be cleared away, and the others are: ${String(failure)}`)
+        }
       }
     }),
+    skipped: () => skipped,
   }
 }

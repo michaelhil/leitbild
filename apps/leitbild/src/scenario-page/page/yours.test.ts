@@ -5,7 +5,7 @@ import { compile } from 'svelte/compiler'
 import { render } from 'svelte/server'
 import { type Answer, type Definition, type ListedOwn, checkMessage } from '@leitbild/scenario'
 import { createMessages } from './messages.ts'
-import { type Choice, type InBin, type Own, asInBin, asOwn, asksEach, detailsInBin, detailsOf, doneInWords, isForThem, isSession, isTheirs, liesInBin, newest, numbersInWords, putsOutInWords, shownOf } from './yours.ts'
+import { type Choice, type InBin, type Own, asInBin, asOwn, asksEach, detailsInBin, detailsOf, doneInWords, isForThem, isSession, isTheirs, liesInBin, newest, numbersInWords, putsOutInWords, shownOf, skippedInWords } from './yours.ts'
 
 plugin({ name: 'svelte', setup: build => { build.onLoad({ filter: /\.svelte$/ }, async ({ path }) => ({ contents: compile(await Bun.file(path).text(), { filename: path, generate: 'server' }).js.code, loader: 'js' })) } })
 
@@ -92,6 +92,11 @@ test('of everything on the server it is said whose each is, all of it can go, an
   expect(detailsInBin(asInBin(lies, definitions), 'one')[1]).toContain('only they bring it back')
   const numbers = (tells: object): readonly string[] => numbersInWords({ done: true, tells } as Answer)
   expect(numbers({ running: 2, resting: 1, 'in the bin': 0, 'cannot be read': 0, 'memory in use': 2_000_000, 'disk free': 5_000_000_000 })).toEqual(['2 running', '1 resting', '0 in the bin', '2 MB of memory in use', '5 GB of the disk free'])
+  expect(numbers({ 'cannot be read': 1 })).toEqual(['1 session that cannot be read'])
+  const skipped = (tells: object) => skippedInWords({ done: true, tells } as Answer), why = 'cannot be read by this release of the server'
+  expect([skipped({}), skipped({ 'kept and skipped': 0 })]).toEqual([undefined, undefined])
+  expect(skipped({ 'kept and skipped': 1, skipped: { 'agent/one/a#1': why } })).toEqual({ says: 'One kept file was skipped when the server last cleared away, and is left as it is.', each: [`agent/one/a#1 ${why}.`] })
+  expect(skipped({ 'kept and skipped': 3, skipped: { 'agent/one/a#1': why } })?.each.at(-1)).toBe("And 2 more: the server's log names them.")
   const drawn = (part: { default: Parameters<typeof render>[0] }, props: object): string => render(part.default, { props: props as never }).body, nothing = async (): Promise<void> => undefined, given = { now: NOW, busy: false }
   const list = drawn(await import('./YourList.svelte') as never, { ...given, all: [its, plan], ofAll: true, looks: nothing, laysInBin: nothing })
   expect([list.split('type="checkbox"').length - 1, list.includes('<a ')]).toEqual([2, false])

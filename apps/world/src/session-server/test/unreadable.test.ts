@@ -54,12 +54,14 @@ test('whoever names their own is told that it cannot be read; anybody else learn
   // Nothing of it was a fault of the server.
   expect(tells('failed')).toEqual([])
 })
-test('another of the same agent is taken away, and what the broken one may name is not cleared away', async () => {
+test('another of the same agent is taken away and cleared away, and whoever looks after the server is told which file was skipped, and why', async () => {
   expect(await running!.send(one, { do: 'request', action: 'take out', name: 'agent/one/c' })).toMatchObject({ done: true })
-  expect(tells('is cleared away')).toEqual([])
   for (let i = 0; i < 2; i += 1) await running!.definitions.clear(0)
-  expect(tells('is cleared away')).toHaveLength(1)
-  expect(await running!.definitions.read('agent/one/c#1')).toMatchObject({ kept: true })
+  expect(tells('is cleared away')).toEqual([])
+  expect(await running!.definitions.read('agent/one/c#1')).toBeUndefined()
+  const everything = async () => (await running!.send({ name: 'two', sort: 'person', administers: 'always' }, { do: 'look', all: 'everything' }) as Done).tells
+  expect(await everything()).toMatchObject({ 'cannot be read': 0, 'kept and skipped': 1, skipped: { 'agent/one/bad#1': 'cannot be read by this release of the server' } })
+  expect(await running!.send(two, { do: 'look', all: 'everything' })).toMatchObject({ done: false, because: 'role' })
   // The program sweeps before it listens: with a broken file and something held it starts.
   await running!.close(); running = await start(place.folder)
   await running.sessions.sweep()

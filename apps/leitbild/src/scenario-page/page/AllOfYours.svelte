@@ -8,7 +8,7 @@
   import { definitionsOf } from './scenarios.ts'
   import YourBin from './YourBin.svelte'
   import YourList from './YourList.svelte'
-  import { type Became, type OfBin, asInBin, asOwn, asksEach, doneInWords, liesInBin, numbersInWords } from './yours.ts'
+  import { type Became, type OfBin, asInBin, asOwn, asksEach, doneInWords, liesInBin, numbersInWords, skippedInWords } from './yours.ts'
 
   /** All that is this person's own: every session and everything they kept, and below it what lies in the bin. Or, for whoever looks after the server, all that lies
    *  on it, whosever it is. */
@@ -19,7 +19,7 @@
     /** Left out: this person's own. `endsForGood`: whether they may. */
     readonly looksAfter?: { readonly endsForGood: boolean }
   } = $props()
-  let own = $state.raw<readonly ListedOwn[]>(), bin = $state.raw<readonly ListedBin[]>(), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), me = $state<string>(), numbers = $state.raw<readonly string[]>([])
+  let own = $state.raw<readonly ListedOwn[]>(), bin = $state.raw<readonly ListedBin[]>(), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), me = $state<string>(), numbers = $state.raw<readonly string[]>([]), skipped = $state.raw<ReturnType<typeof skippedInWords>>()
   let now = $state(Date.now()), wrong = $state.raw<Answer>(), busy = $state(false), toGo = $state(0), became = $state.raw<Became>(), says = $state<HTMLElement>()
   const all = $derived((own ?? []).map(one => asOwn(one, definitions)))
   const inBin = $derived((bin ?? []).map(one => asInBin(one, definitions)).sort((a, b) => Date.parse(b.since) - Date.parse(a.since)))
@@ -30,7 +30,7 @@
     wrong = answers.find(answer => !answer.done)
     if (wrong !== undefined) return false
     const told = answers.flatMap(answer => listIn<ListedOwn | ListedBin>(answer)), lie = told.filter(liesInBin), has = told.filter(one => !liesInBin(one)) as readonly ListedOwn[]
-    numbers = looksAfter === undefined ? [] : numbersInWords(answers[0]!)
+    numbers = looksAfter === undefined ? [] : numbersInWords(answers[0]!), skipped = looksAfter === undefined ? undefined : skippedInWords(answers[0]!)
     own = has, bin = lie, now = Date.now()
     void definitionsOf(messages, [...has, ...lie].flatMap(({ scenario }) => (scenario === undefined || (looksAfter !== undefined && scenario.startsWith('agent/')) ? [] : [scenario]))).then(found => { definitions = found })
     return true
@@ -66,7 +66,7 @@
 <svelte:document onvisibilitychange={() => { if (!document.hidden && !busy) void look() }} />
 <main>
   <h1>{looksAfter === undefined ? 'All of yours' : 'Everything on this server'}</h1>
-  {#if looksAfter !== undefined}<p>All sessions and all that somebody kept, whosever it is: names, sizes and times, and nothing of what is in them. Whoever has a role in a session that goes into the bin is put out of it.{looksAfter.endsForGood ? '' : ' You look after this server for a time: you end nothing for good.'}</p>{#if numbers.length > 0}<p>{numbers.join(' · ')}</p>{/if}{/if}
+  {#if looksAfter !== undefined}<p>All sessions and all that somebody kept, whosever it is: names, sizes and times, and nothing of what is in them. Whoever has a role in a session that goes into the bin is put out of it.{looksAfter.endsForGood ? '' : ' You look after this server for a time: you end nothing for good.'}</p>{#if numbers.length > 0}<p>{numbers.join(' · ')}</p>{/if}{#if skipped !== undefined}<details class="skipped"><summary>{skipped.says}</summary><ul>{#each skipped.each as one, place (place)}<li>{one}</li>{/each}</ul></details>{/if}{/if}
   <p>{looksAfter === undefined ? 'Your sessions and what you kept. What you no longer need,' : 'What is no longer needed,'} lay in the bin: from there you can bring it back for as long as the bin holds it. <a class="bin" href="#bin">In the bin{bin === undefined ? '' : `: ${bin.length}`}</a></p>
   {#if wrong !== undefined}<p class="wrong" role="alert"><Said answer={wrong} /></p>{/if}
   {#if busy}<p role="status">{toGo === 0 ? 'Looking …' : `${toGo} to go …`}</p>{/if}
@@ -89,5 +89,6 @@
 <style>
   main { display: grid; align-content: start; gap: 20px; width: 100%; max-width: 1080px; margin: 0 auto; padding: 32px 16px 48px; }
   .bin { white-space: nowrap; }
+  .skipped ul { display: grid; gap: 4px; margin-top: 8px; padding-left: 1.4em; list-style: disc; overflow-wrap: anywhere; }
   .became { display: grid; gap: 10px; padding: 12px 16px; border: 1px solid var(--lb-line-strong); border-radius: 12px; background: var(--lb-surface); } .became ul { display: grid; gap: 4px; padding-left: 1.4em; list-style: disc; overflow-wrap: anywhere; }
 </style>

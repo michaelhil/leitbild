@@ -41,9 +41,20 @@ const numbersOf = (numbers: number | undefined): readonly string[] => (numbers =
 export const numbersInWords = (answer: Answer): readonly string[] => {
   const tells = (answer.done ? answer.tells ?? {} : {}) as { readonly [name: string]: unknown }, is = (name: string, words: (is: number) => string): readonly string[] => { const its = tells[name]; return typeof its === 'number' ? [words(its)] : [] }
   return [
-    ...is('running', n => `${numberInWords(n)} running`), ...is('resting', n => `${numberInWords(n)} resting`), ...is('in the bin', n => `${numberInWords(n)} in the bin`), ...is('cannot be read', n => (n === 0 ? '' : `${numberInWords(n)} cannot be read`)),
+    ...is('running', n => `${numberInWords(n)} running`), ...is('resting', n => `${numberInWords(n)} resting`), ...is('in the bin', n => `${numberInWords(n)} in the bin`), ...is('cannot be read', n => (n === 0 ? '' : `${numberInWords(n)} ${n === 1 ? 'session' : 'sessions'} that cannot be read`)),
     ...is('memory in use', n => `${bytesInWords(n)} of memory in use`), ...is('disk free', n => `${bytesInWords(n)} of the disk free`),
   ].filter(words => words !== '')
+}
+
+/** What the clearing of the server skipped, for whoever looks after it: how many, and each with why. Undefined: nothing. */
+export const skippedInWords = (answer: Answer): { readonly says: string; readonly each: readonly string[] } | undefined => {
+  const { 'kept and skipped': many, skipped } = (answer.done ? answer.tells ?? {} : {}) as { readonly 'kept and skipped'?: number; readonly skipped?: { readonly [name: string]: string } }
+  if (many === undefined || many === 0) return undefined
+  const each = Object.entries(skipped ?? {}).map(([name, why]) => `${name} ${why}.`), more = many - each.length
+  return {
+    says: many === 1 ? 'One kept file was skipped when the server last cleared away, and is left as it is.' : `${numberInWords(many)} kept files were skipped when the server last cleared away, and are left as they are.`,
+    each: [...each, ...(more > 0 ? [`And ${numberInWords(more)} more: the server's log names them.`] : [])],
+  }
 }
 
 const latestFirst = (a: Pick<ListedOwn, 'last'>, b: Pick<ListedOwn, 'last'>): number => Date.parse(b.last) - Date.parse(a.last)

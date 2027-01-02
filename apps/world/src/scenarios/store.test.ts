@@ -157,14 +157,39 @@ test('one file that this release cannot read holds up no other: it is told once,
   await writeAll({ 'pwr/pump': pump('Another pump.') })
   const told: string[] = [], store = await open(words => void told.push(words)), all = store.names('agent')
   expect(all).toHaveLength(4)
+  expect([...store.skipped()]).toEqual([])
   for (let i = 0; i < 2; i += 1) expect((await Promise.all(all.map(name => ifReadable(store.read(name))))).map(one => one?.name)).toEqual(['agent/one/a#1', undefined, 'agent/one/c#1', 'agent/one/d#1'])
   expect(await Promise.resolve(store.read('agent/one/bad')).catch((failure: unknown) => failure)).toBeInstanceOf(CannotRead)
-  // What it names may be named by it alone: that is held for as long as it is there.
+  // What it names stands in it by its name, and may be named by it alone: that is held for as long as it is there. All else is cleared away.
   for (const name of ['a', 'c', 'd']) await store.takeAway(`agent/one/${name}`)
   for (let i = 0; i < 2; i += 1) await store.clear(0)
   expect((await store.read('pwr/pump#1'))?.means).toBe('A pump.')
-  expect(told).toEqual([expect.stringContaining(`${file} cannot be read, and is left as it is: `), expect.stringContaining('is cleared away for now')])
+  expect(await Promise.all(['a', 'c', 'd'].map(name => store.read(`agent/one/${name}#1`)))).toEqual([undefined, undefined, undefined])
+  expect([...store.skipped()]).toEqual([['agent/one/bad#1', 'cannot be read by this release of the server']])
+  expect(told).toEqual([expect.stringContaining(`${file} cannot be read, and is left as it is: `)])
   expect(await readFile(file, 'utf8')).toBe(broken)
+  // Once it is gone, so is what it alone named.
+  await rm(file)
+  const after = await open()
+  await after.clear(0)
+  expect([[...after.skipped()], await after.read('pwr/pump#1')]).toEqual([[], undefined])
+})
+
+test('a file that cannot be read keeps what it names also where it is larger than is read, and where the name lies across two pieces of it; one in the bin goes when its time is over', async () => {
+  const { open, data } = await folders({ 'pwr/pump': pump() }), before = await open(), fileOf = (where: string, name: string): string => join(data, where, 'agent', 'one', `${name}.json`)
+  for (const name of ['part', 'other', 'large', 'old']) await before.write(keptBy(`agent/one/${name}`, 'pwr/pump#1'))
+  for (const name of ['part', 'other', 'old']) await before.takeAway(`agent/one/${name}`)
+  // The file is read in pieces of 65536 bytes.
+  const start = '{"form": "another", "means": "', text = `${start}${'x'.repeat(65_536 - start.length - 20)}", "of": "agent/one/part#1", "more": "${'y'.repeat(70_000)}"}`
+  expect(text.indexOf('agent/one/part#1') < 65_536 && text.indexOf('agent/one/part#1') + 16 > 65_536).toBe(true)
+  await writeFile(fileOf('definitions', 'large#1'), text)
+  await writeFile(fileOf('held', 'old#1'), '{"form": "another", "name": "agent/one/old#1"}')
+  const store = await definitionsOnDisk(data, [], () => {}, 10_000)
+  await store.clear(0)
+  expect((await store.read('agent/one/part#1'))?.kept).toBe(true)
+  expect(await Promise.all(['agent/one/other#1', 'agent/one/old#1'].map(store.read))).toEqual([undefined, undefined])
+  expect([...store.skipped()]).toEqual([['agent/one/large#1', expect.stringContaining('is too large to be read')]])
+  expect(await readFile(fileOf('definitions', 'large#1'), 'utf8')).toBe(text)
 })
 
 test('what was begun from a number is written only where nothing newer stands, also where two are written at once', async () => {
