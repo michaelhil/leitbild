@@ -417,7 +417,7 @@
   {
    "id": 5,
    "word": "component",
-   "text": "A definition says everything of one property, parameter or variable, and of what is sent with an action, together: its meaning, what it is unless a scenario says otherwise, its sort of data, its unit and its limits. It may say what it is called where it is shown, what its two ends or its choices are called, and how far one press goes; and of what is sent with an action, where it goes when nobody holds it. The sorts are a number, a text, true or false, the name of a component, a list of one of these, and data with names."
+   "text": "A definition says everything of one property, parameter or variable, and of what is sent with an action, together: its meaning, what it is unless a scenario says otherwise, its sort of data, its unit and its limits. It may say what it is called where it is shown, what its two ends or its choices are called, and how far one press goes; and of what is sent with an action, where it goes when nobody holds it and which lever works it. The sorts are a number, a text, true or false, the name of a component, a list of one of these, and data with names."
   },
   {
    "id": 6,
@@ -537,7 +537,7 @@
   {
    "id": 29,
    "word": "engine",
-   "text": "An engine reads what is in the scenario it is in, what is connected to it or to a component it moves, and what a role it has taken may see: properties, parameters, variables, and what was requested since it last computed; and it reads the files its definition names, and the day the scenario says. It reads no more when it carries out an action, and it is told the role a request came from, not the agent."
+   "text": "An engine reads what is in the scenario it is in, what is connected to it or to a component it moves, and what a role it has taken may see: properties, parameters, variables, and what was requested since it last computed, with whether it was done and, of what it requested itself, why it was refused; and it reads the files its definition names, and the day the scenario says. It reads no more when it carries out an action, and it is told the role a request came from, not the agent."
   },
   {
    "id": 30,
@@ -567,7 +567,7 @@
   {
    "id": 35,
    "word": "engine",
-   "text": "With no time passed, an engine computes only when the session has changed its components; and before the session keeps, rests or ends, only an engine that reads what was requested and has not yet read all of it computes once more, so that nothing requested is lost. What an engine carried out itself, it has read. An engine started on variables it left waits until time passes."
+   "text": "With no time passed, an engine computes only when the session has changed its components; and before the session keeps, rests or ends, only an engine that reads what was requested and has not yet read all of it computes once more, so that nothing requested is lost. And an engine that requested something as it carried out a request of a person or an AI computes once more when that was answered, so that it hears at once what came of it. What an engine carried out itself, it has read. An engine started on variables it left waits until time passes."
   },
   {
    "id": 36,
