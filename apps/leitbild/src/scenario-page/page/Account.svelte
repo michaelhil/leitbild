@@ -152,7 +152,7 @@
       {#if passkeys}<li>A passkey that is kept by Windows alone is gone with that computer. Whoever can unlock a device of yours that has one can take over the account, for good.</li>{/if}
       <li>On a computer that others use too, sign out when you go.</li>
     </ul>
-    <p class="quiet">{#if services.length > 0}Of what {services.map(({ called }) => called).join(' or ')} says, this site keeps one number by which it knows you again: no name, no address, no picture. {/if}{#if passkeys}Of a passkey it keeps a public key, which opens nothing, its number, and when it was made. {/if}<a href={writeAddress({ privacy: true })}>What this site keeps</a></p>
+    <p class="quiet">{#if services.length > 0}Of what {services.map(({ called }) => called).join(' or ')} says, this site keeps one number by which it knows you again: no name, no address, no picture.{' '}{/if}{#if passkeys}Of a passkey it keeps a public key, which opens nothing, its number, and when it was made.{' '}{/if}<a href={writeAddress({ privacy: true })}>What this site keeps</a></p>
   {/if}
 </main>
 
