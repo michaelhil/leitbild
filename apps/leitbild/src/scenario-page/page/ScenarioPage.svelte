@@ -66,7 +66,7 @@
   {#if session !== undefined}<OneSession {messages} {conversations} {session} wants={address.role} view={address.view ?? views.ordinary} {views} {norway} pictures={showsInside ? norway : undefined} opens={insideIn(address)} opensAsk={address.ask === true} {me} isSignedIn={who?.['signed in'] === true} {holds} named={name => { called = name }} />
   {:else if scenario !== undefined}<OneScenario {messages} {scenario} isSignedIn={who?.['signed in'] === true} view={address.view} named={name => { called = name }} />
   {:else if at === 'mine'}<AllOfYours {messages} out={showsInside && who !== undefined && who['signed in'] !== true ? `${lettingIn}/out` : undefined} />
-  {:else if at === 'limits'}<AllLimits {messages} {lettingIn} {ask} setsThem={who?.administers === 'always'} />
+  {:else if at === 'limits'}<AllLimits {messages} {lettingIn} {ask} setsThem={who?.administers === 'always'} withPasskeysAlone={who?.['accounts with a passkey alone']} />
   {:else if at === 'everything'}<AllOfYours {messages} out={undefined} looksAfter={{ endsForGood: who?.administers !== 'for a time' }} />
   {:else if at === 'account'}<Account asks={{ messages, conversations, ask, ais, lettingIn }} me={who} {holds} {looksAnew} {tellsOthers} />
   {:else if at === 'privacy'}<Privacy me={who} />

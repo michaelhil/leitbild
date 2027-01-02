@@ -1,14 +1,17 @@
 <script lang="ts">
   import { tick } from 'svelte'
   import type { Answer, LimitSaid, ListedLimit } from '@leitbild/scenario'
+  import { numberInWords } from './in-words.ts'
   import { byWhom, limitsOfHost, moreInWords, unitInWords, valueInWords } from './limits.ts'
   import { type Messages, listIn, saidBy } from './messages.ts'
   import Said from './Said.svelte'
 
   /** Every limit, with what it is for, what it is now, and who can change it. */
-  const { messages, lettingIn, ask, setsThem }: { readonly messages: Messages; readonly lettingIn: string;
+  const { messages, lettingIn, ask, setsThem, withPasskeysAlone }: { readonly messages: Messages; readonly lettingIn: string;
     /** This person looks after the server, and sets those here that the server of the sessions holds. */
-    readonly setsThem: boolean; readonly ask: (address: string, how?: RequestInit) => Promise<Response> } = $props()
+    readonly setsThem: boolean; readonly ask: (address: string, how?: RequestInit) => Promise<Response>
+    /** How many accounts there are that only a passkey opens. Undefined: this person does not look after the site, or there are no passkeys here. */
+    readonly withPasskeysAlone: number | undefined } = $props()
   let ofSessions = $state.raw<Answer>(), ofHost = $state.raw<Answer>()
   let changes = $state<string>(), number = $state<number | null>(null), busy = $state(false), said = $state.raw<{ readonly name: string; readonly answer: Answer }>(), field = $state<HTMLInputElement>()
   const came = $derived([ofSessions, ofHost].filter(answer => answer !== undefined)), all = $derived(byWhom(came.flatMap(answer => listIn<ListedLimit>(answer))))
@@ -41,7 +44,7 @@
       {#each all as { title, means, limits } (title)}
         <tbody>
           <tr class="who"><th scope="rowgroup" colspan="3">{title} <span class="quiet">{means}</span></th></tr>
-          {#each limits as limit, at (at)}<tr><th scope="row">{limit.means}</th><td><span class:off={limit.is === 'off'}>{valueInWords(limit)}</span>{#each moreInWords(limit) as words, at (at)}<p class="quiet">{words}</p>{/each}
+          {#each limits as limit, at (at)}<tr><th scope="row">{limit.means}</th><td><span class:off={limit.is === 'off'}>{valueInWords(limit)}</span>{#each moreInWords(limit) as words, at (at)}<p class="quiet">{words}</p>{/each}{#if limit.name === 'passkeyAccounts' && withPasskeysAlone !== undefined}<p class="quiet">now there are {numberInWords(withPasskeysAlone)}</p>{/if}
             {#if said?.name === limit.name}<p role="status" class:wrong={!said.answer.done}>{saidBy(said.answer)}</p>{/if}
             {#if setsThem && limit.holds !== undefined}
               {#if changes === limit.name}

@@ -1,7 +1,7 @@
 // Signing in, as the page has it: where it goes on afterwards, what it says is there, and in which order an account is emptied.
 import { expect, test } from 'bun:test'
 import type { Answer, Message } from '@leitbild/scenario'
-import { type Asks, type Holds, cameBackAs, deletesAll, goesOnAt, goesOnLater, goesOnNoMore, hereInWords, holdsLink, holdsRoles, rolesHeld, signInAt, whatIsHere } from './account.ts'
+import { type Asks, type Holds, cameBackAs, cameForWay, deletesAll, goesOnAt, goesOnLater, goesOnNoMore, hereInWords, holdsLink, holdsRoles, rolesHeld, showsAt, signInAt, whatIsHere } from './account.ts'
 import type { Messages } from './messages.ts'
 
 const holding = (): Holds => { const all = new Map<string, string>(); return { getItem: name => all.get(name) ?? null, setItem: (name, is) => void all.set(name, is), removeItem: name => void all.delete(name) } }
@@ -25,6 +25,8 @@ test('whoever signs in from a session goes back into it, by the link they came w
   // Whatever else came to stand there, nobody is led to another site.
   for (const address of ['https://b.test/', '//b.test/', 'javascript:x']) { holds.setItem('goes on', address); expect(goesOnAt(holds)).toBeUndefined() }
   expect(signInAt('/letting-in', 'google', '/scenarios/', true)).toBe('/letting-in/with/google?back=%2Fscenarios%2F%3Faccount&not-mine')
+  expect(showsAt('/letting-in', 'google', '/scenarios/', 'confirm')).toBe('/letting-in/with/google?back=%2Fscenarios%2F%3Faccount&for=confirm')
+  expect(['#way=confirmed', '#way=added', '#way=x', '#signed-in=new'].map(cameForWay)).toEqual(['confirmed', 'added', undefined, undefined])
   expect(['#signed-in=new', '#signed-in=known', '#signed-in=x', ''].map(cameBackAs)).toEqual(['new', 'known', undefined, undefined])
 })
 
@@ -41,6 +43,7 @@ const servers = (refuses?: string) => {
     return one.do === 'look' ? { done: true, seen: own } as unknown as Answer : answers(`${one.action} ${one.name ?? one.session}${one.action === 'let out' ? ` ${(one.with as unknown as { readonly who: string }).who}` : ''}`)
   }
   const ask = async (address: string, how: RequestInit = {}): Promise<Response> => {
+    if (address === '/letting-in/ways') return Response.json({ done: true, ways: [], 'signed in again for': 500 })
     if (how.method === undefined) return Response.json(address === '/ais' ? { done: true, ais: [{ name: 'ada for one', session: 'both', role: '/van', is: 'dozing' }, { name: 'bo for two', session: 'both', role: '/x', is: 'not running' }, { name: 'cy for one', session: 'both', role: '/y', is: 'out' }] } : { done: true, name: 'one' })
     return Response.json(answers(`${address} ${how.body}`, { done: true, ai: { is: 'out' } }))
   }
@@ -60,6 +63,11 @@ test('an account is emptied first and deleted last; a session that others are in
   expect(sent).toEqual([
     '/letting-in/me {"called":""}', '/ais {"session":"both","name":"ada for one"}', 'take out session/alone', 'leave both', 'leave theirs', 'take out agent/one/mine', 'let out agent/two/led person one', 'let out agent/two/open person one', 'end c1', '/letting-in/forget {"account":"all of it"}',
   ])
+})
+test('whoever did not sign in again a moment ago loses nothing: it is said before anything is taken away', async () => {
+  const { sent, asks } = servers(), ask: Asks['ask'] = async address => (address === '/letting-in/ways' ? Response.json({ done: true, ways: [] }) : asks.ask(address))
+  const left = await deletesAll({ ...asks, ask }, () => undefined)
+  expect([left.length, left[0], sent]).toEqual([1, expect.stringContaining('signed in again'), []])
 })
 test('where something of it cannot be done the account stays, and it is said what is left', async () => {
   for (const what of ['take out session/alone', 'leave both', '/ais', 'end c1', '/letting-in/me']) {
