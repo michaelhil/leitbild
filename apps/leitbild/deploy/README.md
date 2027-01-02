@@ -131,5 +131,26 @@ disk. `src/letting-in/look-after-people.ts` lists them, stops one, and brings a 
 site, for good or until a time (`administers <name> [until <time>]`, `administers-no-more <name>`): they see everything on the server on the page `?everything`,
 without what is in it, lay it in the bin, and without a time set the limits too, which are then written into `limits.json`. Nobody does until it is said here.
 
+Passkeys are a second way to sign in, beside Google or without it: a device keeps the secret, and the server a public key. To switch
+them on: the line `SITE_ADDRESS=https://leitbild.ai` in `host.env`, and a restart of `leitbild-host`. Nothing is registered
+anywhere. Then `?account` offers "With this device"; where the line is wrong the log of the Host says so, and Google goes on alone.
+To switch them off: take the line out and restart. Whoever has only a passkey stays signed in, and cannot sign in anew until it is
+back.
+
+- **The address is for good.** Every passkey belongs to the name in that line. At another name none of them opens anything, and
+  whoever has nothing else has lost their account. So the address `leitbild.ai` must be kept. Before a move to another one, read
+  "related origins" in the standard (Web Authentication, 5.11): the old address then has to go on serving a file that names the new
+  one, and nothing for that is built.
+- **Nobody can give an account back** whose ways of signing in are all lost: the server does not know who anybody is. The page says
+  so before the first sign-in, and asks for a second way.
+- **How many accounts only a passkey opens** is told to whoever looks after the site under "All limits", and by
+  `look-after-people.ts list`. `PASSKEY_ACCOUNTS=<number>` stops new ones past that number. It is off: a program that makes accounts
+  can fill any number, and then keeps people out.
+- **After `bring-back`** a passkey or a Google account that somebody took off since that copy lets in again, as a lost phone or a
+  stolen computer would. The script says so: ask people to look at their ways of signing in, under "Your account".
+- **An older release, from before passkeys, can be put back.** It opens the file, and everybody with Google signs in as before.
+  Whoever has only a passkey stays signed in, and cannot sign in anew until the newer release is back. In the older release deleting
+  an account asks for no new sign-in.
+
 Once somebody has signed in, no release from before signing in is to be put back: it knows nothing of the file, so every cookie
 from before an account was made counts again, also that of an account that was stopped or deleted.
