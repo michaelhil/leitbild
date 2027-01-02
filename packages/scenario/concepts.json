@@ -325,7 +325,7 @@
   },
   {
    "word": "right",
-   "means": "Said of who may come into a session: a line beside the session that says who, what they may there, from when, until when, and how many come in by it. What everybody may in a session is a right too. The link of a right is one that a person opens, and not the link between components.",
+   "means": "Said of who may come into a session, use what somebody kept, or be in a group: a line beside it that says who, what they may there, from when, until when, and how many come in by it. What everybody may there is a right too. The link of a right is one that a person opens, and not the link between components.",
    "statements": [
     113,
     114,
@@ -987,7 +987,7 @@
   {
    "id": 119,
    "word": "agent",
-   "text": "A group is persons under one name, let in by rights of its own; a right for a group holds for everybody who is in it, for as long as they are."
+   "text": "A group is persons under one name. Who is in it is said by rights of the group, as it is of a session. A right for a group holds for everybody who is in it, for as long as they are in it."
   }
  ],
  "form": [
