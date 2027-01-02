@@ -104,7 +104,7 @@
 
     {#if rights.isIn}<section aria-labelledby="open">
       <h2 id="open">Shared with this group</h2>
-      <ul>{#each things as one (one.under)}
+      <ul>{#each things as one (one.name)}
         <li><div class="what"><a href={thingAt(one)}>{one.called}</a> <span class="is">{isSession(one) ? 'session' : 'scenario'}</span>
           <p class="quiet">{[...(one.means === undefined ? [] : [one.means]), `you may ${mayInWords(one.may ?? 'use', isSession(one) ? undefined : true)}`, ...openToGroup(one), ...(one.whose === undefined ? [] : [`from ${one.whose.called ?? 'somebody who gives no name'}`]), `${isSession(one) ? 'used' : 'kept'} ${agoInWords(one.last, now)}`].join(' · ')}</p></div>
           {#if rights.inCharge}<button type="button" disabled={busy} onclick={() => asks(`“${one.called}” is then open to this group no more. Whoever can use it by this group alone is out at once.`, 'Take it off', () => closesTo(messages, one, group))}>Take off …<span class="hidden"> {one.called}</span></button>{/if}</li>

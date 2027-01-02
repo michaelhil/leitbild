@@ -25,11 +25,12 @@ type Changes = Parameters<ReturnType<typeof smallDevice>['uses']>[1]
 /** A browser with a page of the site in it, and the device it runs on. */
 const browser = (on: SwitchedOn, device = smallDevice(SITE)) => {
   const jar = new Map<string, string>()
+  /** `null`: sent, with nothing in it. */
   const ask = async (path: string, body?: unknown, headers: Record<string, string> = {}): Promise<Response> => {
     const address = new URL(path, SITE)
     if (address.origin !== SITE) return fetch(address, { redirect: 'manual' })
     expect([path, on.has(address.pathname)]).toEqual([path, true])
-    const back = (await on.answers(new Request(address, { ...(body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }), headers: { origin: SITE, cookie: [...jar].map(([name, is]) => `${name}=${is}`).join('; '), ...headers } }), { timeout: () => undefined } as never))!
+    const back = (await on.answers(new Request(address, { ...(body === undefined ? {} : { method: 'POST', ...(body === null ? {} : { body: JSON.stringify(body) }) }), headers: { origin: SITE, cookie: [...jar].map(([name, is]) => `${name}=${is}`).join('; '), ...headers } }), { timeout: () => undefined } as never))!
     for (const set of back.headers.getSetCookie()) { const cookie = Bun.Cookie.parse(set); if (cookie.maxAge === 0) jar.delete(cookie.name); else jar.set(cookie.name, cookie.value) }
     return back
   }
@@ -47,7 +48,7 @@ const browser = (on: SwitchedOn, device = smallDevice(SITE)) => {
   }
   const ways = async (): Promise<readonly { readonly id: string; readonly with: string; readonly 'just used'?: true }[]> => (await said('/letting-in/ways')).ways
   return {
-    jar, device, ask, said, passkey, google, ways, come: () => said('/letting-in', {}), me: () => said('/letting-in/me'),
+    jar, device, ask, said, passkey, google, ways, come: () => said('/letting-in', null), me: () => said('/letting-in/me'),
     takesOff: async (which: string) => said('/letting-in/ways', { 'take off': (await ways()).find(way => way.with === which && !way['just used'])?.id ?? 'none' }),
     copy: () => { const other = browser(on, device); for (const [name, is] of jar) other.jar.set(name, is); return other },
   }

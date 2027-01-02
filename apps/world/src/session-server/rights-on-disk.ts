@@ -54,7 +54,7 @@ const read = (text: string, isGroup: boolean): Held => {
   const isWhole = form === FORM && (rights === undefined || (Array.isArray(rights) && rights.every(isRight))) && (bin === undefined || isBin(bin)) && (rights ?? bin) !== undefined && Object.keys(more).length === 0
     && (isGroup ? isText(called) && rights !== undefined && (names === undefined || isNames(names)) : called === undefined && names === undefined)
   if (!isWhole) throw new Error(`it is not as "${FORM}" says`)
-  return { rights: rights as readonly Right[] | undefined, bin: bin as InBin | undefined, ...(isGroup ? { called: called as string, ...(names === undefined ? {} : { names }) } : {}) }
+  return { rights: rights as readonly Right[] | undefined, bin: bin as InBin | undefined, ...(isGroup ? { called: called as string, ...(names === undefined ? {} : { names: names as Named<string> }) } : {}) }
 }
 
 export const rightsOnDisk = async (data: string, tell: (words: string) => void): Promise<RightsHeld> => {

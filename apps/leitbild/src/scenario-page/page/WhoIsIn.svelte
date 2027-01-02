@@ -110,7 +110,7 @@
       </p>
 
       {#if rights.groups.length > 0}<h3>Groups</h3>
-      <ul>{#each rights.groups as line (`${line.name} ${line.may} ${line.of ?? ''}`)}{@const name = line.name.slice('group '.length)}
+      <ul>{#each rights.groups as line, at (at)}{@const name = line.name.slice('group '.length)}
         <li><p>{groupSentence(line, now)}{#if line.people !== undefined}{' '}<a href={writeAddress({ group: name })}>To the group</a>{/if}</p>
           <button type="button" disabled={busy} onclick={() => changes({ action: 'let out', sent: { who: line.name } })}>Stop sharing …<span class="hidden"> with {groupCalled(line)}</span></button></li>
       {/each}</ul>{/if}

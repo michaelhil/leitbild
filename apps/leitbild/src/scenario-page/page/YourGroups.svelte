@@ -28,7 +28,7 @@
 <section aria-labelledby="groups">
   <h2 id="groups">{ofAll ? 'Groups' : 'Your groups'}</h2>
   {#if !ofAll}<p class="quiet">A group of people, such as a class. What you share with a group, everybody in it can use, and whoever joins it later.</p>{/if}
-  {#if sorted.length > 0}<ul>{#each sorted as one (one.under)}
+  {#if sorted.length > 0}<ul>{#each sorted as one (one.name)}
     <li><a href={writeAddress({ group: one.name.slice('group/'.length) })}>{one.called}</a> <span class="quiet">{[peopleInWords(one.people ?? 0), ...(one.may === 'in charge' ? ['you are in charge'] : []), ...(one.whose === undefined ? [] : [`in charge: ${one.whose.called ?? 'a visitor'} (${one.whose.person.slice(-4)})`])].join(' · ')}</span></li>
   {/each}</ul>{:else if ofAll}<p>There are none.</p>{/if}
   {#if !ofAll}
