@@ -1290,7 +1290,7 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
     return join === null ? null : contentWrite<{ assigned: { part: string; screen: string }[] }>('content.show', { ...args, ...(join ? { join } : {}) });
   }
   /** One sentence for a set of screens, with at most one action. */
-  function statusOf(keys: string[], card = false): Worst | null {
+  function statusOf(keys: string[], card = false, object?: string): Worst | null {
     if (!keys.length) return null;
     if (!content.enabled()) return { line: content.offWhy() === 'closed'
       ? 'Live screen content was turned off for this browser: the page closed while showing it, as a phone does when its memory runs out (Settings).'
@@ -1301,9 +1301,9 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
     const bad = find('not_allowed');
     const lost = bad.find(([, s]) => s.gone);
     if (lost) {
-      // a screen's own card gives back that screen, the Simulation section all of them
+      // a screen's own card gives back that screen, an object's section its screens, the Simulation section all of them
       const [part, screen] = lost[0].split('/'), source = sourceOf(lost[0]);
-      return { line: 'No longer offered here', detail: lost[1].gone, act: source ? { label: 'Use the built-in picture', run: () => void contentWrite('content.clear', card ? { part, screen } : { source }) } : undefined };
+      return { line: 'No longer offered here', detail: lost[1].gone, act: source ? { label: 'Use the built-in picture', run: () => void contentWrite('content.clear', card ? { part, screen } : object ? { part: object, source } : { source }) } : undefined };
     }
     if (bad.length) return { line: 'Not allowed here' };
     const ended = find('ended', 'refused');
@@ -1335,11 +1335,11 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
   const showOf = (key: string) => { const [part, screen] = key.split('/'); return sceneContent().shows[part!]?.[screen!]; };
   const sourceOf = (key: string) => showOf(key)?.source;
   const sceneSourceUrl = (key: string) => { const s = sourceOf(key), src = s ? sceneContent().sources[s] : undefined; return src?.kind === 'page' ? src.url : undefined; };
-  function statusLine(keys: () => string[], card = false) {
+  function statusLine(keys: () => string[], card = false, object?: string) {
     const box = h('div', 'rm-live-status'); box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite');
     const paint = () => {
       if (!box.isConnected && box.dataset.mounted) { liveLines.delete(paint); return; }
-      const w = statusOf(keys(), card);
+      const w = statusOf(keys(), card, object);
       box.hidden = !w;
       if (!w) { box.replaceChildren(); return; }
       const text = h('span', 'rm-live-line'); text.textContent = w.line;
@@ -1352,6 +1352,7 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
     return box;
   }
   const appItems = () => (content.list()?.apps ?? []).filter(a => a.items.length);
+  const offers = (s: AppSource) => !!content.list()?.apps.find(a => a.id === s.app)?.items.some(i => i.id === s.item);
   function screensSection(item: AssetPlace) {
     const l = content.list();
     const offered = l?.screens.filter(x => x.part === item.id && x.offered) ?? [];
@@ -1369,6 +1370,8 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
       pick.append(group);
     }
     pick.add(new Option('Web address…', 'url'));
+    // what this site offers no more is still named, and cannot be chosen again
+    if (app && !offers(app[1])) { const gone = new Option(app[1].label, 'item:' + app[1].app + '/' + app[1].item); gone.disabled = true; pick.add(gone); }
     pick.value = app ? 'item:' + app[1].app + '/' + app[1].item : page ? 'url' : 'builtin';
     const body: Node[] = [field('Shows', pick)];
     const address = addressField(item.id, undefined, page && page[1]!.kind === 'page' ? page[1]!.url : '');
@@ -1382,8 +1385,8 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
     };
     body.push(address);
     // (Built-in pictures in the menu removes the content; no separate Remove, which could read as removing the asset)
-    if (app) body.push(h('div', 'rm-live-actions', action('Restart', () => restart(app[0]), undefined, 'rm-text-action')));
-    body.push(statusLine(() => offered.filter(x => sceneContent().shows[item.id]?.[x.screen]).map(x => screenKey(item.id, x.screen))));
+    if (app && offers(app[1])) body.push(h('div', 'rm-live-actions', action('Restart', () => restart(app[0]), undefined, 'rm-text-action')));
+    body.push(statusLine(() => offered.filter(x => sceneContent().shows[item.id]?.[x.screen]).map(x => screenKey(item.id, x.screen)), false, item.id));
     void shown;
     return details(item.id + '/screens', 'Screens', body, app ? app[1].label : page ? 'Web address' : 'Built-in', true);
   }
@@ -1486,7 +1489,7 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
         ...(session ? [h('div', 'rm-sim-session', 'Session ' + session)] : []),
         statusLine(keys),
         // what this site offers no more cannot be started again, only stopped
-        h('div', 'rm-live-actions', ...(app?.items.some(i => i.id === src.item) ? [action('Restart', () => restart(id), undefined, 'rm-text-action')] : []),
+        h('div', 'rm-live-actions', ...(offers(src) ? [action('Restart', () => restart(id), undefined, 'rm-text-action')] : []),
           action('Stop', () => stopSimulation(src.app, src.label), undefined, 'rm-text-action'))));
     }
     // start or join
