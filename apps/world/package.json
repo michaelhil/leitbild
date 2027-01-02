@@ -10,7 +10,7 @@
     "dev": "bun run build:ui && bun --watch src/index.ts",
     "build:ui": "vite build",
     "build:views": "vite build --config src/views/vite.config.ts",
-    "check": "tsc --noEmit && svelte-check --tsconfig tsconfig.json --fail-on-warnings",
+    "check": "tsc --noEmit && NODE_OPTIONS=--max-old-space-size=5120 svelte-check --tsconfig tsconfig.json --fail-on-warnings",
     "maps:download": "bun run scripts/maps/download-osm.ts",
     "maps:fonts": "bun run scripts/maps/install-map-fonts.ts",
     "maps:build": "bun run scripts/maps/build-vector-tiles.ts",
