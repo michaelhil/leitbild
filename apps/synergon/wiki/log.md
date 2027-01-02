@@ -5268,3 +5268,9 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   one step; on a narrow screen the line above a driven machine's overlay stands above the cog and the fold button, not over them.
 - **In the checks:** their browser shows no device of the computer it runs on (`tools/render.ts`); a check that wants one sets its own. The room's controls are looked for with the cog where it
   stands now, beside the camera. The check of the links presses a key once, for a moment, and waits until the address has taken in the turn; a turn that never comes is a fault.
+
+## 2027-01-02 · The ferry quay barrier's small gear turns
+
+- **Why:** the owner looked at the gears in the barrier's box and asked for it. The pinion of the gear motor stood still while the arm rose, its teeth tip to tip with those of the gear segment.
+- **What:** the pinion is a node of its own whose joint follows the arm's, six turns to one and the other way round. Both wheels have involute teeth of the same size (5 mm, 25 degrees, 0.4 mm of play;
+  `rim` in the barrier's `src/lib/shapes.ts`), so they roll on one another: over the whole swing the gap between them stays at 0.2 mm. The shared component is unchanged: there the pinion belongs to the gear motor.

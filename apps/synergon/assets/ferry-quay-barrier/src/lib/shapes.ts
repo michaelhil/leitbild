@@ -34,11 +34,17 @@ export const cable = (k: Kit, flat: number[], r: number, bend: number, corners: 
 /** A hexagon, flat sides `flats` apart, as a drawing. */
 export const hexagon = (x: number, z: number, flats: number): Vec2[] => circle(x, z, flats / Math.sqrt(3), 6);
 
-/** A toothed rim about [0, 0] as a drawing, anticlockwise from angle `from` to `to`: `whole` teeth on a full circle, tips at `tip`, roots at `root`. */
-export const rim = (tip: number, root: number, whole: number, from: number, to: number): Vec2[] => {
-  const step = TURN / whole, n = Math.round((to - from) / step), out: Vec2[] = [], at = (a: number, r: number): Vec2 => [r * Math.cos(a), r * Math.sin(a)];
-  for (let i = 0; i < n; i++) { const a = from + i * step; out.push(at(a + step / 8, root), at(a + step * 3 / 8, tip), at(a + step * 5 / 8, tip), at(a + step * 7 / 8, root)); }
-  return out;
+/** The teeth of a wheel: `pitch` is half across the circle it rolls on, `whole` the teeth on a full circle, `tip` and `root` how far a tooth reaches outside
+ *  and inside that circle, `press` the angle at which two teeth push on one another, `play` how much thinner a tooth is than the gap it runs in, `pieces` the
+ *  straight pieces of a flank. */
+export interface Teeth { pitch: number; whole: number; tip: number; root: number; press: number; play: number; pieces: number }
+/** A toothed rim about [0, 0] as a drawing, anticlockwise from angle `from` to `to`, each step with its tooth in the middle. The flanks are involutes, so two
+ *  wheels drawn with the same teeth roll on one another without running into each other; inside the circle the involute starts from, a flank is straight. */
+export const rim = ({ pitch, whole, tip, root, press, play, pieces }: Teeth, from: number, to: number): Vec2[] => {
+  const step = TURN / whole, n = Math.round((to - from) / step), base = pitch * Math.cos(press), low = pitch - root, high = pitch + tip, inv = (a: number) => Math.tan(a) - a;
+  const half = (r: number) => step / 4 - play / (4 * pitch) + inv(press) - inv(Math.acos(Math.min(1, base / r)));
+  const start = Math.max(low, base), flank = [...(low < base ? [low] : []), ...Array.from({ length: pieces + 1 }, (_, i) => start + (high - start) * i / pieces)];
+  return Array.from({ length: n }, (_, i) => from + (i + 1 / 2) * step).flatMap((mid) => [...flank.map((r): [number, number] => [r, mid - half(r)]), ...flank.toReversed().map((r): [number, number] => [r, mid + half(r)])]).map(([r, a]): Vec2 => [r * Math.cos(a), r * Math.sin(a)]);
 };
 /** An arc about [0, 0] as a drawing, from angle `from` to `to` in `pieces` steps, both ends with it. */
 export const arc = (r: number, from: number, to: number, pieces: number): Vec2[] => Array.from({ length: pieces + 1 }, (_, i): Vec2 => { const a = from + (to - from) * i / pieces; return [r * Math.cos(a), r * Math.sin(a)]; });
