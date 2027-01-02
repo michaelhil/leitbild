@@ -283,9 +283,10 @@ try {
     "Use by double-click: the page gets the click, a map drag and the wheel; the room camera stays", e4.map(e => e.type).join(","));
 
   // 5. three ways out; afterwards keys reach Synergon and every frame is inert again
+  let leftAt = "";   // where the view stood once Use was left
   async function outAndKeys(how: string) {
     const left = await until(A, `!document.querySelector('.rv-stage').dataset.liveUse`, 3000);
-    await sleep(450);
+    await sleep(450); leftAt = await steady(A);   // before the key: K moves the view, if only by one step
     await A.evaluate("window.__keys = []");
     await key(A, "k", 75);
     const keys = await A.evaluate("window.__keys.join('')");
@@ -304,8 +305,7 @@ try {
   const corner = await A.evaluate("(() => { const r = document.querySelector('.rv-orbit').getBoundingClientRect(); return [r.left + 30, r.bottom - 40]; })()") as [number, number];
   await drag(A, corner, [corner[0] + 80, corner[1] - 20]);
   const outside = await outAndKeys("a press on the 3D view");
-  await steady(A);
-  step(outside && restBefore === await transforms(A) && !!await A.evaluate(`document.querySelector('.rm-component-card[data-component="S_big_screen_L"]')`),
+  step(outside && restBefore === leftAt && !!await A.evaluate(`document.querySelector('.rm-component-card[data-component="S_big_screen_L"]')`),
     "the press that leaves Use neither orbits nor selects");
   await click(A, t5[0], t5[1], 2);
   await until(A, `document.querySelector('.rv-stage').dataset.liveUse`, 3000); await sleep(600);
