@@ -5268,6 +5268,8 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   one step; on a narrow screen the line above a driven machine's overlay stands above the cog and the fold button, not over them.
 - **In the checks:** their browser shows no device of the computer it runs on (`tools/render.ts`); a check that wants one sets its own. The room's controls are looked for with the cog where it
   stands now, beside the camera. The check of the links presses a key once, for a moment, and waits until the address has taken in the turn; a turn that never comes is a fault.
+  Afterwards: it reads the address and where the camera stands at the same moment, once nothing turns any more; and the check of live screen content
+  looks at the view before it presses K, which moves it.
 
 ## 2027-01-02 · Fieldwork is out of the Simulation menu
 
