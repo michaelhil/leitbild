@@ -15,13 +15,13 @@ test('folded, the keys go on and what is asked now stays there; a key that is gi
   try {
     Object.assign(document, { hasFocus: () => true, querySelector: () => null })
     const hold = (_: string, action: string, sent: unknown) => { did.push(`holds ${action} ${JSON.stringify(sent)}`); return { change: () => undefined, close: () => void did.push('lets go') } }
-    const one = page.mounted({ hand, hold, request: (_: string, action: string) => void did.push(action), asked: [] })
-    expect(one.text()).toBe('Fold Set up controls Speed upSlow down SPress awake WOpen the doors O')
+    const one = page.mounted({ hand, hold, request: (_: string, action: string) => void did.push(action), asked: [], about: 'Hold a button.' })
+    expect(one.text()).toBe('Fold Set up controls Your keys work this Speed upSlow down SPress awake WOpen the doors OHold a button.')
     one.does('click', 'Fold'); await Promise.resolve(); one.change({ asked: [] })
-    expect([one.text(), kept.has('levers folded')]).toEqual(['Levers Set up controls', true])
+    expect([one.text(), kept.has('levers folded')]).toEqual(['Levers Set up controls Your keys work this', true])
     key('keydown', 'KeyS'), key('keyup', 'KeyS'), key('keydown', 'KeyW'), key('keyup', 'KeyW'), key('keydown', 'KeyO'), key('keyup', 'KeyO')
     expect(did).toEqual(['holds drive {"go":-1}', 'lets go', 'awake', 'open the doors'])
-    one.change({ asked: ['own 1'] }); expect(one.text()).toBe('Levers Set up controls Press awake W')
+    one.change({ asked: ['own 1'] }); expect(one.text()).toBe('Levers Set up controls Your keys work this Press awake W')
     one.does('click', 'Levers'); one.change({ asked: [] }); expect([one.text().startsWith('Fold'), kept.has('levers folded')]).toEqual([true, false])
     one.close()
   } finally { await page.end(); if (was === undefined) delete (globalThis as { localStorage?: unknown }).localStorage; else Object.defineProperty(globalThis, 'localStorage', was) }

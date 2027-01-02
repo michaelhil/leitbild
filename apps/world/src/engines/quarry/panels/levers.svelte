@@ -6,15 +6,13 @@
 
   /**
    * The driver of a machine: what the machine does and carries, where it points, its levers and what can be done with stone, and what the last digging or
-   * emptying came to. `held` is the role, and the machine is what contains it. The keys work it while the panel has the focus: a page may have two machines.
+   * emptying came to. `held` is the role, and the machine is what contains it. A page may have two machines: the keys work the one that was used last.
    */
   const { held, all, definitions, may, request, hold }: PanelGiven = $props()
   const machine = $derived(held.name.slice(0, held.name.lastIndexOf('/'))), work = $derived(`${machine}/stone-work`), now = $derived(all.get(machine)?.variables ?? {}), does = $derived(all.get(work)?.variables?.does), came = $derived(all.get(work)?.variables?.['came to'])
   const hand = $derived(inHandOf(machine, all, definitions, may))
   /** Where it points, from north and clockwise, as a compass has it; `turn` goes the other way round. */
   const heading = $derived.by(() => { const turn = (now.at as { readonly turn?: number } | null | undefined)?.turn; return turn === undefined ? undefined : Math.round(360 - turn) % 360 })
-
-  let box = $state<HTMLElement>()
 </script>
 
 <strong>{inWords(all.get(machine)?.parameters?.label)}</strong>
@@ -24,8 +22,7 @@
   <div><dt>Load</dt><dd>{inWords(typeof now.load === 'number' ? Math.round(now.load * 10) / 10 : undefined, 't')}</dd></div>
   <div><dt>Points</dt><dd>{inWords(heading, 'deg')}{#if heading !== undefined}{' '}<span class="way" aria-hidden="true" style:transform={`rotate(${heading}deg)`}>↑</span>{/if}</dd></div>
 </dl>
-<div bind:this={box}><Levers {hand} {hold} {request} within={box} called={inWords(all.get(machine)?.parameters?.label)} /></div>
-<p class="quiet">Hold a button, or press one and use the keys on them. Let go, and it stays as high as it is.</p>
+<div><Levers {hand} {hold} {request} called={inWords(all.get(machine)?.parameters?.label)} about="Hold a button, or the key on it. Let go, and it stays as high as it is." /></div>
 {#if typeof came === 'string'}<p aria-live="polite">{came}</p>{/if}
 
 <style>

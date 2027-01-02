@@ -67,6 +67,8 @@ class Element extends Node {
 class Document extends Node {
   readonly documentElement = new Element('html'); readonly body = new Element('body'); readonly head = new Element('head'); activeElement: Node | null = null
   constructor() { super(9, '#document') }
+  /** No window is in front here, so no device is read. */
+  hasFocus(): boolean { return false }
   createElement(name: string): Element { return new Element(name) }
   createElementNS(space: string, name: string): Element { return new Element(name, space) }
   createTextNode(text: string): Node { return new Text(text) }

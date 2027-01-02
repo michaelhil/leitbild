@@ -2,7 +2,7 @@
 // "Set up controls" work it as they work a machine. It is moved in each picture, as far as what is held says; a page with no session has it too.
 import { type ActionSpec, type Definition, type Named } from '@leitbild/scenario'
 import eyeIs from '../input/eye.json' with { type: 'json' }
-import { asksSetUp, devicesMoved, devicesOf, isTaken, sinceRest } from './hand.ts'
+import { asksSetUp, devicesMoved, devicesOf, isInHand, isTaken, sinceRest } from './hand.ts'
 import { type InHand, type Keys, type Moved, controlOf, heldBy, pressOf, reachOf, worksOf } from './levers.ts'
 
 const ACTIONS = (eyeIs as unknown as Definition).actions!, MOVES = ACTIONS.move!.with!
@@ -62,7 +62,8 @@ export const eyeWorks = (page: Window, { hand, sets, steers, presses, reads, ope
   const off = (): void => keys.clear()
   const down = (event: KeyboardEvent): void => {
     if (event.code === 'Escape') return off()
-    if (opens !== undefined && isHere(event) && asksSetUp(page, event)) return event.preventDefault(), off(), opens()
+    // With a machine in hand its own panel opens, which has the keys of the view beside it.
+    if (opens !== undefined && !isInHand() && isHere(event) && asksSetUp(page, event)) return event.preventDefault(), off(), opens()
     const target = event.target as Element | null, control = controlOf(event.code)
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || isAsked() || !isHere(event) || typeof target?.closest === 'function' && (target.closest(OWN) !== null || (PRESSES.test(event.code) && target.closest('button, a, summary') !== null))) return
     if (!isOfEye(control)) return

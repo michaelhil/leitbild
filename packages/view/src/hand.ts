@@ -69,27 +69,44 @@ export const createHand = (given: HandGiven): Hand => {
   }
 }
 
-/** What the hands that work on this page now take, each by itself. */
-const atWork = new Set<(control: string) => boolean>()
+/** The hands that work on this page now, each by itself. */
+const atWork = new Set<{ readonly isHere: () => boolean; readonly takes: (control: string) => boolean }>()
 /** Whether a machine in hand on this page has this control now: then no view moves by it. */
-export const isTaken = (control: string): boolean => [...atWork].some(takes => takes(control))
+export const isTaken = (control: string): boolean => [...atWork].some(({ isHere, takes }) => isHere() && takes(control))
+/** Whether the keys of this page work a machine in hand now. */
+export const isInHand = (): boolean => [...atWork].some(({ isHere }) => isHere())
 
-/** Somebody writes there. */
-const isWritten = (at: EventTarget | null): boolean => at instanceof Element && at.closest('textarea, select, input:not([type="range"]), [contenteditable="true"]') !== null
+/** Whose the keys are where a page has several things in hand: of the one that was used last, and before any was, of the one that came first. */
+export type Turn = { has(): boolean; takes(): void; ends(): void }
+const turns: { readonly told: (has: boolean) => void }[] = []
+/** `told` is told at once, and then whenever it has the keys and when it has them no more. */
+export const turnOf = (told: (has: boolean) => void): Turn => {
+  const one = { told }, passes = (does: () => void): void => { const was = turns[0]; does(); const now = turns[0]; if (was === now) return; if (was !== undefined && turns.includes(was)) was.told(false); now?.told(true) }
+  const out = (): void => { const at = turns.indexOf(one); if (at >= 0) turns.splice(at, 1) }
+  turns.push(one), told(turns[0] === one)
+  return { has: () => turns[0] === one, takes: () => passes(() => { out(), turns.unshift(one) }), ends: () => passes(out) }
+}
+
+/** Somebody writes there, or chooses in a list. */
+const isWritten = (at: EventTarget | null): boolean => at instanceof Element && at.closest('textarea, select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]), [contenteditable="true"]') !== null
+/** What has the focus is worked by this key itself: a button by Enter and Space, a slider or a list by the arrows. Every other key goes on to what is in hand. */
+const isItsOwn = (at: EventTarget | null, code: string): boolean => at instanceof Element && (
+  /^(Enter|Space)$/.test(code) && at.closest('button, a, summary, input, [role="button"], [role="slider"], [role="menu"], [role="menubar"], [role="listbox"], [role="tablist"], [role="radiogroup"], [role="tree"], [role="grid"]') !== null ||
+  /^(Arrow(Up|Down|Left|Right)|Home|End|Page(Up|Down))$/.test(code) && at.closest('input, [role="slider"], [role="separator"], [role="menu"], [role="menubar"], [role="listbox"], [role="tablist"], [role="radiogroup"], [role="tree"], [role="grid"]') !== null)
 /** While a dialog is open, keys and devices are its own. */
 const isAsked = ({ document }: Window): boolean => document.querySelector('dialog[open]') !== null
 /** A "?" that asks for "Set up controls": by what is typed, as it lies on another key on every keyboard. */
 export const asksSetUp = (page: Window, event: KeyboardEvent): boolean => event.key === '?' && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.altKey && !isWritten(event.target) && !isAsked(page)
 /** The keys of a page work a hand, until what is given back is called. Escape lets go of everything first, whatever else it does. What is written is no key, nor
- *  is one with Ctrl, Alt or the command key, nor Enter on a button. A window that is left, or is not seen any more, lets go. `isHere`: whether the keys are for this hand now, where a page has several. */
-export const keysWork = (page: Window, { moves, off, isFor: isOfHand }: Pick<Hand, 'moves' | 'off' | 'isFor'>, isHere: () => boolean = () => true): (() => void) => {
-  const takes = (control: string): boolean => isHere() && isOfHand(control)
-  atWork.add(takes)
+ *  is one with Ctrl, Alt or the command key, nor Enter on a button. A window that is left, or is not seen any more, lets go. `isHere`: whether the keys are for this hand now, where a page has several. `isLeverOf`: whether what has the focus is a lever of this hand itself, which has no key of its own but Enter. */
+export const keysWork = (page: Window, { moves, off, isFor: isOfHand }: Pick<Hand, 'moves' | 'off' | 'isFor'>, isHere: () => boolean = () => true, isLeverOf: (at: Element) => boolean = () => false): (() => void) => {
+  const one = { isHere, takes: isOfHand }
+  atWork.add(one)
   let isLever = false
   const down = (event: KeyboardEvent): void => {
     if (event.code === 'Escape') return off()
     if (!isHere() || isAsked(page) || event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || isWritten(event.target)) return
-    if (event.code === 'Enter' && event.target instanceof Element && event.target.closest('button, a, summary') !== null) return
+    if (isItsOwn(event.target, event.code) && (event.code === 'Enter' || !isLeverOf(event.target as Element))) return
     const isShift = event.code.startsWith('Shift')
     // With Shift a lever goes only half of its way, where Shift itself is for nothing.
     const isFor = moves(controlOf(event.code), event.shiftKey && !isShift && !isLever ? 0.5 : 1)
@@ -97,8 +114,10 @@ export const keysWork = (page: Window, { moves, off, isFor: isOfHand }: Pick<Han
     if (isFor) event.preventDefault()
   }
   const up = (event: KeyboardEvent): void => { if (event.code.startsWith('Shift')) isLever = false; moves(controlOf(event.code), 0) }, left = (event: Event): void => { if (event.target === page) off() }, hidden = (): void => { if (page.document.hidden) off() }
-  page.addEventListener('keydown', down), page.addEventListener('keyup', up), page.addEventListener('blur', left), page.document.addEventListener('visibilitychange', hidden)
-  return () => { atWork.delete(takes), page.removeEventListener('keydown', down), page.removeEventListener('keyup', up), page.removeEventListener('blur', left), page.document.removeEventListener('visibilitychange', hidden), off() }
+  // Who begins to write lets go of the levers: the key that is down is the text's from then on.
+  const writes = (event: Event): void => { if (isWritten(event.target)) off() }
+  page.addEventListener('focusin', writes), page.addEventListener('keydown', down), page.addEventListener('keyup', up), page.addEventListener('blur', left), page.document.addEventListener('visibilitychange', hidden)
+  return () => { atWork.delete(one), page.removeEventListener('focusin', writes), page.removeEventListener('keydown', down), page.removeEventListener('keyup', up), page.removeEventListener('blur', left), page.document.removeEventListener('visibilitychange', hidden), off() }
 }
 
 /** What a browser that calls a controller "standard" says at each place: its buttons, and its sticks, to the right and back above nought. */
