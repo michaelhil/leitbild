@@ -1,8 +1,9 @@
 // A map, or the 3D view that stands on one, is moved by keys and by a controller, and its cog opens "Set up controls". What a key is for, `@leitbild/view` says,
 // the same on every page; a machine in hand on the same page is asked first. Nothing of it is sent.
 import type { MapLibreMap } from '@shared/map'
-import { type EyeMoves, type InHand, SHIPPED, deviceNames, eyeWorks, ownKeys } from '@leitbild/view'
+import { type EyeMoves, type InHand, SHIPPED, deviceNames, eyeWorks, isInHand, ownKeys, ownMouse } from '@leitbild/view'
 import { openSetUp } from '@leitbild/view/set-up'
+import { mouseOnMap } from './mouse-on-map.ts'
 
 /** An event of the map that our own moves make: a person moved it, as by the mouse, and it goes on with the next picture. */
 export const STEERED = { steered: true } as const
@@ -25,10 +26,10 @@ const COG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke=
 
 /** Until what is given back is called. */
 export const eyeOnMap = ({ map, hand, called, steers, presses, isHere }: OnMap): (() => void) => {
-  const own = ownKeys(window)
+  const own = ownKeys(window), mouse = ownMouse(window), lets = mouseOnMap(map, mouse)
   let sets = [...own.read(), ...SHIPPED], closes: (() => void) | undefined
   const stops = own.heard(() => { sets = [...own.read(), ...SHIPPED] })
-  const setUp = (): void => { closes ??= openSetUp({ page: window, hand, called: called?.() ?? 'The view', own, names: deviceNames(window), besides: [{ does: 'Set up controls', controls: ['?', 'button menu'] }], closesOn: 'button menu', closed: () => { closes = undefined } }) }
+  const setUp = (): void => { closes ??= openSetUp({ page: window, hand, called: called?.() ?? 'The view', ...(called === undefined && isInHand() ? { note: 'You have a machine in hand: a key that it has too works the machine, not the view.' } : {}), own, names: deviceNames(window), mouse: { own: mouse, ...(map.dragRotate.isEnabled() ? { left: 'moves' as const } : {}) }, besides: [{ does: 'Set up controls', controls: ['?', 'button menu'] }], closesOn: 'button menu', closed: () => { closes = undefined } }) }
   // The map's own keys would move it a second time.
   map.keyboard.disable()
   const ends = eyeWorks(window, { hand, sets: () => sets, steers, presses, opens: setUp, isHere })
@@ -37,5 +38,5 @@ export const eyeOnMap = ({ map, hand, called, steers, presses, isHere }: OnMap):
   button.setAttribute('aria-label', 'Set up controls'), button.addEventListener('click', setUp), box.append(button)
   const cog = { onAdd: () => box, onRemove: () => box.remove() }
   map.addControl(cog, 'bottom-right')
-  return () => { stops(), ends(), closes?.(); if (map.hasControl(cog)) map.removeControl(cog) }
+  return () => { stops(), ends(), lets(), closes?.(); if (map.hasControl(cog)) map.removeControl(cog) }
 }

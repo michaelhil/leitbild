@@ -1,6 +1,6 @@
 // The picture: the map as a ground seen slantwise, and the bodies on it. For each picture it asks `drawn` what is where now, and draws it.
 import { type MapLibreMap, createBaseMap } from '@shared/map'
-import type { InHand } from '@leitbild/view'
+import { type InHand, ownMouse, turnsBy } from '@leitbild/view'
 import { LngLat } from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { type LonLat, RADIUS, cornersOf, linesOnGround, onFrom } from './boxes.ts'
@@ -123,9 +123,9 @@ export const createPicture = ({ element, style, wrong, drawn, rate, first, keys 
   })
   // Along with something the map's own drag and wheel would be undone with the next picture, so they turn the look.
   if (keys !== undefined) {
-    const canvas = map.getCanvasContainer()
-    canvas.addEventListener('pointermove', event => { if (goes !== undefined && event.buttons !== 0) look = lookBy(look, { right: event.movementX, down: event.movementY }, goes.eye) })
-    canvas.addEventListener('wheel', event => { if (goes !== undefined) look = lookBy(look, { wheel: event.deltaY }, goes.eye) }, { passive: true })
+    const canvas = map.getCanvasContainer(), mouse = ownMouse(window), /* which way the wheel goes, the map has been told already */ pace = (): number => mouse.read().speed
+    canvas.addEventListener('pointermove', event => { if (goes !== undefined && event.buttons !== 0) { const [across, along] = turnsBy(mouse.read()); look = lookBy(look, { right: event.movementX * across, down: event.movementY * along }, goes.eye) } })
+    canvas.addEventListener('wheel', event => { if (goes !== undefined) look = lookBy(look, { wheel: event.deltaY * pace() }, goes.eye) }, { passive: true })
   }
   frame = requestAnimationFrame(draw)
   return { opensAt, end: () => { stops?.(); cancelAnimationFrame(frame); destroy() } }

@@ -3,41 +3,49 @@
 // whoever reads keys and devices leaves them alone while a dialog is open (`hand.ts`), and the page lets go of everything before it opens this one.
 import { type Device, type DeviceNames, type OwnKeys, controlOn, devicesMoved, devicesOf, sinceRest } from './hand.ts'
 import { type Helps, type InHand, type Keys, type Reach, SHIPPED, calledOf, controlOf, deviceOf, handWith, helpOf, reachOf, withControl, wordOf } from './levers.ts'
+import { type Mouse, type OwnMouse, OUR_MOUSE, SPEEDS } from './mouse.ts'
 
 export type SetUp = {
   readonly page: Window
   /** What is in hand now, and what it is called ("Wheel loader"). `view`: what the view beside it is called. */
   readonly hand: () => InHand; readonly called: string; readonly view?: string
+  /** One sentence under what is in hand. */
+  readonly note?: string
   /** The sets in the order in which this page asks them, after one's own. */
   readonly sets?: readonly Keys[]
   /** What the page does with keys of its own. They are told, and cannot be given to anything else. */
   readonly besides?: readonly { readonly does: string; readonly controls: readonly string[] }[]
   readonly own: OwnKeys; readonly names: DeviceNames
+  /** How the mouse turns this page's view. `left`: what a drag with the left button does as we have it; left out: a drag does only one thing here. */
+  readonly mouse?: { readonly own: OwnMouse; readonly left?: 'turns' | 'moves' }
   /** A control of the page that opened it, which closes it too, so that a controller alone is enough. */
   readonly closesOn?: string
   readonly closed?: () => void
 }
 const LOOK = `
 .set-up { box-sizing: border-box; width: min(760px, 100vw - 24px); max-height: min(86vh, 800px); padding: 0; overflow: hidden; border: 1px solid var(--edge, #ffffff2b); border-radius: 12px; background: var(--panel, #121c17); color: var(--text, #fff); font: 14px/1.4 system-ui, sans-serif; }
-.set-up[open] { display: flex; flex-direction: column; } .set-up::backdrop { background: #0007; } .set-up > header, .set-up > footer { padding: 12px 16px; } .set-up > main { flex: 1 1 auto; overflow: auto; padding: 0 16px; overscroll-behavior: contain; }
+.set-up[open] { display: flex; flex-direction: column; } .set-up::backdrop { background: #0007; } .set-up > header, .set-up > footer { padding: 12px 16px; } .set-up > main { flex: 1 1 auto; overflow: auto; scrollbar-color: var(--edge, #ffffff2b) transparent; padding: 0 16px; overscroll-behavior: contain; }
 .set-up h2, .set-up h3, .set-up p { margin: 0; } .set-up h2 { font-size: 18px; } .set-up h3 { padding: 12px 0 4px; font-size: 14px; } .set-up .quiet { color: var(--quiet, #ffffffb3); font-size: 13px; }
 .set-up button, .set-up input { box-sizing: border-box; min-height: 32px; padding: 2px 12px; border: 1px solid var(--edge, #ffffff2b); border-radius: 6px; background: transparent; color: inherit; font: inherit; } .set-up button { cursor: pointer; } .set-up button:disabled { opacity: .45; cursor: default; }
 .set-up button:hover:enabled { border-color: currentColor; } .set-up :focus-visible { outline: 2px solid var(--accent, #ffc94d); outline-offset: 1px; } .set-up .line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .set-up .far { margin-left: auto; } .set-up [role=status] { min-height: 1.4em; padding-top: 4px; } .set-up input { flex: 1 1 16em; max-width: 26em; }
 .set-up [role=tablist] { margin-top: 10px; border-bottom: 1px solid var(--edge, #ffffff2b); } .set-up [role=tab] { border: 0; border-bottom: 3px solid transparent; border-radius: 0; } .set-up [role=tab][aria-selected=true] { border-color: var(--accent, #ffc94d); font-weight: 600; }
 .set-up .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(96px, auto) minmax(140px, auto); align-items: center; gap: 4px 8px; padding: 4px 6px; border-bottom: 1px solid var(--edge, #ffffff2b); } .set-up .row.down { background: var(--accent, #ffc94d); color: var(--panel, #121c17); } .set-up .row.waits { outline: 2px solid var(--accent, #ffc94d); outline-offset: -2px; }
 .set-up .row.waits { grid-template-columns: minmax(0, 1fr); } .set-up .heads { padding-bottom: 0; } .set-up .none { opacity: .55; } .set-up section { padding-bottom: 12px; }
+.set-up .choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 8px 6px; border-bottom: 1px solid var(--edge, #ffffff2b); } .set-up [aria-pressed=true] { border-color: var(--accent, #ffc94d); background: var(--accent, #ffc94d); color: var(--panel, #121c17); } .set-up input[type=range] { flex: 0 1 200px; padding: 0; border: 0; accent-color: var(--accent, #ffc94d); }
 .set-up .what { flex: 1 1 100%; min-height: 1.4em; } .set-up .ends { gap: 4px; padding-top: 6px; } .set-up .end { min-width: 2.2em; box-sizing: border-box; padding: 2px 6px; border: 1px solid var(--edge, #ffffff2b); border-radius: 6px; text-align: center; font-size: 12px; } .set-up .end.down { border-color: var(--accent, #ffc94d); background: var(--accent, #ffc94d); color: var(--panel, #121c17); }
 .set-up .way { position: relative; width: 84px; height: 22px; border: 1px solid var(--edge, #ffffff2b); border-radius: 6px; font-size: 11px; line-height: 20px; text-align: center; } .set-up .way i { position: absolute; top: 1px; bottom: 1px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--accent, #ffc94d); }
-@media (pointer: coarse) { .set-up button, .set-up input { min-height: 44px; } } @media (max-width: 560px) { .set-up .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .set-up .row > :first-child { grid-column: 1 / -1; } .set-up .heads { display: none; } }`
+@media (pointer: coarse) { .set-up button, .set-up input { min-height: 44px; } } @media (max-width: 560px) { .set-up .choice { grid-template-columns: minmax(0, 1fr); } .set-up .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .set-up .row > :first-child { grid-column: 1 / -1; } .set-up .heads { display: none; } }`
+/** A speed beside ours, in words. */
+const inTimes = (speed: number): string => (speed === 1 ? 'as ours' : `${Number(speed.toPrecision(2))} times as fast`)
 /** ms: how often the devices are read while it is open. */
 const EACH = 50
 
 /** Opens it. It is closed by Escape, by its button, or by what is given back. */
-export const openSetUp = ({ page, hand, called: thing, view = 'The view', sets = SHIPPED, besides = [], own, names, closesOn, closed }: SetUp): (() => void) => {
+export const openSetUp = ({ page, hand, called: thing, view = 'The view', note, sets = SHIPPED, besides = [], own, names, mouse, closesOn, closed }: SetUp): (() => void) => {
   const { document } = page
   const h = <K extends keyof HTMLElementTagNameMap>(tag: K, more: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: readonly (Node | string)[]): HTMLElementTagNameMap[K] => { const one = Object.assign(document.createElement(tag), more); one.append(...kids); return one }
   const button = (text: string, press: () => void, more: Partial<HTMLButtonElement> = {}): HTMLButtonElement => h('button', { type: 'button', textContent: text, onclick: press, ...more })
-  let tab: 'keys' | 'devices' = 'keys', waits: Helps | undefined, said = '', rest = sinceRest(), shape = '', isClosing = false
+  let tab: 'keys' | 'mouse' | 'devices' = 'keys', waits: Helps | undefined, said = '', rest = sinceRest(), shape = '', isClosing = false
   const closing = sinceRest()
   const undo: (() => void)[] = [], rows = new Map<string, HTMLElement>(), keysDown = new Set<string>(), box = h('dialog', { className: 'set-up' }), main = h('main'), word = h('p')
   box.setAttribute('aria-label', 'Set up controls'), word.setAttribute('role', 'status')
@@ -94,7 +102,7 @@ export const openSetUp = ({ page, hand, called: thing, view = 'The view', sets =
   }
   const whatDoesWhat = (): readonly HTMLElement[] => {
     const now = hand(), help = helpOf(now, undefined, all()), { beside } = now, ofView = help.filter(one => handWith(now, one.reach.work) !== now)
-    return [...(now.works.length === 0 ? [] : group(now, thing, help.filter(one => handWith(now, one.reach.work) === now))),
+    return [...(now.works.length === 0 ? [] : group(now, thing, help.filter(one => handWith(now, one.reach.work) === now), note)),
       ...(beside === undefined ? [] : group(beside, view, ofView, now.works.length === 0 ? undefined : `The view has the keys that are left: what ${thing} uses comes first.`)),
       ...(besides.length === 0 ? [] : [h('section', {}, h('h3', {}, 'Always the same on this page'), ...besides.map(one => h('div', { className: 'row' }, h('span', {}, one.does), h('span', { className: 'quiet' }, one.controls.filter(isOfKeyboard).map(control => calledOf(control, sets)).join(' or ')), h('span', { className: 'quiet' }, one.controls.filter(control => !isOfKeyboard(control)).map(control => calledOf(control, sets)).join(' or ')))))])]
   }
@@ -115,19 +123,32 @@ export const openSetUp = ({ page, hand, called: thing, view = 'The view', sets =
     live = made.map(one => one.live)
     return [h('p', { className: 'quiet' }, made.length === 0 ? 'No controller is seen yet. Press a button on it: a browser shows a controller, a stick or a panel only after that.' : 'Is one missing? Press a button on it: a browser shows a device only after that.'), ...made.map(one => one.element), h('p', { className: 'quiet' }, 'Keyboard and mouse are always there.')]
   }
+  const mouseChoices = ({ own: its, left }: NonNullable<SetUp['mouse']>): readonly HTMLElement[] => {
+    const now = its.read(), gets = (to: Mouse, what: string): void => { const before = its.read(); its.change(to), undo.push(() => its.change(before)), said = what, draw() }, sets = (to: Partial<Mouse>, what: string): void => gets({ ...its.read(), ...to }, what)
+    const choice = (does: string, all: readonly (readonly [string, boolean, () => void])[], at: string): HTMLElement => h('div', { className: 'choice' }, h('span', {}, does), h('div', { className: 'line', role: 'group', ariaLabel: does }, ...all.map(([text, is, press], n) => { const one = button(text, press); one.setAttribute('aria-pressed', String(is)), one.dataset.at = `${at} ${n}`; return one })))
+    const isTurning = (now.left ?? left) === 'turns', speed = h('input', { type: 'range', min: String(Math.log2(SPEEDS[0])), max: String(Math.log2(SPEEDS[1])), step: '0.25', value: String(Math.log2(now.speed)), onchange: event => { const to = 2 ** Number((event.currentTarget as HTMLInputElement).value); sets({ speed: to }, `The mouse turns the view ${inTimes(to)}.`) } })
+    speed.setAttribute('aria-label', 'How fast the mouse turns the view'), speed.dataset.at = 'speed'
+    const isOurs = JSON.stringify(now) === JSON.stringify(OUR_MOUSE)
+    return [h('section', {}, h('div', { className: 'line' }, h('h3', {}, 'With the mouse'), ...(isOurs ? [] : [button('All as ours', () => gets(OUR_MOUSE, 'The mouse is ours again.'), { className: 'far' })])),
+      ...(left === undefined ? [] : [choice('Drag with the left button', [['Turns the view', isTurning, () => sets({ left: 'turns' }, 'The left button turns, the right one moves.')], ['Moves along', !isTurning, () => sets({ left: 'moves' }, 'The left button moves, the right one turns.')]], 'left')]),
+      choice('Drag up and down', [['As usual', !now.flips, () => sets({ flips: false }, 'Up and down as usual.')], ['The other way round', now.flips, () => sets({ flips: true }, 'Up and down the other way round.')]], 'flips'),
+      choice('Wheel', [['As usual', !now.wheel, () => sets({ wheel: false }, 'The wheel as usual.')], ['The other way round', now.wheel, () => sets({ wheel: true }, 'The wheel the other way round.')]], 'wheel'),
+      h('div', { className: 'choice' }, h('span', {}, 'How fast'), h('div', { className: 'line' }, speed, h('span', { className: 'quiet' }, inTimes(now.speed)))),
+      h('p', { className: 'quiet' }, 'It holds for every view of this site, in this browser. The buttons of the mouse itself stay with the page: a click chooses.'))]
+  }
   const shapeOf = (all: readonly Device[]): string => all.map(one => `${one.id} ${one.buttons.length} ${one.axes.length}`).join('\n')
   const draw = (focus = (document.activeElement as HTMLElement | null)?.dataset?.at): void => {
     rows.clear(), live = [], shape = shapeOf(there()), word.textContent = said
-    main.replaceChildren(...(tab === 'keys' ? whatDoesWhat() : devices()))
-    for (const [one, is] of [[keysTab, 'keys'], [devicesTab, 'devices']] as const) one.setAttribute('aria-selected', String(tab === is))
+    main.replaceChildren(...(tab === 'keys' ? whatDoesWhat() : tab === 'mouse' ? mouseChoices(mouse!) : devices()))
+    for (const [one, is] of [[keysTab, 'keys'], [mouseTab, 'mouse'], [devicesTab, 'devices']] as const) one.setAttribute('aria-selected', String(tab === is))
     undoes.disabled = undo.length === 0
     // What had the focus is made anew: it stays on the same place, so that the keyboard alone is enough.
     const at = focus === undefined ? undefined : [...box.querySelectorAll<HTMLElement>('[data-at]')].find(one => one.dataset.at === focus)
     at?.focus()
   }
-  const opens = (which: 'keys' | 'devices') => (): void => { tab = which, waits = undefined, said = '', draw() }
-  const keysTab = button('What does what', opens('keys')), devicesTab = button('Devices', opens('devices')), undoes = button('Undo', back)
-  for (const one of [keysTab, devicesTab]) one.setAttribute('role', 'tab')
+  const opens = (which: typeof tab) => (): void => { tab = which, waits = undefined, said = '', draw() }
+  const keysTab = button('What does what', opens('keys')), mouseTab = button('Mouse', opens('mouse')), devicesTab = button('Devices', opens('devices')), undoes = button('Undo', back)
+  for (const one of [keysTab, mouseTab, devicesTab]) one.setAttribute('role', 'tab')
   undoes.dataset.at = 'back'
 
   /** What is pressed now is lit in the list: so one tries a key without moving anything. */
@@ -150,6 +171,7 @@ export const openSetUp = ({ page, hand, called: thing, view = 'The view', sets =
     if (closes > 0) isClosing = true; else if (isClosing) return box.close()
     if (waits !== undefined) { const pressed = [...rest.of(moved)].find(([, far]) => far > 0.5); if (pressed !== undefined) return gives(waits.reach, pressed[0]) }
     if (tab === 'keys') return lights(moved)
+    if (tab === 'mouse') return
     // One came or went: what somebody writes at this moment is not taken from under their hands.
     if (shapeOf(now) !== shape) { if (document.activeElement?.tagName !== 'INPUT') draw(); return }
     now.forEach((one, n) => {
@@ -161,7 +183,7 @@ export const openSetUp = ({ page, hand, called: thing, view = 'The view', sets =
   }, EACH)
   const stops = own.heard(() => { if (waits === undefined) draw() })
   const close = (): void => { page.clearInterval(every), page.removeEventListener('keydown', typed, true), page.removeEventListener('keyup', up, true), stops(), box.remove(), closed?.() }
-  box.append(h('style', {}, LOOK), h('header', {}, h('div', { className: 'line' }, h('h2', {}, 'Set up controls'), Object.assign(undoes, { className: 'far' }), button('Close', () => box.close())), word, h('div', { className: 'line', role: 'tablist' }, keysTab, devicesTab)), main,
+  box.append(h('style', {}, LOOK), h('header', {}, h('div', { className: 'line' }, h('h2', {}, 'Set up controls'), Object.assign(undoes, { className: 'far' }), button('Close', () => box.close())), word, h('div', { className: 'line', role: 'tablist' }, keysTab, ...(mouse === undefined ? [] : [mouseTab]), devicesTab)), main,
     h('footer', { className: 'quiet' }, 'We send nothing while this is open. Your keys are kept in this browser and hold for everything of the same kind.'))
   box.addEventListener('close', close, { once: true }), page.addEventListener('keydown', typed, true), page.addEventListener('keyup', up, true)
   document.body.append(box), draw(), box.showModal()
