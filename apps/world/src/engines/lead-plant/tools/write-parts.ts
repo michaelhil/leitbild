@@ -287,7 +287,7 @@ export const definitions: readonly Definition[] = [
     },
     visuals: {
       map: { symbol: 'atom', colour: '#5b6770', shows: { label: 'label' } },
-      text: { shows: { label: 'label', state: 'state', 'tripped by': 'tripped by', first: 'first', 'steam generators': 'steam generators', lead: 'lead', procedure: 'procedure', off: 'shut down' }, off: { when: [true], says: 'Shut down' } },
+      text: { shows: { label: 'label', state: 'state', 'tripped by': 'tripped by', first: 'first', 'steam generators': 'steam generators', lead: 'lead', 'procedure that fits': 'procedure', off: 'shut down' }, off: { when: [true], says: 'Shut down' } },
       panel: { code: 'lead-controls' },
     },
     contains: {
