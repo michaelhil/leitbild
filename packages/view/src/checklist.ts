@@ -66,7 +66,7 @@ export type Checklist = {
 const FORM = 'list form', SEPARATE = 'separate'
 const LOOK = `
 .checklist { box-sizing: border-box; overflow: auto; overscroll-behavior: contain; padding: 10px 12px; border: 1px solid var(--edge, #ffffff2b); border-radius: 12px; background: var(--panel, #121c17e0); color: var(--text, #fff); font-size: 14px; line-height: 1.35; font-weight: 500; text-align: left; touch-action: pan-y; cursor: default; }
-.checklist[hidden] { display: none; } .checklist header, .checklist footer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; } .checklist header { flex-wrap: nowrap; } .checklist header button { flex: none; } .checklist .named { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; } .checklist strong { font-size: 15px; font-weight: 650; } .checklist select { max-width: 100%; text-overflow: ellipsis; } .checklist .quiet { color: var(--quiet, #ffffffb3); font-size: 13px; font-weight: 400; }
+.checklist[hidden] { display: none; } .checklist header, .checklist footer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; } .checklist header button { flex: none; } .checklist header strong { min-width: 0; max-width: 100%; } .checklist header .quiet { flex: 1 0 auto; } .checklist strong { font-size: 15px; font-weight: 650; } .checklist select { max-width: 100%; text-overflow: ellipsis; } .checklist .quiet { color: var(--quiet, #ffffffb3); font-size: 13px; font-weight: 400; }
 .checklist ol { list-style: none; margin: 6px 0; padding: 0; } .checklist li { display: flex; align-items: center; gap: 8px; border-radius: 7px; } .checklist li.next { outline: 2px solid var(--accent, #ffc94d); outline-offset: -2px; }
 .checklist button, .checklist select { box-sizing: border-box; min-height: 28px; margin: 0; padding: 2px 8px; border: 1px solid var(--edge, #ffffff2b); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; } .checklist option { color: #14201a; background: #fff; } .checklist :is(button, select):hover { border-color: currentColor; } .checklist :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .checklist .said { flex: 1 1 0; min-width: 0; } .checklist .stand { display: block; padding: 0 6px 3px 32px; font-variant-numeric: tabular-nums; } .checklist .stand[hidden] { display: none; }
@@ -139,7 +139,7 @@ export const createChecklist = ({ page, lists, keys, knows = () => NOTHING, chan
       if (foot.dataset.is !== isFoot) foot.dataset.is = isFoot, foot.replaceChildren(h('span', {}, told), ...(has ? [named(button('Clear the ticks', clears, isSome ? { title: 'Those you made by hand' } : {}), 'clear')] : []))
     }
     stands()
-    keepsFocus(() => { body.replaceChildren(h('header', {}, h('div', { className: 'named' }, h('strong', {}, lists.length === 1 ? label : which), count), ...other, named(closes, 'close')), h('ol', {}, ...rows.map(({ at }) => at)), foot) })
+    keepsFocus(() => { body.replaceChildren(h('header', {}, h('strong', {}, lists.length === 1 ? label : which), count, ...other, named(closes, 'close')), h('ol', {}, ...rows.map(({ at }) => at)), foot) })
     at.setAttribute('aria-label', label)
   }
   const joins = (on: boolean): void => { isJoined = on; try { if (on) page.localStorage.removeItem(FORM); else page.localStorage.setItem(FORM, SEPARATE) } catch { /* It holds while this page is open. */ } draws(true), changed?.() }
