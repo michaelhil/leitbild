@@ -30,6 +30,17 @@ export const scenariosFrom = async (messages: Messages): Promise<readonly Scenar
   const at = ({ order }: Named<Data>): number => (typeof order === 'number' ? order : Infinity), all = [...(answer.seen as readonly Named<Data>[])].sort((a, b) => (at(a) === at(b) ? 0 : at(a) - at(b)))
   return all.flatMap(each => (each.session === undefined ? [] : [{ name: plain(String(each.name)), label: said(each.label) ?? inWords(plain(String(each.name))), means: String(each.means), tags: Array.isArray(each.tags) ? each.tags.map(String) : [] }]))
 }
+/** What a search finds (86): scenarios for all, and those that somebody kept and opened, or that are this person's own. `by`: who kept it. */
+export type Found = Scenario & { readonly by?: string }
+export const scenariosWith = async (messages: Messages, word: string): Promise<readonly Found[] | Answer> => {
+  const answer = await messages.list({ do: 'look at definitions', word })
+  if (!answer.done) return answer
+  return (answer.seen as readonly Named<Data>[]).flatMap(({ name, label, means, tags, session, by }): Found[] => {
+    const its = plain(String(name)), isKept = its.startsWith('agent/')
+    // What is filed under something is a part of it, and no scenario to start.
+    return session === undefined || (!isKept && its.includes('/')) ? [] : [{ name: its, label: isKept ? calledAs(its) : said(label) ?? inWords(its), means: String(means), tags: Array.isArray(tags) ? tags.map(String) : [], ...(typeof by === 'string' ? { by } : {}) }]
+  })
+}
 /** The tags of these scenarios, each once: the one that most of them have first, and of two alike the one that comes first in the alphabet. */
 export const tagsIn = (scenarios: readonly Pick<Scenario, 'tags'>[]): readonly string[] => {
   const many = new Map<string, number>()

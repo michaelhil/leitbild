@@ -3,7 +3,7 @@
 
 import { type Check, type Checked, type Data, type Fault, type Named, above0, checked, dataWithNames, either, held, isNamed, oneOf, same, shape, text, under,
   whole, wrong, yes } from './data.ts'
-import { NAMES, type Use, allNoneOrSeconds, forAgents, useAsSent, useSent } from './form.ts'
+import { NAMES, type Use, allNoneOrSeconds, useAsSent, useSent } from './form.ts'
 import { EVERYBODY, type LetIn, MAY } from './may.ts'
 import { ALL, BIN_ACTIONS, OF_LIMITS, type BinAction, RIGHTS_ACTIONS, type RightsAction, SESSION_ACTIONS, type SessionAction, agent, definitionName, definitionNameWithNoNumber, fullComponentName, isPart, isRightsAction, isSessionAction,
   part } from './names.ts'
@@ -17,7 +17,7 @@ export type StartMessage = { readonly do: 'start'; readonly scenario: string }
 export type LookMessage = {
   readonly do: 'look'; readonly session?: string; readonly from?: string; readonly component?: string; readonly word?: string
   readonly since?: number; readonly undone?: true; readonly as?: 'text'; readonly open?: true; readonly after?: string
-  /** Who may come into what lies under a name: a session. Said together, and with nothing else: whoever holds the sessions answers it. */
+  /** Who may come to what lies under a name: a session, or what somebody kept. Said together, and with nothing else: whoever holds the sessions answers it. */
   readonly name?: string; readonly rights?: true
   /** All that is the agent's own, its bin, the limits, or everything on the server. Said with "after" and nothing else: whoever holds the sessions answers it. */
   readonly all?: (typeof ALL)[number]
@@ -31,7 +31,7 @@ export type RequestMessage = {
   readonly reverses?: number
 }
 /** A request of what lies under a name, `session/` and its name or `agent/` and what the agent kept, and of nothing in a session (88). `take out`: into the bin, from
- *  where `bring back` brings it for as long as the limits say. `end`: a session that lies there is gone for good. The others say who may come into a session.
+ *  where `bring back` brings it for as long as the limits say. `end`: a session that lies there is gone for good. The others say who may come to it.
  *  `tried`: only told what would be so. */
 export type NameMessage<Action extends BinAction | RightsAction = BinAction | RightsAction> =
   { readonly do: 'request'; readonly name: string; readonly action: Action; readonly with?: Named<Data>; readonly tried?: true }
@@ -44,8 +44,6 @@ export type Message = LookAtDefinitionsMessage | StartMessage | LookMessage | Re
 /** Sent with `keep`: the name to keep under, what it means, and of "/" how much of what was written down goes along (72). */
 export type Keep = {
   readonly as: string; readonly means: string; readonly written?: 'all' | 'none' | number
-  /** Under the agent's name: who else may see, request and take in what is kept (70). */
-  readonly for?: readonly string[] | 'all'
   /** The number under this name that what is kept was begun from; left out: from none. Where a newer one stands there, the keep is refused. */
   readonly 'begun from'?: number
 }
@@ -56,12 +54,11 @@ export type Leave = { readonly who?: string }
 export type LetOut = { readonly who: string; readonly stay?: true }
 export type GoIn = { readonly link: string }
 
-const keep = shape<Keep>({ as: definitionNameWithNoNumber, means: text, written: allNoneOrSeconds, for: forAgents, 'begun from': whole }, ['as', 'means'],
+const keep = shape<Keep>({ as: definitionNameWithNoNumber, means: text, written: allNoneOrSeconds, 'begun from': whole }, ['as', 'means'],
   (read, here, faults) => {
   const [first, whose, name] = read.as.split('/')
   if ((first !== 'session' && first !== 'agent') || whose === undefined || name === undefined)
     wrong(faults, under(here, 'as'), 'keep writes under "session/" and the name of the session, or "agent/" and the name of the agent, and then a name')
-  if (read.for !== undefined && first === 'session') wrong(faults, under(here, 'for'), 'what a session keeps is its own: "for" goes with "agent/"')
   if (read['begun from'] === 0) wrong(faults, under(here, 'begun from'), 'numbers count up from 1: left out, it was begun from none')
 })
 const takeIn = shape<TakeIn>({ ...useAsSent, name: part, component: fullComponentName }, ['name'], (read, here, faults) => {
@@ -92,7 +89,9 @@ const lookAtDefinitions = shape<LookAtDefinitionsMessage>({ do: oneOf('look at d
 })
 const start = shape<StartMessage>({ do: oneOf('start'), scenario: definitionName }, ['do', 'scenario'])
 const isSessionName = (name: string): boolean => /^session\/[^/#]+$/.test(name)
-const OF_A_SESSION = 'who may come in is said of a session: "session/" and its name'
+/** What has rights of its own: a session, and what somebody kept, in all its numbers together. */
+const hasRights = (name: string): boolean => isSessionName(name) || /^agent\/[^/#]+\/[^#]+$/.test(name)
+const OF_WHAT = 'who may come to it is said of a session, "session/" and its name, or of what somebody kept, "agent/", their name and its own, with no number'
 const look = shape<LookMessage>({
   do: oneOf('look'), session: part, from: fullComponentName, component: fullComponentName, word: text, since: whole, undone: yes, as: oneOf('text'),
     open: yes, after: text, name: definitionName, rights: yes, all: oneOf(...ALL),
@@ -100,7 +99,7 @@ const look = shape<LookMessage>({
   if (read.all !== undefined && Object.keys(read).some(name => !['do', 'all', 'after'].includes(name))) wrong(faults, here, '"all" is said with "after" and nothing else: it is of no session')
   if (read.rights || read.name !== undefined) {
     if (Object.keys(read).sort().join() !== 'do,name,rights') wrong(faults, here, 'who may come in is looked at with "name" and "rights", and nothing else')
-    else if (!isSessionName(read.name!)) wrong(faults, under(here, 'name'), OF_A_SESSION)
+    else if (!hasRights(read.name!)) wrong(faults, under(here, 'name'), OF_WHAT)
   }
   if (read.from !== undefined && read.session === undefined) wrong(faults, here, '"from" names a role of a session: say "session" too')
   for (const name of ['component', 'word', 'since', 'undone', 'open'] as const) if (read[name] !== undefined && read.from === undefined)
@@ -126,7 +125,10 @@ const ofName = shape<NameMessage>({ do: oneOf('request'), name: definitionName, 
     const isSession = isSessionName(read.name)
     if (isRightsAction(read.action)) {
       sent[read.action](read.with, under(here, 'with'), faults)
-      if (!isSession) wrong(faults, under(here, 'name'), OF_A_SESSION)
+      if (!hasRights(read.name)) wrong(faults, under(here, 'name'), OF_WHAT)
+      const its = read.with as unknown as Partial<LetIn> | undefined
+      if (!isSession && read.action === 'let in' && its?.may?.startsWith('/')) wrong(faults, under(under(here, 'with'), 'may'), 'what somebody kept has no roles to be let in for: say one of the three words')
+      if (!isSession && read.action === 'let in' && its?.who === EVERYBODY && its.many !== undefined) wrong(faults, under(under(here, 'with'), 'many'), 'of everybody nobody counts who came to what was kept: make a link, and say it there')
       return
     }
     if (read.with !== undefined) wrong(faults, under(here, 'with'), `"${read.action}" is sent nothing`)

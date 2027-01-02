@@ -9,7 +9,7 @@ import { type Answer, type At, type Done, type Line, type Refused, type Use, che
 import type { RequestSent } from './given.ts'
 import { carryOutBy, heldNow, leversOf, ordered, standing } from './hold.ts'
 import { type CarriedOut, type Heard, type Hold, type Inside, comes, letsOthers, whenLeft } from './inside.ts'
-import { kept, newerStands, shownNow } from './keep.ts'
+import { kept, newerStands } from './keep.ts'
 import { TELL, mayNot, no, sizeOf, tooMany, tooManyLines } from './limits.ts'
 import { addLine, cutLogs, holdLine, keptOfRefused, lastLine, next } from './lines.ts'
 import { notSeen, roleFor } from './look.ts'
@@ -132,8 +132,6 @@ const carried = async (on: Inside, who: Who, sent: Request, hand?: Hand): Promis
   }
   const since = setSince(on, who.agent, role, rights.sees, sent)
   if (since !== undefined) return only(since)
-  if (action === 'keep' && (sent.with as unknown as Keep).for !== undefined && readAgent(who.agent)?.is === 'ai') return only(no('role', 'An AI opens nothing to others.',
-    'Keep it with no "for": the person you come for opens it.'))
   if (action === 'keep') return only(await keep(on, who, { rights, role }, name, sent.with as unknown as Keep, tried))
   if (action === 'set') {
     const { of } = sent.with as Use, till = on.time
@@ -208,9 +206,10 @@ const keep = async (on: Inside, who: Who, from: { readonly rights: Rights; reado
   if (made === undefined) return no('engine', `${engineName(from.rights.sees, not!.engine)} cannot give what it carries: ${not!.why}`,
     'Try again, or take the engine out.')
   if ('done' in made) return made
+  const also = made.name.startsWith('agent/') ? await on.given['may keep']?.(made, who.agent) : undefined
+  if (typeof also === 'object') return also
   const root = on.copy.get(name)!, lost = name !== '/' && (root.link !== undefined || root.connected.length > 0)
-    ? ' Its own link and connections are not kept: a definition has none.' : '', shown = await shownNow(on, name, sent),
-    more = `${lost}${shown.length === 0 ? '' : ` Whoever it is for sees what is in it of ${shown.join(', ')}, too, which was kept for fewer.`}`
+    ? ' Its own link and connections are not kept: a definition has none.' : '', more = `${lost}${also === undefined ? '' : ` ${also}`}`
   if (tried) return { done: true, told: `It would be kept as ${sent.as}.${more}` }
   // Another may have kept under this name while this was made: it is looked at once more where the number is given.
   const full = await on.given.definitions.writeAfter(made, sent['begun from'])

@@ -152,7 +152,7 @@ test('what was kept goes into the bin with all its numbers, comes back with them
   const own = (await mine(on)).filter(each => each.means !== undefined)
   expect(own).toMatchObject([{ name: 'agent/one/a#2', means: 'The room again.' }, { name: 'agent/one/b#1' }])
   const made = done(await on.send(one, { do: 'start', scenario: 'agent/one/a' })).session!
-  refused(await on.send(two, bin('take out', 'agent/one/a')), 'name', 'There is no definition agent/one/a under your name')
+  refused(await on.send(two, bin('take out', 'agent/one/a')), 'name', 'There is no definition agent/one/a that is yours')
   done(await on.send(one, bin('take out', 'agent/one/a')))
   refused(await on.send(one, { do: 'start', scenario: 'agent/one/a' }), 'name', 'There is no definition')
   expect((await inBin(on)).map(({ name, means }) => [name, means])).toEqual([['agent/one/a', 'The room again.']])

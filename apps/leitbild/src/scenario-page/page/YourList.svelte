@@ -5,7 +5,7 @@
   import { type Became, type Order, type Own, ORDERS, bytesOf, detailsOf, isSession, isTheirs, putsOutInWords, shownOf } from './yours.ts'
 
   /** Sessions and what was kept, in one list: narrowed and sorted as the person chooses, and several at once laid in the bin. */
-  const { all, ofAll = false, now, busy, looks, laysInBin }: {
+  const { all, ofAll = false, now, busy, looks, laysInBin, leavesIt }: {
     readonly all: readonly Own[]
     /** They are of everybody: their names lead nowhere, for whoever looks after the server comes into no session by that. */
     readonly ofAll?: boolean
@@ -14,6 +14,8 @@
     /** Looks at all of it anew, and says whether that came. */
     readonly looks: () => Promise<boolean>
     readonly laysInBin: (of: readonly Own[]) => Promise<Became>
+    /** Takes off the list what somebody else opened to this person. */
+    readonly leavesIt?: ((one: Own) => unknown) | undefined
   } = $props()
   let words = $state(''), days = $state<number | null>(null), order = $state<Order>('latest'), ticked = $state.raw<ReadonlySet<string>>(new Set())
   /** Those that somebody else has a role in, with all that go with them: it is asked once before anybody is put out. */
@@ -71,6 +73,7 @@
         <div><b>{#if ofAll}{one.called}{:else}<a href={writeAddress(isSession(one) ? { session: one.name } : { scenario: one.name })}>{one.called}</a>{/if}</b> <span class="is" class:running={one.is === 'running'}>{one.is ?? 'kept'}</span>
           <p class="quiet">{detailsOf(one).join(' · ')}</p></div>
         <span class="size">{one.bytes === 0 ? '' : bytesInWords(one.bytes)}</span> <time datetime={one.last}>{isSession(one) ? 'used' : 'kept'} {agoInWords(one.last, now)}</time>
+        {#if leavesIt !== undefined && !isSession(one) && one.whose !== undefined && !isTheirs(one)}<button type="button" disabled={busy} onclick={() => leavesIt(one)}>Take off this list<span class="hidden">: {one.called}</span></button>{/if}
       </li>
     {:else}<li>{all.length === 0 ? ofAll ? 'There is nothing now.' : 'There is nothing now. The sessions you start, and what you keep of them, stand here.' : 'None of them fits what you chose above.'}</li>{/each}
   </ul>

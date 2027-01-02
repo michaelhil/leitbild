@@ -6,7 +6,7 @@ import { linkIn, readAddress, writeAddress } from './address.ts'
 import type { Listed, conversationsAt } from './conversations.ts'
 import { numberInWords } from './in-words.ts'
 import { type Messages, asksBin, listIn, newName, saidBy } from './messages.ts'
-import { looksAtRights } from './rights.ts'
+import { leavesIt, looksAtRights } from './rights.ts'
 import { type Own, asOwn, isSession, isTheirs } from './yours.ts'
 
 /** Who this browser is. `signed in` left out: nobody can sign in on this site, and the page says nothing of it. */
@@ -68,7 +68,7 @@ export const cameBackAs = (hash: string): 'new' | 'known' | undefined => {
 // ---- What somebody has here -------------------------------------------------------------------------------------------------------------
 
 export type AI = { readonly name: string; readonly session: string; readonly role: string; readonly is: string }
-export type Here = { readonly own: readonly Own[]; readonly ais: readonly AI[]; readonly talks: readonly Listed[] }
+export type Here = { readonly me?: string; readonly own: readonly Own[]; readonly ais: readonly AI[]; readonly talks: readonly Listed[] }
 export type Asks = { readonly messages: Messages; readonly conversations: Pick<ReturnType<typeof conversationsAt>, 'all' | 'end'>; readonly ask: Ask
   /** Where AIs are asked in, and where agents are let in. */
   readonly ais: string; readonly lettingIn: string }
@@ -78,15 +78,15 @@ export const whatIsHere = async ({ messages, conversations, ask, ais, lettingIn 
   // No AIs and no conversations: this site has none, or who runs them is away. Then none is told.
   const [own, talks, there, me] = await Promise.all([messages.list({ do: 'look', all: 'mine' }), conversations.all(), sends(ask, ais) as Promise<{ readonly done?: boolean; readonly ais?: readonly AI[] } | undefined>, looksAtMe(ask, `${lettingIn}/me`)])
   if (!own.done) return { wrong: own }
-  return { own: listIn<ListedOwn>(own).map(one => asOwn(one, new Map())), talks: talks ?? [], ais: (there?.done === true ? there.ais ?? [] : []).filter(({ name, is }) => is !== 'out' && me !== undefined && name.endsWith(` for ${me.name}`)) }
+  return { ...(me === undefined ? {} : { me: me.name }), own: listIn<ListedOwn>(own).map(one => asOwn(one, new Map())), talks: talks ?? [], ais: (there?.done === true ? there.ais ?? [] : []).filter(({ name, is }) => is !== 'out' && me !== undefined && name.endsWith(` for ${me.name}`)) }
 }
 const many = (n: number, one: string, more: string): readonly string[] => (n === 0 ? [] : [`${numberInWords(n)} ${n === 1 ? one : more}`])
 /** What there is, each in a few words. Nothing: there is nothing to ask about. */
 export const hereInWords = ({ own, talks }: Pick<Here, 'own' | 'talks'>): readonly string[] => {
-  const sessions = own.filter(isSession), theirs = sessions.filter(isTheirs)
+  const sessions = own.filter(isSession), kept = own.filter(one => !isSession(one) && one.whose === undefined), theirs = sessions.filter(isTheirs)
   return [
     ...many(theirs.length, 'session you are in charge of', 'sessions you are in charge of'), ...many(sessions.length - theirs.length, 'session of somebody else', 'sessions of others'),
-    ...many(own.length - sessions.length, 'thing you kept', 'things you kept'), ...many(talks.length, 'talk with the assistant', 'talks with the assistant'),
+    ...many(kept.length, 'thing you kept', 'things you kept'), ...many(own.length - sessions.length - kept.length, 'thing that another person opened to you', 'things that others opened to you'), ...many(talks.length, 'talk with the assistant', 'talks with the assistant'),
   ]
 }
 
@@ -115,7 +115,7 @@ export const deletesAll = async (asks: Asks, tells: (words: string) => void): Pr
   for (const [at, one] of here.own.entries()) {
     tells(`${at + 1} of ${here.own.length}: ${one.called} …`)
     if (isSession(one)) {
-      const rights = isTheirs(one) ? await looksAtRights(messages, one.name) : { out: 'It is of somebody else.' }
+      const rights = isTheirs(one) ? await looksAtRights(messages, `session/${one.name}`) : { out: 'It is of somebody else.' }
       if (rights === undefined) { is(one.called, undefined); continue }
       // Where somebody else is in charge too, it is theirs as well, and stays: only the roles are let go.
       if ('out' in rights || rights.people.some(({ word, isYou }) => word === 'in charge' && !isYou)) {
@@ -124,6 +124,8 @@ export const deletesAll = async (asks: Asks, tells: (words: string) => void): Pr
         continue
       }
     }
+    // What another person keeps is not theirs to take away: they only leave it, also where they are in charge of it too.
+    else if (one.whose !== undefined) { is(one.called, here.me === undefined ? undefined : await leavesIt(messages, one.under, here.me)); continue }
     is(one.called, await asksBin(messages, one.under, 'take out'))
   }
   for (const { name, title } of here.talks) {

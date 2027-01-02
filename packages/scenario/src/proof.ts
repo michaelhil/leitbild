@@ -17,7 +17,8 @@ export type Proven = ({ readonly name: string; readonly sort: 'person'; readonly
   /** They look after the server: it shows them all that lies there, without what is in it, and lets them clear it away. `for a time`: they end nothing for good
    *  and set no limit. It stands only in a proof made for one message: in none that a browser, a page or an AI holds. */
   readonly administers?: Administers } | { readonly name: string; readonly sort: 'ai'; readonly for: string; readonly called?: undefined; readonly administers?: undefined }) & {
-  /** Which time of signing in this comes by, of a person or of the one an AI comes for. Whoever lets in can end it: then this proves nobody there any more. */
+  /** Which time of signing in this comes by, of a person or of the one an AI comes for. Whoever lets in can end it: then this proves nobody there any more.
+   *  A proof made for one message says no more than that there is one: `yes`. */
   readonly signed?: string
 }
 export type ProofKeys = { readonly signing: CryptoKey; readonly checking: CryptoKey }

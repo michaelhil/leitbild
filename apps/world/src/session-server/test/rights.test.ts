@@ -22,6 +22,12 @@ const done = (answer: Answer): Extract<Answer, { done: true }> => { expect(answe
 /** Who comes in is requested of the session by its name; all else of "/" in it. */
 const does = (session: string, action: string, sent?: Named<Data>): Named<Data> => ({ do: 'request', ...(isRightsAction(action) ? { name: `session/${session}` } : { session, component: '/' }), action, ...(sent === undefined ? {} : { with: sent }) })
 const take = (session: string, role = '/desk'): Named<Data> => ({ do: 'request', session, component: role, action: 'take' }), look = (session: string): Named<Data> => ({ do: 'look', session })
+/** The same of what somebody kept, by its name. And it opened to everybody, or to one who comes by a link. */
+const ofKept = (name: string, action: string, sent?: Named<Data>): Named<Data> => ({ do: 'request', name, action, ...(sent === undefined ? {} : { with: sent }) })
+const opened = async (on: Running, name: string, to: 'everybody' | Proven, may = 'use', by = one): Promise<void> => {
+  const { tells } = done(await on.send(by, ofKept(name, 'let in', { who: to === 'everybody' ? to : 'link', may })))
+  if (to !== 'everybody') done(await on.send(to, ofKept(name, 'go in', { link: (tells as { readonly link: string }).link })))
+}
 const begun = async (on: Running, who = one, scenario = 'try/room'): Promise<string> => done(await on.send(who, { do: 'start', scenario })).session!
 const rightsIn = async (on: Running, session: string, who = one) => done(await on.send(who, { do: 'look', name: `session/${session}`, rights: true }))
 
@@ -124,7 +130,7 @@ test('whoever looks at the rights is told why nobody comes in by the address alo
   const from = inSeconds(1_000), until = inSeconds(2_000)
   done(await opens({ from, until }))
   expect(await open()).toEqual({ opens: from })
-  refused(await on.send(three, look(session)), `This session opens at ${from}`)
+  refused(await on.send(three, look(session)), `It opens at ${from}`)
   on.later(3_000)
   expect(await open()).toBe('ended')
   refused(await on.send(three, look(session)), `This session was open to you until ${until}`)
@@ -143,8 +149,8 @@ test('no AI puts anybody out by a change, ends the session, opens or takes away 
   refused(await on.send(ada, sets(ends)), 'would end by itself')
   refused(await on.send(two, sets(ends)), 'would end by itself')
   const keep = { do: 'request', session, from: '/desk', component: '/', action: 'keep', with: { as: 'agent/one/plan', means: 'Mine.' } }
-  refused(await on.send(ada, { ...keep, with: { ...keep.with, for: 'all' } }), 'opens nothing')
   done(await on.send(ada, keep))
+  refused(await on.send(ada, ofKept('agent/one/plan', 'let in', { who: 'everybody', may: 'use' })), 'An AI lets nobody')
   // What it takes away its person can bring back.
   done(await on.send(ada, { do: 'request', name: 'agent/one/plan', action: 'take out' }))
   done(await on.send(one, { do: 'request', name: 'agent/one/plan', action: 'bring back' }))
@@ -153,11 +159,11 @@ test('no AI puts anybody out by a change, ends the session, opens or takes away 
 test('a session opens and closes by the calendar, also while it rests, and is not cleared away before its day', async () => {
   const on = await server(undefined, { restsFor: 100 }), session = await begun(on), inSeconds = (seconds: number): string => `${new Date(Date.now() + seconds * 1000).toISOString().slice(0, 19)}Z`
   done(await on.send(one, does(session, 'let in', { who: 'everybody', may: 'change', from: inSeconds(1_000), until: inSeconds(2_000) })))
-  refused(await on.send(two, look(session)), 'This session opens at')
+  refused(await on.send(two, look(session)), 'It opens at')
   await on.pass(3)
   on.later(500)
   await on.sessions.sweep()
-  refused(await on.send(two, look(session)), 'This session opens at')
+  refused(await on.send(two, look(session)), 'It opens at')
   on.later(600)
   done(await on.send(two, take(session)))
   done(await on.send(two, { do: 'look', session, from: '/desk' }))
@@ -207,7 +213,7 @@ test('an open session does not go over to what somebody kept for themselves else
   const on = await server(), first = await begun(on), second = await begun(on), keep = (session: string, name: string, more = {}) => ({ do: 'request', session, from: '/desk', component: '/', action: 'keep', with: { as: `agent/one/${name}`, means: 'Mine.', ...more } })
   const goes = (of: string, more = {}) => ({ do: 'request', session: second, from: '/desk', component: '/', action: 'set', with: { of }, ...more })
   for (const session of [first, second]) done(await on.send(one, take(session)))
-  done(await on.send(one, keep(first, 'mine'))); done(await on.send(one, keep(first, 'ours', { for: 'all' }))); done(await on.send(one, keep(second, 'here')))
+  done(await on.send(one, keep(first, 'mine'))); done(await on.send(one, keep(first, 'ours'))); await opened(on, 'agent/one/ours', 'everybody'); done(await on.send(one, keep(second, 'here')))
   for (const more of [{}, { tried: true }]) {
     const not = await on.send(one, goes('agent/one/mine', more))
     refused(not, '"mine" is not kept for everybody, and everybody with the address comes into this session.')
@@ -223,7 +229,7 @@ test('an open session does not go over to what somebody kept for themselves else
 test('a session of what one kept for oneself is born closed; of what one kept for all, open', async () => {
   const on = await server(), first = await begun(on), keep = (name: string, more = {}) => ({ do: 'request', session: first, from: '/desk', component: '/', action: 'keep', with: { as: `agent/one/${name}`, means: 'Mine.', ...more } })
   done(await on.send(one, take(first)))
-  done(await on.send(one, keep('mine'))); done(await on.send(one, keep('ours', { for: 'all' })))
+  done(await on.send(one, keep('mine'))); done(await on.send(one, keep('ours'))); await opened(on, 'agent/one/ours', 'everybody')
   const mine = await begun(on, one, 'agent/one/mine'), ours = await begun(on, one, 'agent/one/ours')
   refused(await on.send(two, look(mine)), 'This session is not open to everybody')
   done(await on.send(two, look(ours)))
@@ -257,7 +263,7 @@ const withLamps = async (on: Running) => {
   const goes = (of: string, more = {}, at = session) => ({ do: 'request', session: at, from, component: '/', action: 'set', with: { of }, ...more })
   for (const at of [first, session]) done(await on.send(one, take(at)))
   done(await on.send(one, { do: 'request', session: first, from, component: '/lamp', action: 'set', with: { parameters: { bright: 77 } } }))
-  done(await on.send(one, keeps('/lamp', 'lamp'))); done(await on.send(one, keeps('/lamp', 'for two', { for: ['two'] }))); done(await on.send(one, keeps('/', 'plan')))
+  done(await on.send(one, keeps('/lamp', 'lamp'))); done(await on.send(one, keeps('/lamp', 'for two'))); await opened(on, 'agent/one/for two', two); done(await on.send(one, keeps('/', 'plan')))
   return { first, session, keeps, takesIn, goes }
 }
 /** The desk of the room is for persons: here is a room that an AI may lead. */
@@ -333,48 +339,110 @@ test('whoever opens a session is told what is in it that was kept for fewer, als
   // What is in it is no more kept from anybody: it goes in again.
   done(await on.send(one, takesIn('third', 'agent/one/lamp')))
 })
-test('what is kept for all is of nothing that is not for them: others start it, and whoever keeps it is told what they see', async () => {
-  const on = await server(), { first, keeps, takesIn } = await withLamps(on), mine = await begun(on, one, 'agent/one/plan')
+test('what one kept is opened to everybody: others start it, and what lies in it goes with it; taken back it is theirs no more, and what runs goes on', async () => {
+  const on = await server(), { keeps, takesIn } = await withLamps(on), mine = await begun(on, one, 'agent/one/plan'), name = 'agent/one/plan'
   done(await on.send(one, take(mine))); done(await on.send(one, takesIn('mine', 'agent/one/lamp', {}, mine)))
-  // Only a person does it, and hears before it is done what others would see.
-  done(await on.send(one, { do: 'request', session: mine, from: '/desk', component: '/desk', action: 'set', with: { role: { for: ['person', 'ai'] } } })); done(await on.send(ada, take(mine)))
-  for (const whom of ['all', ['two']]) refused(await on.send(ada, keeps('/', 'by ada', { for: whom }, mine)), 'An AI opens nothing to others')
-  expect(done(await on.send(one, { ...keeps('/', 'plan', { for: 'all', 'begun from': 1 }, mine), tried: true })).told).toContain('agent/one/plan, agent/one/lamp, too, which was kept for fewer')
-  expect(on.definitions.find('agent/one/plan')).toBe('agent/one/plan#1')
-  const kept = done(await on.send(one, keeps('/', 'plan', { for: 'all', 'begun from': 1 }, mine)))
-  expect(kept.told).toContain('Whoever it is for sees what is in it of agent/one/plan, agent/one/lamp, too, which was kept for fewer.')
-  expect(await on.definitions.read('agent/one/plan#2')).toMatchObject({ of: 'try/room#1', for: 'all', contains: { mine: { of: 'try/lamp#1', parameters: { bright: 77 } } } })
-  const theirs = await begun(on, two, 'agent/one/plan')
-  done(await on.send(three, take(theirs)))
+  done(await on.send(one, keeps('/', 'plan', { 'begun from': 1 }, mine)))
+  expect(await on.send(two, { do: 'start', scenario: name })).toMatchObject({ done: false, because: 'name' })
+  expect(await on.send(two, { do: 'look', name, rights: true })).toMatchObject({ done: false, because: 'name' })
+  const before = await begun(on, one, name), opens = ofKept(name, 'let in', { who: 'everybody', may: 'use' })
+  // Tried first: told what goes along, and nothing is written.
+  expect(done(await on.send(one, { ...opens, tried: true }))).toMatchObject({ tells: { shows: ['agent/one/lamp'] } })
+  expect(on.rights.of(name)).toBeUndefined()
+  expect(done(await on.send(one, opens)).told).toContain('With it they get "lamp", which lies in it.')
+  const theirs = await begun(on, two, name)
+  done(await on.send(two, take(theirs))); done(await on.send(three, take(theirs)))
   expect(done(await on.send(three, { do: 'look', session: theirs, from: '/desk', component: '/mine' })).seen).toMatchObject({ parameters: { bright: 77 } })
-  // Kept for oneself it is of what it was made of, as ever.
-  done(await on.send(one, keeps('/', 'again', {}, mine)))
-  expect(await on.definitions.read('agent/one/again#1')).toMatchObject({ of: 'agent/one/plan#1' })
-  done(await on.send(one, look(first)))
+  // What lies in it is read by its number, and is not theirs by its name.
+  done(await on.send(two, { do: 'look at definitions', name: 'agent/one/lamp#1' }))
+  expect(await on.send(two, { do: 'look at definitions', name: 'agent/one/lamp' })).toMatchObject({ done: false, because: 'name' })
+  // To use it is not to change it.
+  refused(await on.send(two, { do: 'request', session: theirs, from: '/desk', component: '/', action: 'keep', with: { as: name, means: 'Theirs.', 'begun from': 2 } }), 'is for you to use, and not to change')
+  // A session that was begun before stays as it was.
+  refused(await on.send(two, look(before)), 'This session is not open to everybody')
+  done(await on.send(one, ofKept(name, 'let out', { who: 'everybody' })))
+  expect(await on.send(two, { do: 'start', scenario: name })).toMatchObject({ done: false, because: 'name' })
+  expect(await on.send(two, { do: 'look at definitions', name: 'agent/one/lamp#1' })).toMatchObject({ done: false, because: 'name' })
+  done(await on.send(three, { do: 'look', session: theirs, from: '/desk', component: '/mine' }))
 })
-test('nobody keeps for others what another person keeps for fewer, also not by way of something of their own', async () => {
+test('one who came by a link uses it, also in its later numbers and after the server began again; one let in to change keeps under its name', async () => {
+  const on = await server(), { keeps } = await withLamps(on), name = 'agent/one/plan'
+  await opened(on, name, two)
+  expect(await on.send(three, { do: 'start', scenario: name })).toMatchObject({ done: false, because: 'name' })
+  const list = async (who: Proven) => (done(await on.send(who, { do: 'look', all: 'mine' })).seen as readonly Named<Data>[]).filter(each => String(each.name).startsWith('agent/'))
+  expect(await list(two)).toMatchObject([{ name: 'agent/one/for two#1', may: 'use', whose: { person: 'one' } }, { name: 'agent/one/plan#1', may: 'use' }])
+  expect(await list(one)).toMatchObject([{ name: 'agent/one/for two#1', 'open to': 'some' }, { name: 'agent/one/lamp#1' }, { name: 'agent/one/plan#1', 'open to': 'some' }])
+  done(await on.send(one, keeps('/', 'plan', { 'begun from': 1 })))
+  const theirs = await begun(on, two, name)
+  // It is for some: so the session is for whoever started it.
+  refused(await on.send(three, look(theirs)), 'This session is not open to everybody')
+  done(await on.send(two, take(theirs)))
+  const keep = (more: object) => ({ do: 'request', session: theirs, from: '/desk', component: '/', action: 'keep', with: { as: name, means: 'Changed by two.', ...more } })
+  refused(await on.send(two, keep({ 'begun from': 2 })), 'not to change')
+  expect(await on.send(two, { do: 'request', name, action: 'take out' })).toMatchObject({ done: false, because: 'name' })
+  done(await on.send(one, ofKept(name, 'let in', { who: 'person two', may: 'change' })))
+  done(await on.send(two, keep({ 'begun from': 2 })))
+  expect(on.definitions.find(name)).toBe(`${name}#3`)
+  // Whoever keeps it stays in charge of it, and nobody else says who may.
+  refused(await on.send(two, ofKept(name, 'let in', { who: 'everybody', may: 'use' })), 'in charge of it')
+  refused(await on.send(one, ofKept(name, 'let out', { who: 'person one' })), 'they stay in charge of it')
+  await on.close()
+  const again = await server(on.folder)
+  done(await again.send(two, { do: 'start', scenario: name }))
+  expect(await again.send(three, { do: 'start', scenario: name })).toMatchObject({ done: false, because: 'name' })
+})
+test('nobody opens what another person keeps for fewer, also not by keeping it under a name that is open', async () => {
   const on = await server(), { keeps, takesIn } = await withLamps(on), theirs = await begun(on, two)
   done(await on.send(two, take(theirs)))
-  done(await on.send(two, { do: 'request', session: theirs, from: '/desk', component: '/lamp', action: 'keep', with: { as: 'agent/two/lamp', means: 'For one.', for: ['one'] } }))
+  done(await on.send(two, { do: 'request', session: theirs, from: '/desk', component: '/lamp', action: 'keep', with: { as: 'agent/two/lamp', means: 'For one.' } }))
+  await opened(on, 'agent/two/lamp', one, 'use', two)
   const mine = await begun(on, one, 'agent/one/plan')
   done(await on.send(one, take(mine))); done(await on.send(one, takesIn('theirs', 'agent/two/lamp', {}, mine)))
-  const not = await on.send(one, keeps('/', 'shown', { for: 'all' }, mine))
-  refused(not, 'It has agent/two/lamp in it, which two keeps, and not for all whom this is for')
-  expect(not).toMatchObject({ instead: 'two can keep it for them too: take that in, in its place. Or take agent/two/lamp out first.' })
-  done(await on.send(one, keeps('/theirs', 'by way of', {}, mine))); done(await on.send(one, takesIn('by way', 'agent/one/by way of', {}, mine)))
-  done(await on.send(one, { do: 'request', session: mine, from: '/desk', component: '/theirs', action: 'take out' }))
-  refused(await on.send(one, keeps('/', 'shown', { for: ['three'] }, mine)), 'agent/two/lamp')
-  // For oneself, and for whoever keeps it, it goes.
-  done(await on.send(one, keeps('/', 'my own', {}, mine))); done(await on.send(one, keeps('/', 'for them', { for: ['two'] }, mine)))
+  done(await on.send(one, keeps('/', 'shown', {}, mine)))
+  const not = await on.send(one, ofKept('agent/one/shown', 'let in', { who: 'everybody', may: 'use' }))
+  refused(not, 'It has "lamp" in it, which')
+  expect(on.rights.of('agent/one/shown')).toBeUndefined()
+  await opened(on, 'agent/one/plan', 'everybody')
+  refused(await on.send(one, keeps('/', 'plan', { 'begun from': 1 }, mine)), 'It has "lamp" in it, which')
+  expect(on.definitions.find('agent/one/plan')).toBe('agent/one/plan#1')
+  // Once two opens it, it goes.
+  await opened(on, 'agent/two/lamp', 'everybody', 'use', two)
+  expect(done(await on.send(one, keeps('/', 'plan', { 'begun from': 1 }, mine))).told).toContain('It is open to others: they have this one now')
 })
-test('a scenario for all in which something is kept for one starts a session that only whoever starts it comes into', async () => {
-  const on = await server()
-  await withLamps(on)
-  const { kept } = (await on.definitions.read('agent/one/plan#1'))!
-  await on.definitions.write({ form: 'definition/1', name: 'agent/one/older', kept: kept!, means: 'Written before this was looked at.', of: 'try/room', for: 'all', contains: { mine: { of: 'agent/one/lamp#1' } } })
-  const session = await begun(on, one, 'agent/one/older')
-  refused(await on.send(two, look(session)), 'This session is not open to everybody')
-  expect((await on.send(two, { do: 'start', scenario: 'agent/one/older' })).done).toBe(false)
+test('an AI keeps under no name that is open to others; its person is told that they have it', async () => {
+  const on = await server(undefined, {}, forBoth), { keeps } = await withLamps(on), session = await begun(on, one, 'try/bridge')
+  done(await on.send(ada, take(session)))
+  done(await on.send(ada, keeps('/', 'by ada', {}, session)))
+  await opened(on, 'agent/one/by ada', 'everybody')
+  for (const more of [{}, { tried: true }]) refused(await on.send(ada, { ...keeps('/', 'by ada', { 'begun from': 1 }, session), ...more }), 'An AI shows nothing to others')
+  done(await on.send(one, take(session)))
+  expect(done(await on.send(one, keeps('/', 'by ada', { 'begun from': 1 }, session))).told).toContain('It is open to others')
+})
+test('the search names what somebody who signed in opened to everybody, and whose it is; of anybody else it is there by its address alone', async () => {
+  const on = await server(), kari: Proven = { name: 'kari', sort: 'person', called: 'Kari', signed: 'a service' }, finds = async (who: Proven) => (done(await on.send(who, { do: 'look at definitions', word: 'harbour' })).seen as readonly Named<Data>[]).map(({ name, by }) => [name, by])
+  for (const who of [one, kari]) {
+    const session = await begun(on, who)
+    done(await on.send(who, take(session)))
+    done(await on.send(who, { do: 'request', session, from: '/desk', component: '/', action: 'keep', with: { as: `agent/${who.name}/harbour`, means: 'A harbour.' } }))
+  }
+  expect(await finds(two)).toEqual([])
+  expect(done(await on.send(one, ofKept('agent/one/harbour', 'let in', { who: 'everybody', may: 'use' }))).told).toContain('The search does not name it')
+  expect(done(await on.send(kari, ofKept('agent/kari/harbour', 'let in', { who: 'everybody', may: 'use' }))).told).toContain('The search names it.')
+  expect(await finds(two)).toEqual([['agent/kari/harbour#1', 'Kari']])
+  done(await on.send(two, { do: 'start', scenario: 'agent/one/harbour' }))
+  expect(await finds(one)).toEqual([['agent/kari/harbour#1', 'Kari'], ['agent/one/harbour#1', undefined]])
+})
+test('what is taken away is there for nobody, and comes back with those who had it; kept anew under the name it is for nobody else', async () => {
+  const on = await server(), { keeps } = await withLamps(on), name = 'agent/one/plan', starts = () => on.send(two, { do: 'start', scenario: name })
+  await opened(on, name, two)
+  done(await on.send(one, { do: 'request', name, action: 'take out' }))
+  expect((await starts()).done).toBe(false)
+  await on.sessions.sweep()
+  done(await on.send(one, { do: 'request', name, action: 'bring back' }))
+  done(await starts())
+  done(await on.send(one, { do: 'request', name, action: 'take out' }))
+  done(await on.send(one, keeps('/', 'plan')))
+  expect((await starts()).done).toBe(false)
 })
 test('no AI ends a session, and its person ends one it started; the name people give is told to whoever is in charge', async () => {
   const on = await server(), session = await begun(on, ada)
@@ -384,4 +452,77 @@ test('no AI ends a session, and its person ends one it started; the name people 
   expect((await rightsIn(on, session)).seen).toContainEqual(expect.objectContaining({ name: 'person three', may: 'in charge', called: 'Kari' }))
   expect((await on.send(one, does(session, 'let in', { who: 'person nobody', may: 'use' }))).done).toBe(false)
   done(await on.send(three, does(session, 'end')))
+})
+
+/** A session in which somebody has a role, and something kept from it. */
+const inRole = async (on: Running, who = one, scenario = 'try/room'): Promise<string> => { const session = await begun(on, who, scenario); done(await on.send(who, take(session))); return session }
+const keep = (session: string, as: string, component = '/', more: Named<Data> = {}): Named<Data> => ({ do: 'request', session, from: '/desk', component, action: 'keep', with: { as, means: 'M.', ...more } })
+const takeIn = (session: string, name: string, of: string): Named<Data> => ({ do: 'request', session, from: '/desk', component: '/', action: 'take in', with: { name, of } })
+const read = (name: string): Named<Data> => ({ do: 'look at definitions', name }), starts = (scenario: string): Named<Data> => ({ do: 'start', scenario })
+const PLAN = 'agent/one/plan', LAMP = 'agent/two/lamp'
+
+test('whoever was let in goes by themselves, and shuts nothing behind them; the last in charge stays, and so does whoever keeps it', async () => {
+  const on = await server(), session = await inRole(on)
+  done(await on.send(one, keep(session, PLAN)))
+  await opened(on, PLAN, two); await opened(on, PLAN, 'everybody')
+  expect(done(await on.send(two, { do: 'look', all: 'mine' })).seen).toMatchObject([{ name: `${PLAN}#1` }])
+  expect(done(await on.send(two, ofKept(PLAN, 'let out', { who: 'person two' }))).told).toBe('What was given to you alone is gone. Everybody with the address can use it, and so can you.')
+  expect(done(await on.send(two, { do: 'look', all: 'mine' })).seen).toEqual([])
+  expect(await on.send(two, ofKept(PLAN, 'let out', { who: 'person two' }))).toMatchObject({ done: false, because: 'name' })
+  refused(await on.send(two, ofKept(PLAN, 'let out', { who: 'everybody' })), 'Who can use it is said by a person who is in charge of it.')
+  // One who was in charge too goes, and everybody still uses it.
+  await opened(on, PLAN, two); done(await on.send(one, ofKept(PLAN, 'let in', { who: 'person two', may: 'in charge' })))
+  expect(done(await on.send(two, ofKept(PLAN, 'let out', { who: 'person two' }))).tells).toMatchObject({ 'links closed': 0 })
+  done(await on.send(three, starts(PLAN)))
+  refused(await on.send(one, ofKept(PLAN, 'let out', { who: 'person one' })), 'they stay in charge of it')
+  refused(await on.send(one, does(session, 'let out', { who: 'person one' })), 'Somebody has to be in charge')
+})
+test('what comes back from the bin, or is kept again from it, opens nothing that another person keeps for fewer', async () => {
+  const on = await server(), theirs = await inRole(on, two)
+  done(await on.send(two, keep(theirs, LAMP, '/lamp'))); await opened(on, LAMP, one, 'use', two)
+  done(await on.send(one, keep(await inRole(on), PLAN)))
+  const with2 = await inRole(on, one, PLAN)
+  done(await on.send(one, takeIn(with2, 'theirs', LAMP))); done(await on.send(one, keep(with2, PLAN, '/', { 'begun from': 1 })))
+  const from2 = await inRole(on, one, PLAN)
+  done(await on.send(one, ofKept(`${PLAN}#2`, 'take out'))); await opened(on, PLAN, 'everybody')
+  refused(await on.send(one, ofKept(`${PLAN}#2`, 'bring back')), 'It has "lamp" in it, which somebody else keeps')
+  refused(await on.send(one, keep(from2, PLAN, '/', { 'begun from': 1 })), 'It has "lamp" in it, which somebody else keeps')
+  expect(await on.send(three, read(`${LAMP}#1`))).toMatchObject({ done: false, because: 'name' })
+  // With none of it there nobody can say who may: it comes back for whoever keeps it alone.
+  done(await on.send(one, ofKept(PLAN, 'take out')))
+  expect(done(await on.send(one, ofKept(PLAN, 'bring back'))).told).toContain('It is open to nobody else now')
+  expect(await on.send(three, starts(PLAN))).toMatchObject({ done: false, because: 'name' })
+  done(await on.send(one, starts(PLAN)))
+})
+test('a keep that is refused takes nobody\'s right to what lies in the bin', async () => {
+  const on = await server(), session = await inRole(on)
+  done(await on.send(one, keep(session, PLAN))); await opened(on, PLAN, 'everybody'); done(await on.send(one, ofKept(PLAN, 'take out')))
+  expect((await on.send(three, keep(await inRole(on, three), PLAN))).done).toBe(false)
+  expect((await on.send(one, keep(session, PLAN, '/', { 'begun from': 9 }))).done).toBe(false)
+  done(await on.send(one, { ...keep(session, PLAN, '/', { 'begun from': 1 }), tried: true }))
+  done(await on.send(one, ofKept(PLAN, 'bring back'))); done(await on.send(two, starts(PLAN)))
+})
+test('what lies in the bin nobody else uses by its number either, and what is theirs they still see whole', async () => {
+  const on = await server(), session = await inRole(on)
+  done(await on.send(one, keep(session, 'agent/one/lamp', '/lamp'))); await opened(on, 'agent/one/lamp', two)
+  const own = await inRole(on, two); done(await on.send(two, does(own, 'let out', { who: 'everybody' })))
+  done(await on.send(two, takeIn(own, 'x', 'agent/one/lamp'))); done(await on.send(two, keep(own, 'agent/two/mine')))
+  const other = await inRole(on, three)
+  done(await on.send(one, ofKept('agent/one/lamp', 'take out')))
+  expect((await on.send(two, takeIn(own, 'y', 'agent/one/lamp#1'))).done).toBe(false)
+  expect((await on.send(three, takeIn(other, 'y', 'agent/one/lamp#1'))).done).toBe(false)
+  // What was made with it goes on, and is read with all that lies in it.
+  done(await on.send(two, read('agent/one/lamp#1'))); done(await on.send(two, starts('agent/two/mine')))
+  expect(await on.send(three, read('agent/one/lamp#1'))).toMatchObject({ done: false, because: 'name' })
+})
+test('a link that is none tells nobody that there is something of that name; a name taken back is gone from the search', async () => {
+  const on = await server(), kari: Proven = { name: 'kari', sort: 'person', called: 'Kari', signed: 'yes' }, session = await inRole(on, kari), name = 'agent/kari/harbour'
+  done(await on.send(kari, keep(session, name)))
+  const why = async (who: Proven, of: string) => { const answer = await on.send(who, ofKept(of, 'go in', { link: 'aaaa-bbbb' })); return answer.done ? '' : answer.why.replace(of, '…') }
+  for (const who of [two, its]) expect(await why(who, name)).toBe(await why(who, 'agent/kari/nothing'))
+  await opened(on, name, 'everybody', 'use', kari)
+  const by = async () => (done(await on.send(two, { do: 'look at definitions', word: 'harbour' })).seen as readonly { readonly by?: string }[]).map(({ by }) => by)
+  expect(await by()).toEqual(['Kari'])
+  done(await on.send({ ...kari, called: '' }, { do: 'look' }))
+  expect(await by()).toEqual(['somebody who gave no name'])
 })

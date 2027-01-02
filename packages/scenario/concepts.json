@@ -735,7 +735,7 @@
   {
    "id": 70,
    "word": "session",
-   "text": "Keep writes under one of two names. Under the name of the session, what is kept is seen in that session only and gone when the session ends; under the name of the agent, it is seen, requested and taken in by that agent and by those the definition says it is for, named agents or all, and taken away by that agent only. Whoever may come into a session sees every definition the session is made of, also one that is not for them. No request writes under the name of another agent."
+   "text": "Keep writes under one of two names. Under the name of the session, what is kept is seen in that session only and gone when the session ends; under the name of the agent, it is that agent's own, and others have it only as far as whoever is in charge of it lets them in: to use it, which is to start it, look at it and take it in; to change it, which is to keep under its name too; or to be in charge of it. That holds for every number of it. What a definition holds goes with it, so nobody opens one in which something lies that another keeps for fewer. Whoever may come into a session sees every definition the session is made of."
   },
   {
    "id": 71,
@@ -825,7 +825,7 @@
   {
    "id": 88,
    "word": "agent",
-   "text": "An agent takes away what is its own: a definition under its own name, or, for a person, a session they are in charge of. It goes into the bin, from where it is brought back for as long as whoever runs the server says, and nobody else finds it there. What is of it goes on. An AI takes away a session it started itself, while the person it comes for is in charge of it and nobody else has a role in it."
+   "text": "An agent takes away what it is in charge of: a definition under its own name, or one that it was put in charge of, or, for a person, a session they are in charge of. It goes into the bin, from where it is brought back for as long as whoever runs the server says, and nobody else finds it there. What is of it goes on. An AI takes away a session it started itself, while the person it comes for is in charge of it and nobody else has a role in it."
   },
   {
    "id": 89,
@@ -960,7 +960,7 @@
   {
    "id": 115,
    "word": "session",
-   "text": "Whoever starts a session is in charge of it. A session of a scenario for all begins open to everybody who has its name, and a session in which something is kept for fewer begins with whoever started it alone. Somebody is always in charge."
+   "text": "Whoever starts a session is in charge of it. A session of a scenario that everybody may use then begins open to everybody who has its name, and any other begins with whoever started it alone; what is changed later about the scenario changes nothing about its sessions. Somebody is always in charge."
   },
   {
    "id": 116,
@@ -987,7 +987,6 @@
     "means",
     "of",
     "kept",
-    "for",
     "properties",
     "parameters",
     "variables",
@@ -1218,7 +1217,6 @@
     "as",
     "means",
     "written",
-    "for",
     "begun from"
    ]
   },

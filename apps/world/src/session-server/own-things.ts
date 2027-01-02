@@ -12,9 +12,11 @@
 // A session in the bin is there for nobody: whoever is in charge of it is told where it lies, and everybody else that there is none. What was kept lies
 // in the bin where the store holds what was taken away: a session that runs with it, and what others made of it, go on with it for as long as they are.
 
-import { type Answer, type BinAction, type Data, type Has, type HasRole, type Listed, type ListedBin, type ListedOwn, type Whose, type NameMessage, type Named, type Proven, type Refused, type Session, inText, mayComeIn, no, readDefinitionName } from '@leitbild/scenario'
+import { type Answer, type BinAction, type Data, type Has, type HasRole, type Listed, type ListedBin, type ListedOwn, type Whose, type NameMessage, type Named, type Proven, type Refused, type Session, inText, mayComeIn, no, othersIn, readDefinitionName } from '@leitbild/scenario'
 import { type DefinitionsHeld, ifReadable } from '../scenarios/store.ts'
 import type { ServerLimits } from './limits.ts'
+import { inQuotes } from './rights.ts'
+import { type KeptRights, plain } from './kept-rights.ts'
 import type { InBin, RightsHeld } from './rights-on-disk.ts'
 import type { Known } from './sessions.ts'
 
@@ -27,7 +29,6 @@ export const howLong = (seconds: number): string => {
 }
 /** The name of a session on the server, among the names of all that lies there. */
 export const nameOfSession = ({ name }: { readonly name: string }): string => `session/${name}`
-const plain = (full: string): string => readDefinitionName(full)!.name
 const byName = (a: { readonly name: string }, b: { readonly name: string }): number => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
 /** Who laid a session in the bin that is not theirs: it is not said which of those who look after the server. */
 export const ADMINISTRATOR = 'administrator'
@@ -36,6 +37,7 @@ const CANNOT = 'It cannot be read by this release of the server.'
 type OwnGiven = {
   readonly definitions: DefinitionsHeld
   readonly rights: RightsHeld
+  readonly kept: KeptRights
   readonly limits: ServerLimits
   readonly today: () => number
   readonly tell: (words: string) => void
@@ -94,18 +96,25 @@ export const ownThings = (given: OwnGiven) => {
       const others = new Set((await given.insideNow(one)).map(({ person }) => person).filter(person => person !== personOf(who))).size
       return { ...its, bytes, last: inText(runs ? today() : at), others, ...(goes === undefined ? {} : { 'bin at': goes }) }
     }
-    const kept = grouped(definitions.names(`agent/${personOf(who)}`, true))
+    const me = personOf(who), all = grouped([...definitions.names(`agent/${me}`, true), ...given.kept.openTo(me, true).flatMap(name => definitions.names(name, true).filter(full => plain(full) === name))])
+    /** What others may with it, of one's own; and of somebody else's, whose it is and what one may with it oneself. */
+    const shared = (name: string): Partial<ListedOwn> => {
+      const keeper = name.split('/')[1]!, lines = given.kept.rightsOf(name)
+      if (keeper === me) { const to = othersIn(lines, me, { time: today(), of: '' }); return to.length === 0 ? {} : { 'open to': given.kept.mayUse(name, undefined) !== undefined ? 'everybody' : 'some' } }
+      const called = lines.find(({ who }) => who === `person ${keeper}`)?.called, may = given.kept.mayUse(name, me)
+      return { whose: { person: keeper, ...(called === undefined ? {} : { called }) }, ...(may === undefined ? {} : { may }) }
+    }
     return cut([
       ...sessions.map(([one, its]) => ({ name: one.name, tells: () => ofSession(one, its) })),
-      ...[...kept.values()].map(inNumbers).map(fulls => ({ name: fulls.at(-1)!, tells: async (): Promise<ListedOwn> => { const { bytes, at } = await definitions.sizeOf(fulls); return { name: fulls.at(-1)!, means: await meansOf(fulls), bytes, last: inText(at) } } })),
+      ...[...all].map(([name, its]) => [name, inNumbers(its)] as const).map(([name, fulls]) => ({ name: fulls.at(-1)!, tells: async (): Promise<ListedOwn> => { const { bytes, at } = await definitions.sizeOf(fulls); return { name: fulls.at(-1)!, means: await meansOf(fulls), bytes, last: inText(at), ...shared(name) } } })),
     ], after)
   }
 
   /** Whose it is to take away and to bring back: a person who is in charge of it, and an AI that started it for them, as long as they are. */
   const isTheirs = (one: Known, who: Proven): boolean => given.hasIn(one, personOf(who)).word === 'in charge' && (who.sort !== 'ai' || one.starter === written(who))
   /** What the agent kept and took away, and what it takes. Where its time is over it may be held still, for a session or for something made of it: it does not lie in the bin any more. */
-  const keptInBin = async (under: string): Promise<readonly { readonly full: string; readonly bytes: number; readonly at: number }[]> =>
-    (await Promise.all(definitions.inBin(under).map(async full => ({ full, ...await definitions.sizeOf([full]) })))).filter(({ at }) => today() - at < limits.binsFor * 1000)
+  const keptInBin = async (under: string, isFor: (full: string) => boolean = () => true): Promise<readonly { readonly full: string; readonly bytes: number; readonly at: number }[]> =>
+    (await Promise.all(definitions.inBin(under).filter(isFor).map(async full => ({ full, ...await definitions.sizeOf([full]) })))).filter(({ at }) => today() - at < limits.binsFor * 1000)
   const sessionInBin = async (one: Known, its: InBin): Promise<ListedBin> => {
     const goes = inTime(Date.parse(its.at), limits.binsFor)
     return { name: `session/${one.name}`, scenario: one.scenario, bytes: (await sizeOf(one)).bytes, since: its.at, ...(its.by === undefined ? {} : { by: its.by }), ...(goes === undefined ? {} : { 'gone at': goes }) }
@@ -121,7 +130,7 @@ export const ownThings = (given: OwnGiven) => {
     const sessions = [...known.values()].flatMap(one => { const its = rights.binOf(nameOfSession(one)); return its !== undefined && isTheirs(one, who) ? [[one, its] as const] : [] })
     return cut([
       ...sessions.map(([one, its]) => ({ name: `session/${one.name}`, tells: () => sessionInBin(one, its) })),
-      ...listedInBin(await keptInBin(`agent/${personOf(who)}`)).map(({ name, all, its }) => ({ name, tells: async (): Promise<ListedBin> => ({ ...its(), means: await meansOf(inNumbers(all)) }) })),
+      ...listedInBin(await keptInBin('agent', full => given.kept.mayUse(full, personOf(who)) === 'in charge')).map(({ name, all, its }) => ({ name, tells: async (): Promise<ListedBin> => ({ ...its(), means: await meansOf(inNumbers(all)) }) })),
     ], after)
   }
   /** All that lies on the server, for whoever looks after it. What a thing means, who has which role and what was said in it is not told. */
@@ -149,19 +158,24 @@ export const ownThings = (given: OwnGiven) => {
   const isAsked = (asked: string) => (full: string): boolean => (asked.includes('#') ? full === asked : plain(full) === asked)
 
   const ofKept = async (who: Proven, { name, action, tried }: NameMessage<BinAction>): Promise<Answer> => {
-    const mine = `agent/${personOf(who)}`, isMine = name.startsWith(`${mine}/`), may = isMine || who.administers !== undefined
-    if (action === 'bring back') {
-      const all = may ? inNumbers((await keptInBin(name.split('/').slice(0, 2).join('/'))).map(({ full }) => full).filter(isAsked(name))) : []
+    const isMine = given.kept.mayUse(name, personOf(who)) === 'in charge', may = isMine || who.administers !== undefined
+    if (action === 'bring back') return given.kept.inTurn(plain(name), async () => {
+      const all = may ? inNumbers((await keptInBin(name.split('/').slice(0, 2).join('/'), isAsked(name))).map(({ full }) => full)) : []
       if (all.length === 0) return noneThere(name)
-      if (tried !== true) await definitions.bringBack(all)
+      // Others have the name: what comes back goes to them too, and what lies in it. Where whoever looks after the server brings it back, it is for whoever keeps it to give.
+      const shows = await given.kept.comesBack(plain(name), all, isMine ? personOf(who) : name.split('/')[1]!)
+      const closes = 'done' in shows, stood = definitions.names(plain(name), true).some(full => plain(full) === plain(name))
+      // While a number of it stands, whoever is in charge can take it back from the others first. With none there, it comes back closed.
+      if (closes && stood) return shows
+      if (tried !== true) { if (closes) await rights.drop(plain(name)); await definitions.bringBack(all) }
       const newest = [...definitions.names(plain(name), true), ...all].filter(full => plain(full) === plain(name)), stands = inNumbers(newest).at(-1)!
-      return { done: true, told: `${plain(name)} is back.${all.includes(stands) ? '' : ` ${stands} was kept under this name since, and stays the newest. What came back is ${all.at(-1)!}.`}` }
-    }
+      return { done: true, told: `${plain(name)} is back.${all.includes(stands) ? '' : ` ${stands} was kept under this name since, and stays the newest. What came back is ${all.at(-1)!}.`}${closes ? ` It is open to nobody else now: ${shows.why}` : shows.length === 0 ? '' : ` Those who can use it see ${shows.map(inQuotes).join(', ')} in it too.`}` }
+    })
     const all = may ? definitions.names(plain(name), true).filter(isAsked(name)) : []
-    if (all.length === 0) return no('name', `There is no definition ${name} under your name.`, 'Look with "all": "mine" to see what you kept.')
+    if (all.length === 0) return no('name', `There is no definition ${name} that is yours to take away.`, 'Look with "all": "mine" to see what you kept.')
     if (tried !== true) for (const full of all) await definitions.takeAway(full)
     if (!isMine && tried !== true) given.tell(`${written(who)}, who looks after this server, laid ${name} in the bin`)
-    return { done: true, told: `${name} lies in the bin ${forSoLong(limits.binsFor)}: "bring back" brings it back${isMine ? '' : ', and whoever kept it can do that too'}. What runs with it, or was made of it, goes on.` }
+    return { done: true, told: `${name} lies in the bin ${forSoLong(limits.binsFor)}: "bring back" brings it back${isMine ? '' : ', and whoever keeps it can do that too'}. What runs with it, or was made of it, goes on.` }
   }
 
   const ofSession = (who: Proven, { name: full, action, tried }: NameMessage<BinAction>): Promise<Answer> => {

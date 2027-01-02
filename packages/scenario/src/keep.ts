@@ -12,19 +12,19 @@ import type { Inside } from './inside.ts'
 import { limitsOf, no } from './limits.ts'
 import { chosen, toldOne } from './lines.ts'
 import type { Keep } from './messages.ts'
-import { inScenario, isIn, isOfItself, nameFrom, plainName, scenarioOf } from './names.ts'
+import { inScenario, isIn, isOfItself, nameFrom, scenarioOf } from './names.ts'
 import { nearIn } from './near.ts'
 import { type Rights, withNames } from './rights.ts'
 import { type Spec, sortOf } from './spec.ts'
 import { realTimeInWords, timeInWords } from './text.ts'
 import { allMarked } from './undone.ts'
-import { type Who, isFor, keptForSome } from './whole.ts'
+import { type Who, mayWith } from './whole.ts'
 
 /** `sent`: as a request can say it. `kept`: with the time engines have computed to. `rests`: with everything only a session writes. */
 type Style = 'sent' | 'kept' | 'rests'
 type Writing = {
   readonly on: Inside; readonly style: Style; readonly root: string
-  /** The numbered definition of each component: of what is kept, the first that is not a session's own (69), and is for all it is kept for. */
+  /** The numbered definition of each component: of what is kept, the first that is not a session's own (69). */
   readonly of: ReadonlyMap<string, string>
   /** The lines of a log that go along. */
   readonly lines?: (log: string) => readonly Line[]
@@ -33,18 +33,11 @@ type Writing = {
 }
 type Base = ReadonlyMap<string, InCopy>
 
-/** Whether a definition is for all of these. */
-const isForThem = (definition: Definition, whom: NonNullable<Keep['for']>): boolean => (whom === 'all' ? isFor(definition, undefined) : whom.every(name => isFor(definition, name)))
-/** `whom`: for whom it is kept beside whoever keeps it. Then it is of nothing that is not for them, or they could not start it: what differs is written out. */
-const writing = async (on: Inside, style: Style, root: string, lines?: Writing['lines'], whom?: Keep['for']): Promise<Writing> => {
+const writing = async (on: Inside, style: Style, root: string, lines?: Writing['lines']): Promise<Writing> => {
   const of = new Map<string, string>()
-  const isNotTheirs = async (name: string): Promise<boolean> => {
-    const whole = whom === undefined || !name.startsWith('agent/') ? 'not looked at' : await on.reader.whole(name)
-    return typeof whole !== 'string' && whole.all[0]!.of !== undefined && whole.all.some(one => !isForThem(one, whom!))
-  }
   for (const here of within(on.copy, root)) {
     let name = here.of
-    while (style === 'kept' && (name.startsWith('session/') || await isNotTheirs(name))) name = (await on.reader.read(name))?.of ?? ''
+    while (style === 'kept' && name.startsWith('session/')) name = (await on.reader.read(name))?.of ?? ''
     of.set(here.name, name)
   }
   return { on, style, root, of, ...(lines ? { lines } : {}) }
@@ -108,7 +101,7 @@ const definitionOf = async (w: Writing, name: string, means: string): Promise<De
   }))
   const role = use.role && Object.fromEntries(Object.entries(use.role).filter(([, x]) => x !== null)) as RoleForm
   return tidy<Definition>({
-    form: 'definition/1', name, means, of, kept: true, for: undefined, properties: undefined, parameters: specs(here.parameters, use.parameters),
+    form: 'definition/1', name, means, of, kept: true, properties: undefined, parameters: specs(here.parameters, use.parameters),
     variables: specs(here.variables, use.variables), role, engine: use.engine, contains: use.contains, at: w.root === '/' ? use.at : undefined,
   })
 }
@@ -127,18 +120,6 @@ export const newerStands = ({ as, 'begun from': begun }: Pick<Keep, 'as' | 'begu
     : `Nothing was kept: a newer one stands under this name, ${not.newest}${since}. Yours began from ${as}#${begun}.`,
   `What is so here stays as it is. Keep it under a new name, or go on from ${not.newest} in its place.`)
 }
-const whomOf = ({ for: whom }: Keep): Keep['for'] => (whom === undefined || whom.length === 0 ? undefined : whom)
-/** The names of what is in a component and was kept for fewer than it is kept for now: they see that too. */
-export const shownNow = async (on: Inside, root: string, sent: Keep): Promise<readonly string[]> => {
-  const whom = whomOf(sent)
-  return whom === undefined ? [] : [...new Set((await keptForSome(on.given.definitions, within(on.copy, root).map(({ of }) => of))).filter(one => !isForThem(one, whom)).map(({ name }) => plainName(name)))]
-}
-/** What another keeps for fewer is shown to nobody else by this: only whoever keeps it opens it. */
-const ofAnother = (names: readonly string[], keeps: string | undefined): Refused | undefined => {
-  const name = names.find(name => name.split('/')[1] !== keeps), whose = name?.split('/')[1]
-  return name === undefined ? undefined : no('role', `It has ${name} in it, which ${whose} keeps, and not for all whom this is for.`,
-    `${whose} can keep it for them too: take that in, in its place. Or take ${name} out first.`)
-}
 /** What the session says, with no limit above what holds: whoever runs the server may have lowered one since it began, and what is kept is to start here. */
 const saysAsHeld = ({ says, limits }: Inside): Inside['says'] => (says.limits === undefined ? says
   : { ...says, limits: Object.fromEntries(Object.entries(says.limits).map(([name, most]) => [name, Math.min(most, limits[name as keyof Limits] ?? most)])) })
@@ -146,22 +127,21 @@ const saysAsHeld = ({ says, limits }: Inside): Inside['says'] => (says.limits ==
 export const kept = async (on: Inside, who: Who, from: { readonly rights: Rights; readonly role: InCopy }, root: string,
   sent: Keep): Promise<Refused | Definition> => {
   const [first, whose] = sent.as.split('/'), own = first === 'session', { rights, role } = from
-  if (own ? whose !== on.name : who.keeps === undefined || whose !== who.keeps)
-    return no('role', `You keep under session/${on.name}/${who.keeps === undefined ? '' : ` or agent/${who.keeps}/`}, and under no other name.`, 'Give it such a name.')
+  const word = own ? undefined : mayWith(sent.as, who.keeps, on.given['may with'])
+  if (own ? whose !== on.name : who.keeps === undefined || word === undefined || word === 'use')
+    return no('role', `You keep under session/${on.name}/${who.keeps === undefined ? '' : ` or agent/${who.keeps}/`}, and under no other name${word === 'use' ? `: ${sent.as} is for you to use, and not to change` : ''}.`, 'Give it such a name.')
   if (own && sent.as.split('/')[2]?.startsWith('time '))
     return no('name', `The session keeps itself under session/${on.name}/time and a number: no agent keeps under such a name.`, 'Give it another name.')
   if (own && isOfItself(sent.as)) return no('name', 'The session keeps what is taken out under such a name: no agent does.', 'Give it another name.')
   if (sent.written !== undefined && root !== '/') return no('data', '"written" is sent with a keep of "/" only.', 'Send it with no "written".')
   const not = await on.given.definitions.notAfter(sent.as, sent['begun from'])
   if (not !== undefined) return newerStands(sent, not)
-  const another = ofAnother(await shownNow(on, root, sent), who.keeps)
-  if (another !== undefined) return another
   const how = root === '/' ? sent.written ?? on.says['keep writes'] ?? 'none' : 'none',
-    w = await writing(on, 'kept', root, log => (rights.sees(log) ? allMarked(on.undone, chosen(on, on.logs.read(log), how)) : []), whomOf(sent))
+    w = await writing(on, 'kept', root, log => (rights.sees(log) ? allMarked(on.undone, chosen(on, on.logs.read(log), how)) : []))
   const lines = chosen(on, on.lines, how).flatMap(line => toldOne(on, line, role, rights.sees)
     ?? []).map(line => { const { by: _by, ...rest } = line; return own ? line : rest })
   const written = tidy<Definition>({
-    ...await definitionOf(w, sent.as, sent.means), for: whomOf(sent),
+    ...await definitionOf(w, sent.as, sent.means),
     session: root === '/' ? { ...await sessionOf(on, w.of.get('/')!, saysAsHeld(on)), ...(own ? { 'last line': on.count } : {}),
       ...(how !== 'none' && on.releases.length > 0 ? { releases: on.releases } : {}) } : undefined, written: lines.length > 0 ? lines : undefined,
   })

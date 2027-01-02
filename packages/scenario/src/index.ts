@@ -12,7 +12,7 @@ export {
   type Seen, type SeenInside, type SessionForm, type Stands, type UnderRelease, type Use, type Visual, type WhenLeft,
   LIMITS, type Limits, type Listed, type ListedBin, type ListedLimit, type ListedOwn, type Whose, checkAnswer, checkDefinition, checkLine, checkSeen, checkUse, inList,
 } from './form.ts'
-export { type Changed, type Has, type HasRole, type LetIn, type May, type Now, type Right, EVERYBODY, MAY, comesIn, goIn, hasNow, inText, isAtLeast, isOpen, isWord, letIn, letOut, mayComeIn, nextChange, nobodyNew, onlyFor, openTo, opensAt, othersIn, whyNotIn } from './may.ts'
+export { type Changed, type Has, type HasRole, type LetIn, type May, type Now, type Right, EVERYBODY, MAY, comesIn, goIn, hasNow, inText, isAtLeast, isOpen, isWord, leave, letIn, letOut, mayComeIn, nextChange, nobodyNew, onlyFor, openTo, opensAt, othersIn, whyNotIn } from './may.ts'
 export { FORM, type GoIn, type Keep, type Leave, type LetOut, type LookAtDefinitionsMessage, type LookMessage, type Message, type RequestMessage, type StartMessage,
   type LimitSaid, type LimitsMessage, type NameMessage, type TakeIn, checkMessage, checkSent } from './messages.ts'
 export { type CarriedOut, type Computed, type Engine, type EngineCode, type EngineRequest, type Later, type Program, type Read, type ReadComponent,
@@ -20,7 +20,7 @@ export { type CarriedOut, type Computed, type Engine, type EngineCode, type Engi
 export { CannotRead, type Definitions, type NotAfter, definitionsInMemory, namesIn, naming } from './definitions.ts'
 export { type LogLines, logLinesInMemory } from './lines.ts'
 export { toldKept } from './told-kept.ts'
-export { definitionOver, isFor, keptForSome, useOver } from './whole.ts'
+export { definitionOver, mayWith, notForThem, useOver } from './whole.ts'
 export { notInTime } from './engines.ts'
 export { HELD_BACK, no } from './limits.ts'
 export { checkEngine, type EngineTried } from './check-engine.ts'

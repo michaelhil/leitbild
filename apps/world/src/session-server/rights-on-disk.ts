@@ -1,6 +1,7 @@
 // Who may come to what, on disk: <data>/rights/session/<name>.json, one file for each session whose rights are not the ordinary ones, or that lies in the
-// bin. The file lies under the full name of what it is for. They lie apart from what the package writes: a running session is written once a minute, and a right holds from the moment it is given.
+// bin; and <data>/rights/agent/<person>/<name>.json for what somebody kept and others may use, in all its numbers together. The file lies under the full name of what it is for. They lie apart from what the package writes: a running session is written once a minute, and a right holds from the moment it is given.
 //
+// What was kept and has no file is for whoever keeps it alone.
 // A session with no file is open to everybody who has its name, and whoever started it is in charge. A release that does not know these files
 // takes every session for such a one: going back to it opens what was closed, brings back what somebody laid in the bin, and deletes for good what
 // rested for more than 7 days, also in the bin and before the time at which it opens.
@@ -32,9 +33,9 @@ const isTime = (x: unknown): boolean => x === undefined || (typeof x === 'string
 /** A right that is not whole would let in too many or too few: then none of the file counts. */
 const isRight = (x: unknown): x is Right => {
   if (typeof x !== 'object' || x === null) return false
-  const { who, may, of, from, until, many, came, closed, by, at, called, ...more } = x as { readonly [name: string]: unknown }
+  const { who, may, of, from, until, many, came, closed, by, at, called, signed, ...more } = x as { readonly [name: string]: unknown }
   return [who, may, by].every(isText) && (isWord(may as string) ? of === undefined : isText(of)) && isText(at) && [from, until, at].every(isTime) && (many === undefined || (Number.isInteger(many) && (many as number) > 0))
-    && (came === undefined || (Array.isArray(came) && came.every(isText))) && [undefined, true].includes(closed as true | undefined) && (called === undefined || isText(called)) && Object.keys(more).length === 0
+    && (came === undefined || (Array.isArray(came) && came.every(isText))) && [closed, signed].every(each => each === undefined || each === true) && (called === undefined || isText(called)) && Object.keys(more).length === 0
 }
 const isBin = (x: unknown): x is InBin => {
   if (typeof x !== 'object' || x === null) return false
@@ -55,7 +56,7 @@ export const rightsOnDisk = async (data: string, tell: (words: string) => void):
     const name = file.replaceAll('\\', '/').slice(0, -'.json'.length)
     if (!file.endsWith('.json') || readDefinitionName(name)?.name !== name) continue
     try { held.set(name, read(await readFile(join(folder, file), 'utf8'))) }
-    catch (failure) { held.set(name, 'unread'); tell(`the rights of ${name} cannot be read, and only whoever started it comes in: ${String(failure)}`) }
+    catch (failure) { held.set(name, 'unread'); tell(`the rights of ${name} cannot be read, and only whoever started or keeps it has it: ${String(failure)}`) }
   }
   const readable = (name: string): Held | undefined => { const its = held.get(name); return its === 'unread' ? undefined : its }
   const drop = async (name: string): Promise<void> => { if (held.delete(name)) await rm(fileOf(name), { force: true }) }

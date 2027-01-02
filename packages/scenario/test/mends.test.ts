@@ -355,8 +355,8 @@ test('6, 69: what an engine computed past a limit is kept, starts again, and goe
   // Beside what the session kept, a definition that is not for the agent is refused, as it is anywhere.
   await port.write({ form: 'definition/1', name: 'agent/two/own', means, kept: true, of: 'road/ambulance' })
   const hidden = { contains: { more: { of: 'agent/two/own' } } }, { was } = await to('take out', '/yard')
-  refused(await tryTo('take in', '/', { ...was, ...hidden }), 'name', 'agent/two/own#1 is not for person one')
-  refused(await tryTo('set', '/', { of, ...hidden }), 'name', 'agent/two/own#1 is not for person one')
+  refused(await tryTo('take in', '/', { ...was, ...hidden }), 'name', 'agent/two/own is not for person one')
+  refused(await tryTo('set', '/', { of, ...hidden }), 'name', 'agent/two/own is not for person one')
 
   // No file that people write passes for one a session wrote.
   const by = (name: string, more: object): unknown => checkDefinition({ form: 'definition/1', name, means, variables: { heat: { is: 12, limits: [0, 10], means } }, ...more }).faults?.map(fault => fault.in)

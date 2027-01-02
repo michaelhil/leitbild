@@ -12,6 +12,7 @@
   import OneSession from './OneSession.svelte'
   import Privacy from './Privacy.svelte'
   import ScenarioList from './ScenarioList.svelte'
+  import YourMenu from './YourMenu.svelte'
   import Wordmark from '../../ui/Wordmark.svelte'
 
   const { messages, conversations, hearsAway, address, views, norway, showsInside, guide, lettingIn, tools, ask, ais, holds, isSignedOut, tellsOthers }: {
@@ -43,6 +44,8 @@
   let called = $state<string>(), away = $state<string>(), who = $state.raw<Me>(), saysOut = $state(untrack(() => isSignedOut))
   /** Where this browser says who it is. A page that holds its proof itself, in a frame of another site, has no account. */
   const me = $derived(showsInside ? `${lettingIn}/me` : undefined), canSignIn = $derived(who?.['signed in'] !== undefined)
+  /** Whoever signs in goes on where they were. */
+  const keepsPlace = (): void => { if (at === 'session' || at === 'scenario' || at === 'list') goesOnLater(holds, location.search) }
   const looksAnew = async (): Promise<void> => { if (me !== undefined) who = await looksAtMe(ask, me) }
   untrack(() => void looksAnew())
   // Before the first look, which is sent as soon as a part of the page is drawn.
@@ -56,11 +59,12 @@
     <nav aria-label="This site"><a href={writeAddress({})} aria-current={at === 'list' ? 'page' : undefined}>Scenarios</a> <a href={writeAddress({ mine: true })} aria-current={at === 'mine' ? 'page' : undefined}>Yours</a> <a href={writeAddress({ guide: true })} aria-current={at === 'guide' ? 'page' : undefined}>Guide</a></nav>
     {#if called !== undefined}<strong title={called}>{called}</strong>{/if}
     {#if away !== undefined}<p role="alert">{away}</p>{/if}
-    {#if canSignIn}<a class="who" href={writeAddress({ account: true })} aria-current={at === 'account' ? 'page' : undefined} onclick={() => { if (at === 'session' || at === 'scenario' || at === 'list') goesOnLater(holds, location.search) }}>{who?.['signed in'] ? who.called || 'Your account' : 'Sign in'}</a>{/if}
+    {#if who?.['signed in']}<YourMenu {messages} called={who.called || 'Your account'} looksAfter={who.administers !== undefined} isHere={at === 'account'} leaves={keepsPlace} />
+    {:else if canSignIn}<a class="who" href={writeAddress({ account: true })} aria-current={at === 'account' ? 'page' : undefined} onclick={keepsPlace}>Sign in</a>{/if}
   </header>
   {#if saysOut}<p class="out" role="status">You were signed out in this browser. What is yours is there again when you sign in. <button type="button" onclick={() => { saysOut = false }}>Close</button></p>{/if}
   {#if session !== undefined}<OneSession {messages} {conversations} {session} wants={address.role} view={address.view ?? views.ordinary} {views} {norway} pictures={showsInside ? norway : undefined} opens={insideIn(address)} opensAsk={address.ask === true} {me} isSignedIn={who?.['signed in'] === true} {holds} named={name => { called = name }} />
-  {:else if scenario !== undefined}<OneScenario {messages} {scenario} view={address.view} named={name => { called = name }} />
+  {:else if scenario !== undefined}<OneScenario {messages} {scenario} isSignedIn={who?.['signed in'] === true} view={address.view} named={name => { called = name }} />
   {:else if at === 'mine'}<AllOfYours {messages} out={showsInside && who !== undefined && who['signed in'] !== true ? `${lettingIn}/out` : undefined} />
   {:else if at === 'limits'}<AllLimits {messages} {lettingIn} {ask} setsThem={who?.administers === 'always'} />
   {:else if at === 'everything'}<AllOfYours {messages} out={undefined} looksAfter={{ endsForGood: who?.administers !== 'for a time' }} />

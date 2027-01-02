@@ -47,7 +47,7 @@ const OF_THE_SERVER: { readonly [L in Exclude<keyof ServerLimits, 'startCounts' 
   givesWay: server('seconds', 'How long nobody has looked at a session before it rests to make room for one that starts. Nothing of it is lost.'),
   keptBytes: server('bytes', 'How much all sessions together have on the disk of what they keep by themselves to be set back to. The oldest of it goes first.'),
   keptHeld: server('each', 'To how many earlier times a session can be set back.'),
-  rights: server('each', 'How many lines say who may come into one session.'),
+  rights: server('each', 'How many lines say who may come into one session, or use what was kept under one name.'),
   cameByOne: server('each', 'How many people come into a session by one link, or as one of everybody where places are counted.'),
   beginsWithin: server('seconds', 'How far ahead it can be said when a session opens.'),
   memory: server('bytes', 'How much memory the server has in use before no more sessions start or go on after a rest. Whoever is refused for it is told how much was missing. Where the system ends the program above some number, it is set below that.'),

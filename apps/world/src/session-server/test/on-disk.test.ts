@@ -16,9 +16,10 @@ const kept = (name: string, more: object = {}): Definition => ({ form: 'definiti
 
 test('an agent sees the definitions for all, its own, and those that are for it (70)', async () => {
   const definitions = await definitionsOnDisk(join(place.folder, 'data'), [join(place.folder, 'said')])
-  for (const definition of [kept('agent/one/a'), kept('agent/one/b', { for: ['two'] }), kept('agent/one/c', { for: 'all' }), kept('session/abc/d')]) await definitions.write(definition)
+  for (const definition of [kept('agent/one/a'), kept('agent/one/b'), kept('agent/one/c'), kept('session/abc/d')]) await definitions.write(definition)
+  const isFor = (keeper: string) => (name: string): boolean => name.startsWith('try/') || (keeper === 'one' && name.startsWith('agent/')) || name.startsWith('agent/one/c') || (keeper === 'two' && name.startsWith('agent/one/b'))
   const names = async (keeper: string, sent: object): Promise<unknown> => {
-    const answer = await lookAtDefinitions(definitions, keeper, { do: 'look at definitions', ...sent }, 2)
+    const answer = await lookAtDefinitions(definitions, isFor(keeper), { do: 'look at definitions', ...sent }, 2)
     return answer.done ? [(answer.seen as { name: string }[]).map(each => each.name), answer.cut?.after] : answer.because
   }
   expect(await names('two', {})).toEqual([['agent', 'try'], undefined])
@@ -28,11 +29,11 @@ test('an agent sees the definitions for all, its own, and those that are for it 
   expect(await names('six', { word: 'LAMP' })).toEqual([['agent/one/c#1', 'try/lamp#1'], undefined])
   // Each of several words is there; where nothing has them all, the answer says so (86).
   expect(await names('six', { word: ' a  lamp ' })).toEqual([['agent/one/c#1', 'try/lamp#1'], undefined])
-  expect(await lookAtDefinitions(definitions, 'six', { do: 'look at definitions', word: 'lamp pump' }, 2)).toMatchObject({ done: true, seen: [], told: expect.stringContaining('No definition') })
+  expect(await lookAtDefinitions(definitions, isFor('six'), { do: 'look at definitions', word: 'lamp pump' }, 2)).toMatchObject({ done: true, seen: [], told: expect.stringContaining('No definition') })
   expect(await names('two', { name: 'agent/one/a' })).toBe('name')
   // A list says which of them are scenarios: what a session of it does, also where the definition it is of says so.
   await definitions.write(kept('agent/one/room', { session: { speed: 0 } })); await definitions.write(kept('agent/one/room two', { of: 'agent/one/room#1' }))
-  expect(await lookAtDefinitions(definitions, 'one', { do: 'look at definitions', name: 'agent/one/room two', word: 'room' }, 9)).toMatchObject({ seen: [{ name: 'agent/one/room two#1', means: 'Kept.', session: { speed: 0 } }] })
+  expect(await lookAtDefinitions(definitions, () => true, { do: 'look at definitions', name: 'agent/one/room two', word: 'room' }, 9)).toMatchObject({ seen: [{ name: 'agent/one/room two#1', means: 'Kept.', session: { speed: 0 } }] })
   expect(await names('one', { name: 'session/abc/d' })).toBe('name')
 })
 
@@ -40,7 +41,7 @@ test('what a kept session is of is told by its number also after people wrote it
   const at = (): ReturnType<typeof definitionsOnDisk> => definitionsOnDisk(join(place.folder, 'data'), [join(place.folder, 'said')])
   await (await at()).write(kept('session/abc'))
   await place.write('said/try/lamp.json', JSON.stringify({ ...JSON.parse(LAMP), means: 'A lamp that dims.' }))
-  const definitions = await at(), look = (name: string) => lookAtDefinitions(definitions, 'one', { do: 'look at definitions', name }, 9)
+  const definitions = await at(), look = (name: string) => lookAtDefinitions(definitions, () => true, { do: 'look at definitions', name }, 9)
   expect([await look('try/lamp#1'), await look('try/lamp')]).toMatchObject([{ done: true, seen: { name: 'try/lamp#1', means: 'A lamp.' } }, { done: true, seen: { name: 'try/lamp#2', means: 'A lamp that dims.' } }])
   // A list names those of today alone, and a number that nothing holds is none.
   expect(await look('try')).toMatchObject({ seen: [{ name: 'try/lamp#2' }] })
@@ -55,7 +56,7 @@ test('a look at what one kept leaves out what is for an engine alone, however fa
   await definitions.write(kept('agent/one/site', { of: 'try/site#1', contains: { hall: { contains: { unit: inside, more: { of: 'try/unit#1', ...inside }, gone: null } } } }))
   await definitions.write(kept('agent/one/unit', { of: 'try/unit#1', variables: { flow: { is: 3, means: 'm' }, carried: { sort: 'data', for: ['engine'], means: 'm', is: carried } } }))
   await definitions.write(kept('agent/one/again', { of: 'agent/one/site#1', contains: { hall: { contains: { unit: { variables: { carried } } } } } }))
-  const seen = async (name: string) => await lookAtDefinitions(definitions, 'one', { do: 'look at definitions', name }, 9) as { seen: Definition; told?: string }
+  const seen = async (name: string) => await lookAtDefinitions(definitions, () => true, { do: 'look at definitions', name }, 9) as { seen: Definition; told?: string }
   const [site, unit, again, lamp] = [await seen('agent/one/site'), await seen('agent/one/unit'), await seen('agent/one/again'), await seen('try/lamp')]
   expect(JSON.stringify([site, unit, again])).not.toContain('xxx')
   expect(site.seen.contains).toEqual({ hall: { contains: { unit: { variables: { flow: 3 } }, more: { of: 'try/unit#1', variables: { flow: 3 } }, gone: null } } })
@@ -68,7 +69,7 @@ test('every list says what a definition means, and what the whole one says of a 
   const say = (name: string, more: object): Promise<unknown> => place.write(`said/${name}.json`, JSON.stringify({ form: 'definition/1', name, means: `${name}.`, ...more }))
   await say('crossing', { session: { time: 60, speed: 2 } }); await say('crossing/night', { of: 'crossing', session: { speed: 4 } })
   const definitions = await definitionsOnDisk(join(place.folder, 'data'), [join(place.folder, 'said')])
-  const seen = async (sent: object): Promise<unknown> => (await lookAtDefinitions(definitions, 'one', { do: 'look at definitions', ...sent }, 9) as { seen?: unknown }).seen
+  const seen = async (sent: object): Promise<unknown> => (await lookAtDefinitions(definitions, () => true, { do: 'look at definitions', ...sent }, 9) as { seen?: unknown }).seen
   const crossing = { means: 'crossing.', session: { time: 60, speed: 2 } }, night = { name: 'crossing/night#1', means: 'crossing/night.', session: { time: 60, speed: 4 } }
   expect(await seen({})).toEqual([{ name: 'crossing', ...crossing }, { name: 'try' }])
   expect(await seen({ word: 'crossing' })).toEqual([{ name: 'crossing#1', ...crossing }, night])
@@ -80,7 +81,7 @@ test('every list says what a definition is called where it is shown: its own lab
   const label = (is: string): object => ({ parameters: { label: { means: 'What it is called.', is } } })
   await say('crossing', label('The crossing')); await say('crossing-fog', { of: 'crossing', ...label('The crossing in fog') }); await say('crossing-night', { of: 'crossing' }); await say('harbour', {})
   const definitions = await definitionsOnDisk(join(place.folder, 'data'), [join(place.folder, 'said')])
-  const { seen } = await lookAtDefinitions(definitions, 'one', { do: 'look at definitions' }, 9) as unknown as { seen: { name: string; label?: string }[] }
+  const { seen } = await lookAtDefinitions(definitions, () => true, { do: 'look at definitions' }, 9) as unknown as { seen: { name: string; label?: string }[] }
   expect(seen.map(each => [each.name, each.label])).toEqual([['crossing', 'The crossing'], ['crossing-fog', 'The crossing in fog'], ['crossing-night', 'The crossing'], ['harbour', undefined], ['try', undefined]])
   expect(seen.filter(each => 'label' in each).length).toBe(3)
 })
@@ -89,7 +90,7 @@ test('every list says the tags of a definition in the same way, a word finds the
   const say = (name: string, more: object, tags?: unknown): Promise<unknown> => place.write(`tagged/${name}.json`, JSON.stringify({ form: 'definition/1', name, means: `${name}.`, session: { speed: 1 }, ...more, ...(tags === undefined ? {} : { parameters: { tags: { means: 'What it is about.', is: tags } } }) }))
   await say('crossing', {}, ['Sea', 'Driving']); await say('crossing-night', { of: 'crossing' }); await say('harbour', { of: 'crossing' }, ['Dispatch']); await say('quay', {}, 'Sea')
   const definitions = await definitionsOnDisk(join(place.folder, 'tagged-data'), [join(place.folder, 'tagged')])
-  const told = async (more: object): Promise<unknown> => (await lookAtDefinitions(definitions, 'one', { do: 'look at definitions', ...more }, 9) as unknown as { seen: { name: string; tags?: readonly string[] }[] }).seen.map(({ name, tags }) => [name, tags])
+  const told = async (more: object): Promise<unknown> => (await lookAtDefinitions(definitions, () => true, { do: 'look at definitions', ...more }, 9) as unknown as { seen: { name: string; tags?: readonly string[] }[] }).seen.map(({ name, tags }) => [name, tags])
   expect(await told({})).toEqual([['crossing', ['Sea', 'Driving']], ['crossing-night', ['Sea', 'Driving']], ['harbour', ['Dispatch']], ['quay', undefined]])
   expect(await told({ word: 'dispatch' })).toEqual([['harbour#1', ['Dispatch']]])
 })
@@ -98,7 +99,7 @@ test('a list says where a definition says that it stands, as a number of its own
   const say = (name: string, more: object, order?: unknown): Promise<unknown> => place.write(`ordered/${name}.json`, JSON.stringify({ form: 'definition/1', name, means: `${name}.`, session: { speed: 1 }, ...more, ...(order === undefined ? {} : { parameters: { order: { means: 'Where it stands.', is: order } } }) }))
   await say('crossing', {}, 2); await say('crossing-night', { of: 'crossing' }); await say('harbour', { of: 'crossing' }, 1); await say('quay', {}, 'first')
   const definitions = await definitionsOnDisk(join(place.folder, 'ordered-data'), [join(place.folder, 'ordered')])
-  const { seen } = await lookAtDefinitions(definitions, 'one', { do: 'look at definitions' }, 9) as unknown as { readonly seen: readonly { readonly name: string; readonly order?: number }[] }
+  const { seen } = await lookAtDefinitions(definitions, () => true, { do: 'look at definitions' }, 9) as unknown as { readonly seen: readonly { readonly name: string; readonly order?: number }[] }
   expect(seen.map(({ name, order }) => [name, order])).toEqual([['crossing', 2], ['crossing-night', undefined], ['harbour', 1], ['quay', undefined]])
 })
 

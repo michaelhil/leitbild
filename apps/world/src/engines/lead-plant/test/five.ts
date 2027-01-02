@@ -76,7 +76,7 @@ const givenTo = async (scenario: string): Promise<string> => {
   for (const next = [scenario, ...definitions.names(scenario).map(plain)]; next.length > 0;) {
     const name = next.pop()!
     if (read.has(name) || name === 'lead-plant/events') continue
-    const answer = await lookAtDefinitions(definitions, AI, { do: 'look at definitions', name }, 100)
+    const answer = await lookAtDefinitions(definitions, name => !name.startsWith('agent/'), { do: 'look at definitions', name }, 100)
     if (!answer.done || typeof answer.seen !== 'object' || !('form' in answer.seen)) throw new Error(`${name} is not given: ${JSON.stringify(answer).slice(0, 200)}`)
     read.set(name, answer.seen)
     next.push(...namesIn(answer.seen).map(plain))

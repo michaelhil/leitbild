@@ -74,8 +74,8 @@ export const createPassOn = (given: { readonly to: string; readonly who: WhoCome
   let takes = ANSWER_TAKES
   /** Seconds after which a connection with a message on it is closed: later than whoever sent it is told that no answer came. */
   const mayTake = (): number => Math.ceil(takes + FOR_ITS_WORDS) + 5
-  /** The server of the sessions is not told by which sign-in somebody comes. */
-  const proofOf = ({ signed: _signed, administers: _administers, ...agent }: Proven, administers?: Administers): Promise<string> => makeProof({ ...agent, ...(administers === undefined ? {} : { administers }) } as Proven, now() + PROOF_HOLDS, signing)
+  /** The server of the sessions is told that somebody signed in, and never by which sign-in. */
+  const proofOf = ({ signed, administers: _administers, ...agent }: Proven, administers?: Administers): Promise<string> => makeProof({ ...agent, ...(signed === undefined ? {} : { signed: 'yes' }), ...(administers === undefined ? {} : { administers }) } as Proven, now() + PROOF_HOLDS, signing)
   const looksAfter = (request: Request, { sort, name, signed }: Proven): Administers | undefined => (sort !== 'person' || signed === undefined || request.headers.has('authorization') || fromAnotherSite(request) ? undefined : given.administers?.(name))
   const lost = (): Refused => refused('The server of the sessions does not answer.', 'Send it again, with the same "once" if it had one.', 'server')
 

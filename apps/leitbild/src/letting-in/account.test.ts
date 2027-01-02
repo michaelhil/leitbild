@@ -62,7 +62,7 @@ test('whoever comes back as somebody new keeps the name of the visitor, and from
   expect(await kari.come()).toMatchObject({ status: 200, name, called: 'Kari' })
   // The server of the sessions is told the name and what they are called, and not by which sign-in they come.
   expect(await kari.message()).toMatchObject({ who: { name, sort: 'person', called: 'Kari' } })
-  expect((await kari.message()).said).not.toHaveProperty('signed')
+  expect((await kari.message()).said).toHaveProperty('signed', 'yes')
   // What was good before counts no longer: the visitor's cookie, wherever a copy of it is, and the AIs that came with it.
   expect(await old.message()).toMatchObject({ status: 401, because: 'agent' })
   expect(await browser(on).said('/messages', { body: {}, headers: { authorization: `Bearer ${ai}` } })).toMatchObject({ status: 401 })

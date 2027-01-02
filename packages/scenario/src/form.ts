@@ -88,8 +88,6 @@ export type SeenInside = Omit<Use, 'contains'> & {
 export type Visual = Named<Data>
 export type Definition = {
   readonly form: 'definition/1'; readonly name: string; readonly means: string; readonly of?: string; readonly kept?: true
-  /** Of a definition under `agent` only: who else may request it. */
-  readonly for?: readonly string[] | 'all'
   readonly properties?: Named<Spec>; readonly parameters?: Named<Spec>; readonly variables?: Named<Spec>; readonly actions?: Named<ActionSpec>
   readonly visuals?: Named<Visual>; readonly takes?: readonly string[]
   readonly engine?: EngineForm; readonly role?: RoleForm; readonly session?: SessionForm; readonly at?: At
@@ -239,7 +237,6 @@ const seenNames = { ...useNames(true, true), ...seenOnly, contains: byName(orNul
 export const seen = shape<Seen>(seenNames, ['name']), seenInside: Check<SeenInside> = shape<SeenInside>(seenNames)
 
 /** For whom a definition under an agent's name is, beside that agent: names of agents, or all (70). */
-export const forAgents: Check<readonly string[] | 'all'> = either(x => typeof x === 'string', oneOf('all'), listOf(part))
 const form = held<'definition/1'>(x => x === 'definition/1', x => `the form ${JSON.stringify(x)} is not known: this reads "definition/1"`, 'definition/1')
 const LISTS = ['properties', 'parameters', 'variables', 'actions'] as const
 /** The names used more than once across the four lists of a definition, each where it stands the second time. */
@@ -250,7 +247,6 @@ export const usedTwice = (read: Pick<Definition, (typeof LISTS)[number]>): reado
 }
 const definitionBy = (kept: boolean): Shape<Definition> => shape<Definition>({
   form, name: definitionName, means: text, of: definitionName, kept: yes,
-  for: forAgents,
   properties: byName(specForAll, isPart), parameters: byName(specForAll, isPart), variables: byName(kept ? specKept : spec, isPart), actions: byName(action, isPart),
   visuals: byName(visual, isPart), takes: listOf(definitionName), engine: engineIn(true, kept), role: roleIn(kept, true),
     session: sessionIn(kept), at,
@@ -279,8 +275,6 @@ const definitionBy = (kept: boolean): Shape<Definition> => shape<Definition>({
     const folder = folderOf(other), by = folder === '' ? undefined : lists.get(liesIn(folder) ?? '')
     if (by !== undefined && by !== other) wrong(faults, here, `the file "${other}" lies in the folder of the list "${by}": its list names it, and no definition does`)
   }
-  if (read.for !== undefined && first !== 'agent')
-    wrong(faults, under(here, 'for'), '"for" is said at the top of a definition under "agent" only: who else may request it')
   // Whose a definition is, its first part says (9). Only a session writes under `session` and `agent`, and it says `kept`.
   if (kept !== (first === 'session' || first === 'agent'))
     wrong(faults, under(here, "name"), kept ? 'what a session wrote lies under "session" or "agent"'
@@ -326,7 +320,10 @@ export type ListedOwn = {
   readonly others?: number
   /** The real time at which it goes into the bin where nobody comes to it. Left out: it runs, or that is switched off. */
   readonly 'bin at'?: string
-  /** Told to whoever looks after the server alone: who started or kept it, and how many numbers lie under the name of what was kept. */
+  /** Of what the agent kept, where others may use it too: everybody now, or some. */
+  readonly 'open to'?: 'everybody' | 'some'
+  /** Who kept it, of what somebody else kept and let the agent in to. To whoever looks after the server it is told of everything: who started or kept it, and how many
+   *  numbers lie under the name of what was kept. */
   readonly whose?: Whose; readonly numbers?: number
 }
 export type Whose = { readonly person: string; readonly called?: string }

@@ -4,7 +4,7 @@ import type { Definitions } from './definitions.ts'
 import type { Named } from './data.ts'
 import type { EngineCode, Later, Program } from './engine.ts'
 import type { LogLines } from './lines.ts'
-import type { Answer, FileForm, Limits, Listed, Refused } from './form.ts'
+import type { Answer, Definition, FileForm, Limits, Listed, Refused } from './form.ts'
 import type { Has, May } from './may.ts'
 import type { LookMessage, RequestMessage } from './messages.ts'
 
@@ -61,6 +61,11 @@ export type Given = {
   /** What a person or an AI may in this session now, while it is of this scenario (its name with no number), by its written name: an AI as much as the person it comes for. No engine is looked up. Left out:
    *  everybody may take any role that is for them, and whoever started the session is in charge. */
   readonly may?: (agent: string, scenario: string) => Has
+  /** What a person may with what another one kept, by its name, with a number where one was named: `use`, to start it, look at it and take it in; `change`, to keep under its name too; `in
+   *  charge`, to say who may. With no person: whoever comes for nobody. Undefined: nothing, and to them there is none. Left out: nobody comes to what another kept. */
+  readonly 'may with'?: (name: string, person: string | undefined) => May | undefined
+  /** Asked before something is kept under the name of an agent, and also where that is only tried: why not, or what whoever keeps it is told beside. */
+  readonly 'may keep'?: (definition: Definition, agent: string) => Promise<Refused | string | undefined>
   /** The session's own step, in seconds of its time: the engines are called to compute up to each step. Left out: 1. */
   readonly step?: number
   /** The limits of whoever runs the server (68). A scenario says less and never more. Left out: only what the scenario says holds. */

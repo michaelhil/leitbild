@@ -62,10 +62,10 @@ test('what is checked is given back as it was written', () => {
   expect(checkDefinition(pump).data).toEqual(pump as never)
 })
 
-test('what was decided after the examples were written is taken: when a role lets go, the files of an engine, for whom a kept definition is', () => {
+test('what was decided after the examples were written is taken: when a role lets go, the files of an engine, who may use what was kept', () => {
   const kept = { form: 'definition/1', name: 'agent/one/monday afternoon', means: 'The region on Monday afternoon.', kept: true }
-  expect(checkDefinition({ ...kept, for: ['two', 'ada'] }).faults).toBeUndefined()
-  expect(checkDefinition({ ...kept, for: 'all' }).faults).toBeUndefined()
+  expect(checkDefinition(kept).faults).toBeUndefined()
+  for (const who of ['everybody', 'link', 'person two']) expect(checkMessage({ do: 'request', name: kept.name, action: 'let in', with: { who, may: 'use' } }).faults).toBeUndefined()
   expect(checkDefinition({ form: 'definition/1', name: 'site/operator', means: 'A desk.',
     role: { for: ['person'], sees: ['plant'], 'when left': { it: 'let go', after: 30 } } }).faults).toBeUndefined()
   expect(checkDefinition({ form: 'definition/1', name: 'pwr/unit', means: 'A unit.',

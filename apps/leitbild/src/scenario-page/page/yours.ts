@@ -3,6 +3,7 @@
 import { type Answer, type BinAction, type Definition, type ListedBin, type ListedOwn, type Whose, readAgent, readDefinitionName } from '@leitbild/scenario'
 import { bytesInWords, numberInWords } from './in-words.ts'
 import { type Messages, asksBin, inOwnTime, saidBy } from './messages.ts'
+import { mayInWords } from './rights.ts'
 import { calledAs, labelOf } from './scenarios.ts'
 
 const DAY = 24 * 3600 * 1000
@@ -27,7 +28,7 @@ export const asOwn = (one: ListedOwn, definitions: ReadonlyMap<string, Definitio
 export const asInBin = (one: ListedBin, definitions: ReadonlyMap<string, Definition>): InBin => ({ ...one, called: calledBy(one, definitions), under: one.name })
 
 /** Whether this person can lay it in the bin: what they kept, and a session that they are in charge of. `whose` is told only to whoever looks after the server: they can with all. */
-export const isTheirs = (one: ListedOwn): boolean => !isSession(one) || one.may === 'in charge' || one.whose !== undefined
+export const isTheirs = (one: ListedOwn): boolean => one.may === 'in charge' || (isSession(one) ? one.whose !== undefined : one.may === undefined)
 /** In a list of everything, what lies in the bin says since when. */
 export const liesInBin = (one: ListedOwn | ListedBin): one is ListedBin => 'since' in one
 /** Who laid one there that looks after the server, as the server writes it. */
@@ -74,7 +75,7 @@ export const detailsOf = (one: Own): readonly string[] => {
     ...whoseInWords(one.whose),
     ...(isSession(one)
       ? [one.name, ...(one.roles.length > 0 ? [`you have ${one.roles.join(', ')}`] : []), ...(one.others ? [`${others(one.others)} a role in it`] : []), ...(isTheirs(one) ? [] : ['somebody else is in charge of it'])]
-      : [...(one.means === undefined ? [] : [one.means]), ...numbersOf(one.numbers), ...(one.whose === undefined && number > 1 ? [`number ${number}, with those kept before it under this name`] : [])]),
+      : [...(one.means === undefined ? [] : [one.means]), ...(one['open to'] === undefined ? [] : [one['open to'] === 'everybody' ? 'open to everybody' : 'open to some']), ...(one.may === undefined ? [] : [`you may ${mayInWords(one.may, true)}`]), ...numbersOf(one.numbers), ...(one.whose === undefined && number > 1 ? [`number ${number}, with those kept before it under this name`] : [])]),
     ...(goes === undefined ? [] : [`goes into the bin by itself on ${inOwnTime(goes)} if nobody comes to it`]),
   ]
 }

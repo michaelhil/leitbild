@@ -10,11 +10,13 @@ let running: Running | undefined, place: Awaited<ReturnType<typeof temporary>>
 const kept = (name: string, more: object = {}): Definition => ({ form: 'definition/1', name, means: 'A room that was kept.', kept: true, of: 'try/room#1', ...more } as Definition)
 const fileOf = (full: string): string => join(place.folder, 'data', 'definitions', `${full}.json`)
 /** It is written as another release may write it: whole, with a name in it that this one does not know. */
-const FUTURE = JSON.stringify({ ...kept('agent/one/bad#1', { for: ['two'] }), 'of a later release': 1 })
+const FUTURE = JSON.stringify({ ...kept('agent/one/bad#1'), 'of a later release': 1 })
 beforeEach(async () => {
   place = await temporary()
   const before = await start(place.folder)
-  for (const name of ['a', 'bad', 'c']) await before.definitions.write(kept(`agent/one/${name}`, name === 'a' ? { for: ['two'] } : {}))
+  for (const name of ['a', 'bad', 'c']) await before.definitions.write(kept(`agent/one/${name}`))
+  // The first is open to another person too.
+  await before.rights.write('agent/one/a', [{ who: 'person one', may: 'in charge', by: 'one', at: '2027-01-02T09:00:00Z' }, { who: 'person two', may: 'use', by: 'one', at: '2027-01-02T09:00:00Z' }])
   await before.definitions.write(kept('agent/one/of bad', { of: 'agent/one/bad#1' }))
   await before.close()
   await Bun.write(fileOf('agent/one/bad#1'), FUTURE)

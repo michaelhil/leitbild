@@ -1,10 +1,12 @@
-// A definition whole: with everything of the definitions it is of (7), and only for whom it is (9, 70).
+// A definition whole: with everything of the definitions it is of (7), and only for whom it is (9, 70). That is asked of the name somebody says,
+// and of nothing that lies inside what it names: what a definition holds goes with it.
 // And a use laid over what was said before it, which is how a scenario says only what differs (16, 17).
 
 import { type Named, inOneText, saidOf, tidy } from './data.ts'
 import { CannotRead, type Definitions, namesIn, naming } from './definitions.ts'
 import { type Definition, type Use, checkDefinition, usedTwice } from './form.ts'
-import type { Agent } from './given.ts'
+import type { Agent, Given } from './given.ts'
+import type { May } from './may.ts'
 import { plainName, readAgent } from './names.ts'
 
 /** Who an agent is in a session: as lines write it, and the name its own definitions lie under (84). */
@@ -23,6 +25,8 @@ export type Reader = {
   /** The definition of this name, or the one given, whole; or why there is none for this agent. With no agent, the session reads. */
   whole(name: string | Definition, who?: Who): Promise<Whole | string>
   read(name: string): Promise<Definition | undefined>
+  /** Why the definition of a name is not for an agent, whether or not there is one; undefined: it is. */
+  notFor(name: string, who: Who): string | undefined
   /** With the number that each name of a definition in it means now (8). */
   numbered<T extends Definition | Use>(said: T): Promise<T>
 }
@@ -47,37 +51,39 @@ export const containsOver = (before: Named<Use | null> = {}, said: Named<Use | n
 
 /** A definition, with everything of the whole one it is of (7). */
 export const definitionOver = (below: Definition, said: Definition): Definition => {
-  const { written: _written, for: _for, kept: _kept, ...passed } = below
+  const { written: _written, kept: _kept, ...passed } = below
   return allOver(passed, said)
 }
 
-/** Whether a definition is for an agent that keeps under this name: one of a session for that session, one of an agent for that agent and for those it names (9, 70). */
-export const isFor = (definition: Pick<Definition, 'name' | 'for'>, keeps: string | undefined, session?: string): boolean => {
-  const [first, whose] = plainName(definition.name).split('/')
-  if (first === 'session') return whose === session
-  return first !== 'agent' || definition.for === 'all' || (keeps !== undefined
-    && (keeps === whose || definition.for?.includes(keeps) === true))
+/** What whoever keeps under this name may with the definition of a name, of whatever number: what a session kept is for that session, and what an agent kept is that
+ *  agent's own, and for others as far as the server says (9, 70). Undefined: to them there is none. */
+export const mayWith = (name: string, keeps: string | undefined, others?: Given['may with'], session?: string): May | undefined => {
+  const plain = plainName(name), [first, whose] = plain.split('/')
+  if (first === 'session') return whose === session ? 'use' : undefined
+  return first !== 'agent' ? 'use' : keeps !== undefined && keeps === whose ? 'in charge' : others?.(name, keeps)
 }
 
-/** What is kept for some only in these definitions, each once: themselves, what they are of and what they contain, however far in. What people wrote names nothing
- *  that was kept, and is not read. One that cannot be read is left out: nothing is made of it. */
-export const keptForSome = async (definitions: Pick<Definitions, 'read' | 'find'>, names: readonly string[]): Promise<readonly Definition[]> => {
+/** What somebody kept that is in these definitions and is not for those who are meant, each once: themselves, what they are of and what they contain, however far in.
+ *  `isFor` says of one, by its name and number, whether it is for them: then so is all it holds, and it is not gone into. What people wrote names nothing that was kept, and
+ *  is not read. One that cannot be read is left out: nothing is made of it. */
+export const notForThem = async (definitions: Pick<Definitions, 'read' | 'find'>, names: readonly string[], isFor: (name: string) => boolean): Promise<readonly Definition[]> => {
   const met = new Set<string>(), all: Definition[] = []
   const goInto = async (name: string): Promise<void> => {
     const full = /^(agent|session)\//.test(name) && !name.includes('#') ? await definitions.find(name) ?? name : name
     if (!/^(agent|session)\//.test(name) || met.has(full)) return
     met.add(full)
+    if (full.startsWith('agent/') && isFor(full)) return
     let said: Definition | undefined
     try { said = await definitions.read(full) } catch (failure) { if (failure instanceof CannotRead) return; throw failure }
     if (said === undefined) return
-    if (full.startsWith('agent/') && !isFor(said, undefined)) all.push(said)
+    if (full.startsWith('agent/')) all.push(said)
     for (const inner of namesIn(said)) await goInto(inner)
   }
   for (const name of names) await goInto(name)
   return all
 }
 
-export const readerOf = (definitions: Definitions, session: string): Reader => {
+export const readerOf = (definitions: Definitions, session: string, others?: Given['may with']): Reader => {
   // By name with its number: what is written under a number is never written again (8).
   const held = new Map<string, Whole>()
   const read = async (name: string): Promise<Definition | undefined> => held.get(name)?.all[0] ?? await definitions.read(name)
@@ -108,16 +114,16 @@ export const readerOf = (definitions: Definitions, session: string): Reader => {
     if (twice.length > 0) return `the definition ${own}, with what it has of ${plainName(base.definition.name)}, uses a name twice: ${twice.join(', ')}`
     return { ofs: [own, ...base.ofs], all: [said, ...base.all], definition }
   }
+  const notFor = (name: string, who: Who): string | undefined => (mayWith(name, who.keeps, others, session) !== undefined ? undefined : `the definition ${name} is not for ${who.agent}`)
   return {
-    read, numbered,
+    read, numbered, notFor,
     whole: async (name, who) => {
       const said = typeof name === 'string' ? await found(name, `there is no definition ${name}`) : name
       if (typeof said === 'string') return said
       const made = await make(said, [])
       if (typeof made === 'string') return made
       if (typeof name === 'string') held.set(said.name, made)
-      const not = who && made.all.find(one => !isFor(one, who.keeps, session))
-      return not === undefined ? made : `the definition ${not.name} is not for ${who!.agent}`
+      return who === undefined ? made : notFor(said.name, who) ?? made
     },
   }
 }

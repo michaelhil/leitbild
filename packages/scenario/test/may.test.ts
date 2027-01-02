@@ -59,7 +59,7 @@ test('a link that was shut is opened again, and changed, by its secret: those wh
 })
 test('whoever comes too early by a link is told when it opens, in the same words as with none', () => {
   const [rights, secret] = linked(closed, { may: 'use', from: at(14) })
-  expect(goIn(rights, 'two', secret, NOW, 100)).toMatchObject({ done: false, why: `This session opens at ${at(14)}.`, instead: 'Come back then.' })
+  expect(goIn(rights, 'two', secret, NOW, 100)).toMatchObject({ done: false, why: `It opens at ${at(14)}.`, instead: 'Come back then.' })
 })
 test('open until it is full: those who are in count, whoever comes takes the last place, and who came before comes again', () => {
   const rights = lets(open, { who: 'everybody', may: 'change', many: 2 }, inRole('two'))

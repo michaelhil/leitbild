@@ -1,12 +1,12 @@
-// Who may come into a session, and what they may in it. A right is one line: who, what they may, from when, until when, and how many come in by
-// it. Rights lie beside a session and not in it: whoever holds the sessions keeps them, and sends no agent on that has none.
+// Who may come to a session or to what somebody kept, and what they may with it. A right is one line: who, what they may, from when, until when, and how many
+// come in by it. Rights lie beside what they are of and not in it: whoever holds the sessions keeps them, and sends no agent on that has none.
 // Pure: real time, in milliseconds since 1970, and the secret of a link are given in.
 
 import type { Refused } from './form.ts'
 import { no } from './limits.ts'
 
-/** Each holds what stands before it. `use`: to come in and take a role that leads nothing. `change`: any role that is for them. `in charge`: to
- *  say who comes in, and to end the session. */
+/** Each holds what stands before it. Of a session: `use`, to come in and take a role that leads nothing; `change`, any role that is for them; `in charge`, to say
+ *  who comes in, and to end it. Of what somebody kept: to start it, look at it and take it in; to keep under its name too; to say who may, and to take it away. */
 export const MAY = ['use', 'change', 'in charge'] as const
 export type May = (typeof MAY)[number]
 export type Right = {
@@ -28,6 +28,8 @@ export type Right = {
   readonly by: string; readonly at: string
   /** What the person calls themselves. */
   readonly called?: string
+  /** Of everybody, to what was kept: whoever wrote it had signed in. Without that it is there for whoever has its name, and no list and no search names it. */
+  readonly signed?: true
 }
 /** What an agent may now, by all its rights together. */
 export type Has = { readonly word?: May; readonly roles: readonly string[] }
@@ -132,22 +134,22 @@ export const letIn = (rights: readonly Right[], by: string, sent: LetIn, given: 
   if (begins > time + most.beginsWithin * 1000) return no('limit', `A right begins at most ${Math.floor(most.beginsWithin / 86_400)} days from now.`, 'Say an earlier "from".')
   const isSame = (right: Right): boolean => right.who === who && isWord(right.may) === isWord(may) && (isWord(may) || (right.may === may && right.of === of))
   const before = who === 'link' ? undefined : rights.find(right => (isLink(right) ? right.who === who : isSame(right))), others = rights.filter(right => right !== before)
-  if (before === undefined && who.startsWith('link ')) return no('name', 'There is no such link.', 'Look at the rights of the session, or make a new link.')
+  if (before === undefined && who.startsWith('link ')) return no('name', 'There is no such link.', 'Look at the rights, or make a new link.')
   if (before?.may === 'in charge' && may !== 'in charge' && !others.some(right => right.may === 'in charge')) return LAST
-  if (others.length >= most.rights) return no('limit', `A session has at most ${most.rights} rights.`, 'Take one away first.')
+  if (others.length >= most.rights) return no('limit', `There are at most ${most.rights} rights to one session, or to what was kept under one name.`, 'Take one away first.')
   const came = (who === EVERYBODY && many !== undefined) || who.startsWith('link') ? before?.came ?? [] : undefined
   const right: Right = { who: who === 'link' ? `link ${given.secret()}` : who, may, ...(of === undefined ? {} : { of }), ...(from === undefined ? {} : { from }), ...(until === undefined ? {} : { until }), ...(many === undefined ? {} : { many }),
     ...(came === undefined ? {} : { came }), by, at: inText(time), ...(given.called === undefined ? {} : { called: given.called }) }
   return { rights: counted(before === undefined ? [...others, right] : rights.map(one => (one === before ? right : one)), inside, now), right }
 }
-const LAST = no('role', 'Somebody has to be in charge, and nobody else is.', 'Put somebody else in charge first, or end the session.')
+const LAST = no('role', 'Somebody has to be in charge, and nobody else is.', 'Put somebody else in charge first, or take it away.')
 
 /** A right is taken away, with whoever came in by it alone. `stay`: of a link, those who came in stay and nobody new comes. Of a person: all their rights and
  *  the links they made go, and nobody new comes in, for they could come again under another name. */
 export const letOut = (rights: readonly Right[], who: string, inside: readonly HasRole[], now: Now, stay = false): Changed | Refused => {
   const person = who.startsWith('person ') ? who.slice('person '.length) : undefined
   if (person === undefined) {
-    if (!rights.some(right => right.who === who)) return no('name', 'There is no such right.', 'Look at the rights of the session.')
+    if (!rights.some(right => right.who === who)) return no('name', 'There is no such right.', 'Look at the rights.')
     return { rights: counted(stay ? rights.map(right => (right.who === who ? { ...right, closed: true } : right)) : rights.filter(right => right.who !== who), inside, now) }
   }
   if (!rights.some(right => right.may === 'in charge' && right.who !== who)) return LAST
@@ -155,6 +157,13 @@ export const letOut = (rights: readonly Right[], who: string, inside: readonly H
   const left = rights.filter(right => right.who !== who && !its.includes(right)).map(right => (right.came === undefined ? right : { ...right, came: right.came.filter(one => one !== person) }))
   const others = inside.filter(one => one.person !== person)
   return { rights: nobodyNew(counted(left, others, now), others, now) }
+}
+/** Somebody goes by themselves: what they alone were given goes, and nothing else. The links stay as they are, also those they made, and nobody else is put out. */
+export const leave = (rights: readonly Right[], person: string, inside: readonly HasRole[], now: Now): Changed | Refused => {
+  const who = `person ${person}`
+  if (!rights.some(right => right.who === who || right.came?.includes(person))) return no('name', 'You were not let in by yourself: there is nothing to take away.', 'Just do not come back.')
+  if (hasNow(rights, person, now).word === 'in charge' && !rights.some(right => right.may === 'in charge' && right.who !== who)) return LAST
+  return { rights: counted(rights.filter(right => right.who !== who).map(right => (right.came === undefined ? right : { ...right, came: right.came.filter(one => one !== person) })), inside, now) }
 }
 /** Somebody comes with a link: from then on they are in by it, for as long as it holds. `most`: how many names one right has. */
 export const goIn = (rights: readonly Right[], person: string, secret: string, now: Now, most: number): Changed | Refused => {
@@ -168,7 +177,7 @@ export const goIn = (rights: readonly Right[], person: string, secret: string, n
   if (isFull(right) || right.came!.length >= most) return not('All places of this link are taken.', 'If you opened it on another device, go on there: here you count as somebody else. Or tell whoever sent it to you: they can make another.')
   return { rights: rights.map(one => (one === right ? { ...one, came: [...one.came!, person] } : one)) }
 }
-export const opensAt = (time: string): string => `This session opens at ${time}.`
+export const opensAt = (time: string): string => `It opens at ${time}.`
 const LATER = 'Come back then.'
 /** Somebody takes a role that only a right of so many of everybody lets them have: they are one of the many from then on, of that right and of no other. With
  *  nothing to count, the rights as they are. */

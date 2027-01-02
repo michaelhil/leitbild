@@ -87,7 +87,7 @@ test('what somebody kept goes with all its numbers, and both bring it back', asy
   const on = await server(), session = await begun(on), name = 'agent/one/plan'
   done(await on.send(one, take(session)))
   for (const [means, begun] of [['One.', {}], ['Two.', { 'begun from': 1 }]] as const) done(await on.send(one, { do: 'request', session, from: '/desk', component: '/', action: 'keep', with: { as: name, means, ...begun } }))
-  refused(await on.send(two, bin('take out', name)), 'name', 'under your name')
+  refused(await on.send(two, bin('take out', name)), 'name', 'that is yours to take away')
   done(await on.send(forATime, bin('take out', name)))
   expect(await all(on)).toMatchObject([{ name, numbers: 2, whose: { person: 'one' }, since: expect.any(String) }, { name: session }])
   done(await on.send(looksAfter, bin('bring back', name)))

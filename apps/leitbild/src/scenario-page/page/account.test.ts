@@ -33,11 +33,12 @@ const LAST = '2026-12-31T12:00:00Z', session = (name: string, more: object) => (
 const servers = (refuses?: string) => {
   const sent: string[] = [], no: Answer = { done: false, because: 'server', why: 'It is full.', instead: 'Try later.' }
   const answers = (words: string, answer: object = { done: true }): Answer => { sent.push(words); return refuses !== undefined && words.startsWith(refuses) ? no : answer as Answer }
-  const own = [session('alone', { roles: ['/desk'] }), session('both', { roles: ['/desk'] }), session('theirs', { may: 'use', roles: ['/van'] }), { name: 'agent/one/mine', means: 'Mine.', bytes: 1, last: LAST }]
+  const own = [session('alone', { roles: ['/desk'] }), session('both', { roles: ['/desk'] }), session('theirs', { may: 'use', roles: ['/van'] }), { name: 'agent/one/mine', means: 'Mine.', bytes: 1, last: LAST },
+    { name: 'agent/two/led#3', means: 'Theirs.', bytes: 1, last: LAST, whose: { person: 'two' }, may: 'in charge' }, { name: 'agent/two/open#1', means: 'Theirs.', bytes: 1, last: LAST, whose: { person: 'two' }, may: 'use' }]
   const send = async (message: Message): Promise<Answer> => {
     const one = message as unknown as { readonly [name: string]: string }
     if (one.rights) return { done: true, tells: { you: 'one', 'in charge': true }, seen: [{ name: 'person one', may: 'in charge' }, ...(one.name === 'session/both' ? [{ name: 'person two', may: 'in charge' }] : [])] } as unknown as Answer
-    return one.do === 'look' ? { done: true, seen: own } as unknown as Answer : answers(`${one.action} ${one.name ?? one.session}`)
+    return one.do === 'look' ? { done: true, seen: own } as unknown as Answer : answers(`${one.action} ${one.name ?? one.session}${one.action === 'let out' ? ` ${(one.with as unknown as { readonly who: string }).who}` : ''}`)
   }
   const ask = async (address: string, how: RequestInit = {}): Promise<Response> => {
     if (how.method === undefined) return Response.json(address === '/ais' ? { done: true, ais: [{ name: 'ada for one', session: 'both', role: '/van', is: 'dozing' }, { name: 'bo for two', session: 'both', role: '/x', is: 'not running' }, { name: 'cy for one', session: 'both', role: '/y', is: 'out' }] } : { done: true, name: 'one' })
@@ -49,15 +50,15 @@ const servers = (refuses?: string) => {
 test('what is here is told in words, and nothing where there is nothing', async () => {
   const here = await whatIsHere(servers().asks)
   if ('wrong' in here) throw new Error('refused')
-  expect(hereInWords(here)).toEqual(['2 sessions you are in charge of', '1 session of somebody else', '1 thing you kept', '1 talk with the assistant'])
+  expect(hereInWords(here)).toEqual(['2 sessions you are in charge of', '1 session of somebody else', '1 thing you kept', '2 things that others opened to you', '1 talk with the assistant'])
   expect(here.ais.map(({ name }) => name)).toEqual(['ada for one'])
   expect(hereInWords({ own: [], talks: [] })).toEqual([])
 })
-test('an account is emptied first and deleted last; a session that others are in charge of too stays, and nobody else\'s AI is sent out', async () => {
+test('an account is emptied first and deleted last; a session that others are in charge of too stays, what another person keeps is only left, and nobody else\'s AI is sent out', async () => {
   const { sent, asks } = servers()
   expect(await deletesAll(asks, () => undefined)).toEqual([])
   expect(sent).toEqual([
-    '/letting-in/me {"called":""}', '/ais {"session":"both","name":"ada for one"}', 'take out session/alone', 'leave both', 'leave theirs', 'take out agent/one/mine', 'end c1', '/letting-in/forget {"account":"all of it"}',
+    '/letting-in/me {"called":""}', '/ais {"session":"both","name":"ada for one"}', 'take out session/alone', 'leave both', 'leave theirs', 'take out agent/one/mine', 'let out agent/two/led person one', 'let out agent/two/open person one', 'end c1', '/letting-in/forget {"account":"all of it"}',
   ])
 })
 test('where something of it cannot be done the account stays, and it is said what is left', async () => {

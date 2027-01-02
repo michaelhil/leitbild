@@ -2,7 +2,7 @@
   import { untrack } from 'svelte'
   import { type Answer, no } from '@leitbild/scenario'
   import type { Inside as From } from '@leitbild/view'
-  import { type Views, insideAddress, linkIn, norwayAddress, ofInside, readAddress, viewAddress, writeAddress } from './address.ts'
+  import { type Views, addressWithLink, insideAddress, linkIn, norwayAddress, ofInside, readAddress, viewAddress, writeAddress } from './address.ts'
   import { type Holds, holdsLink, rolesHeld } from './account.ts'
   import AskPanel from './AskPanel.svelte'
   import { type Its, NOTHING, createAsking, offersAsking } from './asking.ts'
@@ -82,7 +82,7 @@
     if (!answer.done) return { answer }
     const has = mineIn(own).sessions.find(each => each.name === session)
     // Not before the first look: that has the session go on, and only then the server says what each role needs.
-    const told = looksAtRights(messages, session).then(it => (it === undefined || 'out' in it ? undefined : it)), found = await rolesOf(messages, answer, told, session)
+    const told = looksAtRights(messages, `session/${session}`).then(it => (it === undefined || 'out' in it ? undefined : it)), found = await rolesOf(messages, answer, told, session)
     rights = await told
     roles = found, mine = has?.roles ?? [], looked = true
     return { answer, has }
@@ -95,12 +95,12 @@
     const { answer } = await look()
     if (answer.done) return
     // They may have been let out while they chose.
-    const now = await looksAtRights(messages, session)
+    const now = await looksAtRights(messages, `session/${session}`)
     if (now !== undefined && 'out' in now) saysRights(undefined, now.out)
   }
   const begin = async (): Promise<void> => {
     // Whoever comes by a link is let in first. It may be shut and they are in all the same: then the look says so.
-    const link = linkIn(location.hash), went = link === undefined ? undefined : await goesIn(messages, session, link)
+    const link = linkIn(location.hash), went = link === undefined ? undefined : await goesIn(messages, `session/${session}`, link)
     if (link !== undefined) holdsLink(holds, session, link)
     const { answer, has } = await look()
     if (!answer.done) {
@@ -150,7 +150,7 @@
       <OtherView {session} {view} {views} role={shown} seenIn={() => inner?.contentWindow?.location.search} />
       <!-- The address alone lets nobody into a session that is not open: then a link is made under "Who is in". One that opens later says so to whoever comes early. -->
       {#if out === undefined && (rights === undefined || rights.open === true || typeof rights.open === 'object')}<LinkToSend {session} {view} roles={forAnother(roles, mine)} looks={look} />{/if}
-      <WhoIsIn {messages} {session} {view} roles={toLetInFor(roles)} {rights} changed={saysRights} {me} {isSignedIn} />
+      <WhoIsIn {messages} of={`session/${session}`} addressBy={(link, role) => addressWithLink(session, view, link, role)} roles={toLetInFor(roles)} {rights} changed={saysRights} {me} {isSignedIn} />
     </div>
     <div class="sides" class:two={inside !== undefined && pictures !== undefined} class:asks={canAsk && asks} style:--share={share / 100}>
       <iframe title="The session" src={frame} bind:this={inner} onload={loaded}></iframe>
@@ -169,7 +169,7 @@
     {:else if wrong === undefined}
       <h1>{free.length > 0 ? 'Take a role' : 'This session has no role for you now'}</h1>
       {#if isByLink && rights !== undefined && !rights.inCharge}<p>This link lets you in: you may {hasInWords(rights.has)}.</p>{/if}
-      {#if rights?.inCharge}<WhoIsIn {messages} {session} {view} roles={toLetInFor(roles)} {rights} changed={saysRights} me={undefined} {isSignedIn} />{/if}
+      {#if rights?.inCharge}<WhoIsIn {messages} of={`session/${session}`} addressBy={(link, role) => addressWithLink(session, view, link, role)} roles={toLetInFor(roles)} {rights} changed={saysRights} me={undefined} {isSignedIn} />{/if}
       {#if me !== undefined && free.length > 0}<YourName {me} inCharge={rights?.inCharge === true} changed={look} />{/if}
       <p class="quiet">A session is seen from a role. What it shows and what you may do in it follow from the role.</p>
       {#if free.length > 0}<ul>{#each free as role (role.name)}

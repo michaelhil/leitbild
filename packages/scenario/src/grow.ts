@@ -11,7 +11,7 @@ import { type Reader, type Who, type Whole, containsOver, laid, useOver } from '
 
 export type Growing = {
   readonly reader: Reader
-  /** For whom the definitions must be. Left out: the session reads what it wrote itself. */
+  /** For whom the definitions must be that the use names. Left out: the session reads what it wrote itself. */
   readonly who?: Who
   /** The time of the session: from here on an engine computes. */
   readonly time: number
@@ -19,7 +19,7 @@ export type Growing = {
   readonly brings?: boolean
   /** A session that rested goes on: who has taken a role, and which engine stands, is as it was (78). */
   readonly goesOn?: boolean
-  /** What this session kept of itself or of what it took out: the use is laid over it. Limits do not hold it, and it may name what `who` may not. */
+  /** What this session kept of itself or of what it took out: the use is laid over it. Limits do not hold it, and it may name what is not for `who`. */
   readonly from?: Definition
   readonly limits?: Limits
   /** How many components the session holds already. */
@@ -64,7 +64,7 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
   const refuse = (component: string, why: string, because?: Wrong['because']): void =>
     void refused.push({ component, why, ...(because ? { because } : {}) })
   const whole = async (of: string): Promise<Whole | string> => {
-    const found = wholes.get(of) ?? await by.reader.whole(of, by.from ? undefined : by.who)
+    const found = wholes.get(of) ?? await by.reader.whole(of)
     wholes.set(of, found)
     return found
   }
@@ -132,7 +132,8 @@ export const grow = async (by: Growing, name: string, use: Use, root?: Whole): P
     return put
   }
   const below = by.from && asUse(by.from), said = await by.reader.numbered(useOver(below, use)!), texts = [{ says: use, kept: false }, ...(below ? [{ says: below, kept: true }] : [])]
-  if (below && by.who) for (const of of namesIn(use)) { const not = await by.reader.whole(of, by.who); if (typeof not === 'string') refuse(name, not, 'name') }
-  await place(name, said, texts, [], name === '/' ? 0 : name.split('/').length - 1, root)
+  // What is not for them is told as if nothing more were wrong: what lies in it is not theirs to read.
+  if (by.who && root === undefined) for (const of of namesIn(use)) { const not = isOfItself(of) ? undefined : by.reader.notFor(of, by.who); if (not !== undefined) refuse(name, not, 'name') }
+  if (refused.length === 0) await place(name, said, texts, [], name === '/' ? 0 : name.split('/').length - 1, root)
   return { here: here.filter(one => one !== undefined), refused, told, written }
 }

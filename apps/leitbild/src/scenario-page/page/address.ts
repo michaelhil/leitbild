@@ -69,6 +69,9 @@ export const writeAddress = ({ guide, mine, limits, everything, account, privacy
 export const addressWithLink = (session: string, view: string, link: string, role?: string): string => `${writeAddress({ session, ...(role === undefined ? {} : { role }), view })}#in=${encodeURIComponent(link)}`
 export const linkIn = (hash: string): string | undefined => new URLSearchParams(hash.replace(/^#/, '')).get('in') || undefined
 
+/** The same of what somebody kept: whoever opens it can use it from then on. */
+export const scenarioWithLink = (scenario: string, link: string): string => `${writeAddress({ scenario })}#in=${encodeURIComponent(link)}`
+
 /** Where the page of another site shows a session from a role. Nothing in it says who comes: that page is let in by itself, as a visitor of
  *  its own. So a role that only one may have, and this person has, is left out: that page then takes the first there is room in. */
 export const norwayAddress = (page: string, session: string, role: { readonly name: string; readonly 'at most'?: number | null | undefined }): string =>
