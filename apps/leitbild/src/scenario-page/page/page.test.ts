@@ -51,6 +51,7 @@ test('an address gives a session, a role and a view, and is read as it was writt
     expect(readAddress(address)).toEqual(page)
     expect(readAddress(`${address}&session=try-1`)).toEqual(page)
   }
+  expect([writeAddress({ group: 'k7m2-9qxd' }), readAddress('?group=k7m2-9qxd'), readAddress('?group=../x')]).toEqual(['?group=k7m2-9qxd', { group: 'k7m2-9qxd' }, {}])
   // No name that is none gets into a message or into the address of the frame.
   expect(readAddress('?session=../x&role=desk&view=//other.test')).toEqual({})
   expect(readAddress('?scenario=A B&view=..')).toEqual({})

@@ -47,8 +47,9 @@ const OF_THE_SERVER: { readonly [L in Exclude<keyof ServerLimits, 'startCounts' 
   givesWay: server('seconds', 'How long nobody has looked at a session before it rests to make room for one that starts. Nothing of it is lost.'),
   keptBytes: server('bytes', 'How much all sessions together have on the disk of what they keep by themselves to be set back to. The oldest of it goes first.'),
   keptHeld: server('each', 'To how many earlier times a session can be set back.'),
-  rights: server('each', 'How many lines say who may come into one session, or use what was kept under one name.'),
-  cameByOne: server('each', 'How many people come into a session by one link, or as one of everybody where places are counted.'),
+  rights: server('each', 'How many lines say who may come into one session or one group, or use what was kept under one name.'),
+  cameByOne: server('each', 'How many people come into a session or a group by one link, or as one of everybody where places are counted.'),
+  groups: server('each', 'How many groups of people this server holds, those in the bin among them.'),
   beginsWithin: server('seconds', 'How far ahead it can be said when a session opens.'),
   memory: server('bytes', 'How much memory the server has in use before no more sessions start or go on after a rest. Whoever is refused for it is told how much was missing. Where the system ends the program above some number, it is set below that.'),
   empty: program('bytes', 'How much memory the server has in use with no session.'),
@@ -98,7 +99,7 @@ export const limitsTold = (limits: ServerLimits, session: Limits): readonly List
 }
 
 /** From when on one holds that is set while the server runs. These are read each time they are needed. */
-const AT_ONCE: readonly string[] = ['sessions', 'running', 'restsFor', 'binsFor', 'diskFree', 'runsOnAlone', 'givesWay', 'keptBytes', 'keptHeld', 'rights', 'cameByOne', 'beginsWithin', 'memory', 'listed', 'wordSigns'] satisfies readonly (keyof ServerLimits)[]
+const AT_ONCE: readonly string[] = ['sessions', 'running', 'restsFor', 'binsFor', 'diskFree', 'runsOnAlone', 'givesWay', 'keptBytes', 'keptHeld', 'rights', 'groups', 'cameByOne', 'beginsWithin', 'memory', 'listed', 'wordSigns'] satisfies readonly (keyof ServerLimits)[]
 /** These a session is given when it starts or goes on. All others hold from the next start of the server: what reads them is made once, or they go together with one of those. */
 const FOR_SESSIONS: readonly string[] = [...['heldFor', 'refusedSigns', 'enginesRequest'] satisfies readonly (keyof ServerLimits)[], ...['components', 'far in', 'speed', 'text', 'carried', 'requests', 'requests in'] satisfies readonly (keyof Limits)[]]
 const holdsFrom = (name: string): NonNullable<ListedLimit['holds']> => (AT_ONCE.includes(name) ? 'at once' : FOR_SESSIONS.includes(name) ? 'for sessions that start or go on from then' : 'once the server has started again')

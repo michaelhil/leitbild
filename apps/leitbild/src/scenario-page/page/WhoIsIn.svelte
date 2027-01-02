@@ -1,9 +1,11 @@
 <script lang="ts">
   import { tick } from 'svelte'
-  import type { Answer } from '@leitbild/scenario'
+  import type { Answer, ListedOwn } from '@leitbild/scenario'
+  import { writeAddress } from './address.ts'
   import CopyText from './CopyText.svelte'
+  import { groupsOf } from './groups.ts'
   import type { Messages } from './messages.ts'
-  import { type Change, type Kept, type Line, type Rights, choicesOf, chosenOf, hasInWords, isUsed, lineInWords, linkAgain, looksAtRights, openAgain, openInWords, personInWords, questionOf, rightsRequest, sentenceOf, timeSent } from './rights.ts'
+  import { type Change, type Kept, type Line, type Rights, choicesOf, chosenOf, groupCalled, groupSentence, hasInWords, isUsed, lineInWords, linkAgain, looksAtRights, openAgain, openInWords, peopleInWords, personInWords, questionOf, rightsRequest, sentenceOf, timeSent } from './rights.ts'
   import Said from './Said.svelte'
   import YourName from './YourName.svelte'
 
@@ -27,11 +29,12 @@
   let open = $state(false), looked = $state(false), out = $state<string>(), busy = $state(false), said = $state.raw<Answer>(), made = $state<string>()
   /** A change that does more to people than its button says, and the words in which that is asked. */
   let asked = $state.raw<{ readonly change: Change; readonly words: string; readonly yes: string }>(), question = $state<HTMLElement>()
-  let whom = $state<'link' | 'everybody'>('link'), picked = $state<string>(), many = $state<number | null>(null), from = $state(''), until = $state('')
+  /** `group` and a name: everybody who is in that group. */
+  let whom = $state('link'), groups = $state.raw<readonly ListedOwn[]>([]), picked = $state<string>(), many = $state<number | null>(null), from = $state(''), until = $state('')
   /** The time of the last look: what is over by then is said to be over. */
   const now = $derived((void rights, Date.now()))
   const inCharge = $derived((rights?.people ?? []).filter(({ word }) => word === 'in charge')), again = $derived(rights === undefined ? undefined : openAgain(rights, now))
-  const isKept = $derived(kept !== undefined)
+  const isKept = $derived(kept !== undefined), toGroup = $derived(groups.find(({ name }) => whom === `group ${name.slice('group/'.length)}`)), counts = $derived(toGroup === undefined && (!isKept || whom === 'link'))
   const choices = $derived(choicesOf(rights ?? { needs: {} }, roles)), may = $derived(chosenOf(choices, picked))
 
   const look = async (): Promise<void> => {
@@ -68,13 +71,14 @@
   const letsIn = (event: SubmitEvent): void => {
     event.preventDefault()
     const begins = timeSent(from), ends = timeSent(until)
-    void changes({ action: 'let in', sent: { who: whom, may, ...(many === null || (isKept && whom === 'everybody') ? {} : { many }), ...(begins === undefined ? {} : { from: begins }), ...(ends === undefined ? {} : { until: ends }) } })
+    void changes({ action: 'let in', sent: { who: whom, may, ...(many === null || !counts ? {} : { many }), ...(begins === undefined ? {} : { from: begins }), ...(ends === undefined ? {} : { until: ends }) } })
   }
   const secretOf = ({ name }: Line): string => name.slice('link '.length)
   const addressOf = (link: Line): string => new URL(addressBy(secretOf(link), link.may.startsWith('/') ? link.may : undefined), location.href).href
   $effect(() => {
     if (!open) return
     void look()
+    void groupsOf(messages).then(all => { groups = all })
     const again = setInterval(() => { if (!busy && !document.hidden) void look() }, 10_000)
     return () => clearInterval(again)
   })
@@ -97,13 +101,19 @@
       {#if me !== undefined}<YourName {me} inCharge={false} changed={look} />{/if}
     {:else}
       <h3>{isKept ? 'Who can use it' : 'Who can come in'}</h3>
-      {#each rights.everybody as line, at (at)}<p>{sentenceOf(line, now)}</p>{:else}<p>{isKept && rights.people.length < 2 && rights.links.length === 0 ? 'Only you have it.' : 'Only those you let in.'}</p>{/each}
+      {#each rights.everybody as line, at (at)}<p>{sentenceOf(line, now)}</p>{:else}<p>{isKept && rights.people.length < 2 && rights.links.length === 0 && rights.groups.length === 0 ? 'Only you have it.' : 'Only those you let in.'}</p>{/each}
       <p class="quiet">{#if isKept}All versions under this name go together. What somebody started or copied is theirs, and stays when you take it back.{:else}Whoever comes in can read everything this session is made of, also what their role does not see: a fault that is still to come, for example.{/if}</p>
       <p class="press">
         {#if rights.everybody.length > 0}{@render onlyLetIn()}{/if}
         {#if again !== undefined}<button type="button" disabled={busy} onclick={() => changes({ action: 'let in', sent: again })}>Let everybody with the address {lineInWords({ ...again, ...(isKept ? { kept: true } : {}) })}</button>{/if}
         {#if [...rights.everybody, ...rights.links].some(line => isUsed(line, now))}<button type="button" disabled={busy} onclick={() => changes({ action: 'nobody new' })}>Nobody new</button>{/if}
       </p>
+
+      {#if rights.groups.length > 0}<h3>Groups</h3>
+      <ul>{#each rights.groups as line (`${line.name} ${line.may} ${line.of ?? ''}`)}{@const name = line.name.slice('group '.length)}
+        <li><p>{groupSentence(line, now)}{#if line.people !== undefined}{' '}<a href={writeAddress({ group: name })}>To the group</a>{/if}</p>
+          <button type="button" disabled={busy} onclick={() => changes({ action: 'let out', sent: { who: line.name } })}>Stop sharing …<span class="hidden"> with {groupCalled(line)}</span></button></li>
+      {/each}</ul>{/if}
 
       <h3>People</h3>
       <ul>{#each rights.people as one (one.name)}
@@ -123,14 +133,15 @@
 
       <h3>Let more people in</h3>
       <form onsubmit={letsIn}>
-        <label>Who <select bind:value={whom}><option value="link">whoever has a new link</option><option value="everybody">everybody with the address</option></select></label>
+        <label>Who <select bind:value={whom}><option value="link">whoever has a new link</option><option value="everybody">everybody with the address</option>{#each groups as one (one.name)}<option value="group {one.name.slice('group/'.length)}">everybody in “{one.called}”</option>{/each}</select></label>
         <label>They may <select value={may} onchange={event => { picked = event.currentTarget.value }}>{#each choices as each (each.may)}<option value={each.may} disabled={each.not === true}>{each.words}</option>{/each}</select></label>
-        {#if !isKept || whom === 'link'}<label>At most <input type="number" min="1" step="1" placeholder="any number" bind:value={many} /></label>{/if}
+        {#if counts}<label>At most <input type="number" min="1" step="1" placeholder="any number" bind:value={many} /></label>{/if}
         <label>It opens at <input type="datetime-local" bind:value={from} /></label><label>{isKept ? 'Until' : 'They may stay until'} <input type="datetime-local" bind:value={until} /></label>
-        {#if many !== null && !(isKept && whom === 'everybody')}<p class="quiet">Browsers are counted: whoever comes with a phone and a computer counts twice.</p>{/if}
+        {#if many !== null && counts}<p class="quiet">Browsers are counted: whoever comes with a phone and a computer counts twice.</p>{/if}
         {#if until !== ''}<p class="quiet">{isKept ? 'Then whoever came this way can use it no more.' : 'Then everybody who came this way is out.'}</p>{/if}
+        {#if toGroup !== undefined}<p class="quiet">{peopleInWords(toGroup.people ?? 0)} now, and whoever joins later. It then stands on the page of the group, for all of them.</p>{/if}
         {#if whom === 'link' && rights.open === true}<p class="quiet">Everybody with the address can {isKept ? 'use it' : 'come in'} anyway. To let in only those with a link, first press {@render onlyLetIn()}</p>{/if}
-        <button class="first" disabled={busy}>{whom === 'link' ? 'Make the link' : 'Open it'}</button>
+        <button class="first" disabled={busy}>{whom === 'link' ? 'Make the link' : toGroup !== undefined ? `Share with “${toGroup.called}”` : 'Open it'}</button>
       </form>
       {#if rights.links.length > 0}<ul>{#each rights.links as link (link.name)}{@const back = linkAgain(link, now)}
         <li><div class="wide"><p>{sentenceOf(link, now)}</p>{#if isUsed(link, now)}<CopyText label={secretOf(link) === made ? 'The new link' : 'Link'} text={addressOf(link)} />{/if}</div>

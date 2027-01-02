@@ -14,6 +14,8 @@ export type Address = {
   readonly account?: true
   readonly privacy?: true
   readonly scenario?: string
+  /** A group of people, by its name of one part. */
+  readonly group?: string
   readonly session?: string
   /** The full name of a role: whoever opens the address takes it. */
   readonly role?: string
@@ -38,7 +40,7 @@ export const readAddress = (search: string): Address => {
     const text = said.get(name)
     return text !== null && is(text) ? text : undefined
   }
-  const scenario = read('scenario', isDefinition), session = read('session', isPart), role = read('role', isInSession), view = read('view', isPart), inside = read('inside', isInSession), component = read('component', isInSession)
+  const scenario = read('scenario', isDefinition), session = read('session', isPart), group = read('group', isPart), role = read('role', isInSession), view = read('view', isPart), inside = read('inside', isInSession), component = read('component', isInSession)
   if (said.has('guide')) return { guide: true }
   if (said.has('mine')) return { mine: true }
   if (said.has('limits')) return { limits: true }
@@ -46,7 +48,7 @@ export const readAddress = (search: string): Address => {
   if (said.has('account')) return { account: true }
   if (said.has('privacy')) return { privacy: true }
   return {
-    ...(session !== undefined ? { session } : scenario !== undefined ? { scenario } : {}),
+    ...(session !== undefined ? { session } : scenario !== undefined ? { scenario } : group !== undefined ? { group } : {}),
     ...(role === undefined ? {} : { role }), ...(view === undefined ? {} : { view }),
     ...(session === undefined || inside === undefined ? {} : { inside, ...(component === undefined ? {} : { component }) }),
     ...(session === undefined || !said.has('ask') ? {} : { ask: true }),
@@ -71,6 +73,8 @@ export const linkIn = (hash: string): string | undefined => new URLSearchParams(
 
 /** The same of what somebody kept: whoever opens it can use it from then on. */
 export const scenarioWithLink = (scenario: string, link: string): string => `${writeAddress({ scenario })}#in=${encodeURIComponent(link)}`
+/** And of a group: whoever opens it is told which one it is, and joins it there. */
+export const groupWithLink = (group: string, link: string): string => `${writeAddress({ group })}#in=${encodeURIComponent(link)}`
 
 /** Where the page of another site shows a session from a role. Nothing in it says who comes: that page is let in by itself, as a visitor of
  *  its own. So a role that only one may have, and this person has, is left out: that page then takes the first there is room in. */

@@ -1,7 +1,7 @@
 // Rights by themselves: who comes in, until when, by which link, and what is left once somebody is let out. No session is needed for it.
 
 import { expect, test } from 'bun:test'
-import { type HasRole, type LetIn, type May, type Now, type Right, comesIn, goIn, hasNow, isOpen, letIn, letOut, nextChange, nobodyNew, onlyFor, openTo, whyNotIn } from '../src/index.ts'
+import { type HasRole, type LetIn, type May, type Now, type Right, comesIn, goIn, hasNow, isOpen, letIn, letOut, nextChange, nobodyNew, onlyFor, openTo, othersIn, whyNotIn } from '../src/index.ts'
 
 const at = (hour: number): string => `2026-12-31T${hour}:00:00Z`, then = (hour: number, of = 'try/room'): Now => ({ time: Date.parse(at(hour)), of }), NOW = then(12)
 const closed = onlyFor('one', at(10)), open = openTo('one', at(10))
@@ -129,4 +129,15 @@ test('what makes no sense or is above a limit is refused, and says so', () => {
   let rights = closed
   for (let i = 0; i < 4; i += 1) rights = lets(rights, { who: 'link', may: 'use' })
   not(letIn(rights, 'one', { who: 'link', may: 'use' }, given), 'at most 5 rights')
+})
+test('a right of a group gives its word to whoever is in it, and is told to others as the group', () => {
+  const made = so(letIn(closed, 'one', { who: 'group class', may: 'use' }, { ...given, inGroup: ['two'] })).rights
+  expect([hasNow(made, 'two', NOW).word, hasNow(made, 'three', NOW).word, hasNow(made, 'group class', NOW).word]).toEqual(['use', undefined, 'use'])
+  expect(othersIn(made, 'one', NOW)).toEqual(['group class'])
+  // Letting one of them out, and nobody new, leave the group as it is: who is in it is said there.
+  const out = so(letOut(made, 'person two', [], NOW)).rights
+  expect(hasNow(out, 'two', NOW).word).toBe('use')
+  expect(hasNow(nobodyNew(made, [], NOW), 'two', NOW).word).toBe('use')
+  not(letIn(closed, 'one', { who: 'group class', may: 'in charge' }, given), 'Only a person')
+  not(letIn(closed, 'one', { who: 'group class', may: 'use', many: 2 }, given), 'no "many"')
 })

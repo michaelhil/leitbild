@@ -13,6 +13,12 @@ export type BinAction = (typeof BIN_ACTIONS)[number]
 /** And who may come to it. */
 export const RIGHTS_ACTIONS = ['let in', 'let out', 'nobody new', 'go in'] as const
 export type RightsAction = (typeof RIGHTS_ACTIONS)[number]
+/** And what a group is called: of `group` alone it makes a new one, whose name the server gives. */
+export const CALL = 'call'
+/** Where the names of groups begin. A group is no definition: it is a name to which people are let in, as to a session, and for which a right can be written. */
+export const GROUP = 'group'
+/** The full name of a group: `group/k7m2-9qxd`. */
+export const isGroupName = (x: string): boolean => x.startsWith(`${GROUP}/`) && isPart(x.slice(GROUP.length + 1))
 export const isRightsAction = (x: string): x is RightsAction => (RIGHTS_ACTIONS as readonly string[]).includes(x)
 /** What an agent looks at of its own beside its sessions as they run: all it has, with what each takes; what lies in its bin; and the limits that hold for it.
  *  `everything`: all that lies on the server, whosever it is, for whoever looks after it, and with nothing of what is in it. */

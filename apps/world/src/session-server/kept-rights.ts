@@ -2,8 +2,9 @@
 // number of it. With none written only whoever keeps it has it. What a thing holds goes with it: a right is asked of the name that somebody says, and of nothing
 // that lies inside. So whoever opens a thing has to be in charge of what is closed in it.
 
-import { type Answer, type Definition, type Given, type May, type Now, type Proven, type Refused, type Right, hasNow, inText, mayWith, namesIn, no, notForThem, onlyFor, opensAt, othersIn, readAgent, readDefinitionName, whyNotIn } from '@leitbild/scenario'
+import { type Answer, type Definition, type Given, type May, type Now, type Proven, type Refused, type Right, groupIn, hasNow, inText, mayWith, namesIn, no, notForThem, onlyFor, opensAt, othersIn, readAgent, readDefinitionName, whyNotIn } from '@leitbild/scenario'
 import type { DefinitionsHeld } from '../scenarios/store.ts'
+import type { Groups } from './groups.ts'
 import { type Thing, inQuotes } from './rights.ts'
 import type { RightsHeld } from './rights-on-disk.ts'
 
@@ -17,9 +18,9 @@ export type KeptRights = {
   rightsOf(name: string): readonly Right[]
   /** What is in these definitions, and is not for them, each once by its name with no number. */
   notFor(names: readonly string[], person: string | undefined): Promise<readonly string[]>
-  /** The names of others' things that this person may use, or was let in to by name or by a link (`isNamed`). */
+  /** The names of others' things that this person may use, or was let in to by name or by a link (`isNamed`). What is open to a group they are in stands with the group. */
   openTo(person: string, isNamed?: true): readonly string[]
-  /** Whether a list or a search names it to this person: what is their own, what they were let in to, and what somebody who had signed in opened to everybody. */
+  /** Whether a list or a search names it to this person: what is their own, what they or a group they are in were let in to, and what somebody who had signed in opened to everybody. */
   isListed(name: string, person: string): boolean
   /** What whoever kept it calls themselves, of what somebody else kept: it is never taken for one that is for everybody from the beginning. */
   by(name: string, person: string): string | undefined
@@ -42,12 +43,12 @@ export type KeptRights = {
   /** Rights of what is gone. */
   clear(): Promise<void>
 }
-export const keptRights = ({ definitions, rights, today, tell }: { readonly definitions: DefinitionsHeld; readonly rights: RightsHeld; readonly today: () => number; readonly tell: (words: string) => void }): KeptRights => {
+export const keptRights = ({ definitions, rights, groups, today, tell }: { readonly definitions: DefinitionsHeld; readonly rights: RightsHeld; readonly groups: Groups; readonly today: () => number; readonly tell: (words: string) => void }): KeptRights => {
   const turns = new Map<string, Promise<unknown>>(), visitors = new Map<string, string | undefined>(), anew = new Set<string>()
   /** What lies in each of what was kept, by name and number: what is written under a number is never written again. */
   const inside = new Map<string, ReadonlySet<string>>()
   const now = (): Now => ({ time: today(), of: '' })
-  const rightsOf: KeptRights['rightsOf'] = name => { const its = anew.has(plain(name)) ? undefined : rights.of(plain(name)); return its === undefined || its === 'unread' ? onlyFor(keptBy(name), inText(0)) : its }
+  const rightsOf: KeptRights['rightsOf'] = name => { const its = anew.has(plain(name)) ? undefined : rights.of(plain(name)); return its === undefined || its === 'unread' ? onlyFor(keptBy(name), inText(0)) : groups.into(its) }
   /** With no number, or with one that does not lie in the bin. */
   const isThere = (name: string): boolean => !name.includes('#') || definitions.names(plain(name), true).includes(name)
   /** What lies in the bin is there for those alone who can bring it back. */
@@ -72,7 +73,7 @@ export const keptRights = ({ definitions, rights, today, tell }: { readonly defi
     return its
   }
   /** Let in themselves, by name or by a link, and not as everybody is. */
-  const wasLetIn = (name: string, person: string): boolean => rightsOf(name).some(right => right.who === `person ${person}` || right.came?.includes(person) === true)
+  const wasLetIn = (name: string, person: string): boolean => rightsOf(name).some(right => right.who === `person ${person}` || (groupIn(right.who) === undefined && right.came?.includes(person) === true))
   const openTo: KeptRights['openTo'] = (person, isNamed) => {
     const there = new Set(definitions.names('agent', true).map(plain))
     return rights.names().filter(name => there.has(name) && keptBy(name) !== person && mayUse(name, person) !== undefined && (isNamed === undefined || wasLetIn(name, person)))
@@ -112,7 +113,7 @@ export const keptRights = ({ definitions, rights, today, tell }: { readonly defi
         if (its !== undefined && its !== 'unread' && its.some(isOld)) await rights.write(name, its.map(right => { if (!isOld(right)) return right; const { called: _old, ...rest } = right; return { ...rest, ...(called === '' ? {} : { called }) } }))
       }).catch((failure: unknown) => tell(`what somebody is called in the rights of ${name} could not be written: ${String(failure)}`))
     },
-    isListed: (name, person) => mayUse(name, person) !== undefined && (!name.startsWith('agent/') || keptBy(name) === person || wasLetIn(name, person) || rightsOf(name).some(({ who, signed }) => who === 'everybody' && signed === true)),
+    isListed: (name, person) => mayUse(name, person) !== undefined && (!name.startsWith('agent/') || keptBy(name) === person || wasLetIn(name, person) || rightsOf(name).some(({ who, signed, came }) => (who === 'everybody' && signed === true) || (groupIn(who) !== undefined && came?.includes(person) === true))),
     by: (name, person) => (!name.startsWith('agent/') || keptBy(name) === person ? undefined : calledIn(name, keptBy(name)) ?? 'somebody who gave no name'),
     liesInOpen: async (full, person) => {
       const open = new Set(openTo(person))

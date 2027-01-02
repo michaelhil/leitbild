@@ -8,6 +8,7 @@
   import AllLimits from './AllLimits.svelte'
   import AllOfYours from './AllOfYours.svelte'
   import Guide from './Guide.svelte'
+  import OneGroup from './OneGroup.svelte'
   import OneScenario from './OneScenario.svelte'
   import OneSession from './OneSession.svelte'
   import Privacy from './Privacy.svelte'
@@ -37,15 +38,15 @@
     /** Until now somebody was signed in in this browser. And: every other page of this site here is told that somebody else is. */
     readonly isSignedOut: boolean; readonly tellsOthers: () => void
   } = $props()
-  const { session, scenario } = $derived(address)
+  const { session, scenario, group } = $derived(address)
   /** What this address shows, and what the tab of the browser says of it. */
-  const at = $derived(session !== undefined ? 'session' : scenario !== undefined ? 'scenario' : address.mine ? 'mine' : address.limits ? 'limits' : address.everything ? 'everything' : address.account ? 'account' : address.privacy ? 'privacy' : address.guide ? 'guide' : 'list')
-  const TITLES = { session: 'Scenarios', scenario: 'Scenarios', list: 'Scenarios', mine: 'All of yours', limits: 'All limits', everything: 'Everything on this server', account: 'Your account', privacy: 'What this site keeps', guide: 'The guide' }
+  const at = $derived(session !== undefined ? 'session' : scenario !== undefined ? 'scenario' : group !== undefined ? 'group' : address.mine ? 'mine' : address.limits ? 'limits' : address.everything ? 'everything' : address.account ? 'account' : address.privacy ? 'privacy' : address.guide ? 'guide' : 'list')
+  const TITLES = { session: 'Scenarios', scenario: 'Scenarios', group: 'A group', list: 'Scenarios', mine: 'All of yours', limits: 'All limits', everything: 'Everything on this server', account: 'Your account', privacy: 'What this site keeps', guide: 'The guide' }
   let called = $state<string>(), away = $state<string>(), who = $state.raw<Me>(), saysOut = $state(untrack(() => isSignedOut))
   /** Where this browser says who it is. A page that holds its proof itself, in a frame of another site, has no account. */
   const me = $derived(showsInside ? `${lettingIn}/me` : undefined), canSignIn = $derived(who?.['signed in'] !== undefined)
   /** Whoever signs in goes on where they were. */
-  const keepsPlace = (): void => { if (at === 'session' || at === 'scenario' || at === 'list') goesOnLater(holds, location.search) }
+  const keepsPlace = (): void => { if (at === 'session' || at === 'scenario' || at === 'group' || at === 'list') goesOnLater(holds, location.search, location.hash) }
   const looksAnew = async (): Promise<void> => { if (me !== undefined) who = await looksAtMe(ask, me) }
   untrack(() => void looksAnew())
   // Before the first look, which is sent as soon as a part of the page is drawn.
@@ -65,7 +66,8 @@
   {#if saysOut}<p class="out" role="status">You were signed out in this browser. What is yours is there again when you sign in. <button type="button" onclick={() => { saysOut = false }}>Close</button></p>{/if}
   {#if session !== undefined}<OneSession {messages} {conversations} {session} wants={address.role} view={address.view ?? views.ordinary} {views} {norway} pictures={showsInside ? norway : undefined} opens={insideIn(address)} opensAsk={address.ask === true} {me} isSignedIn={who?.['signed in'] === true} {holds} named={name => { called = name }} />
   {:else if scenario !== undefined}<OneScenario {messages} {scenario} isSignedIn={who?.['signed in'] === true} view={address.view} named={name => { called = name }} />
-  {:else if at === 'mine'}<AllOfYours {messages} out={showsInside && who !== undefined && who['signed in'] !== true ? `${lettingIn}/out` : undefined} />
+  {:else if group !== undefined}<OneGroup {messages} {group} {canSignIn} isSignedIn={who?.['signed in'] === true} leaves={keepsPlace} named={name => { called = name }} />
+  {:else if at === 'mine'}<AllOfYours {messages} saysSignIn={who?.['signed in'] === false} out={showsInside && who !== undefined && who['signed in'] !== true ? `${lettingIn}/out` : undefined} />
   {:else if at === 'limits'}<AllLimits {messages} {lettingIn} {ask} setsThem={who?.administers === 'always'} />
   {:else if at === 'everything'}<AllOfYours {messages} out={undefined} looksAfter={{ endsForGood: who?.administers !== 'for a time' }} />
   {:else if at === 'account'}<Account asks={{ messages, conversations, ask, ais, lettingIn }} me={who} {holds} {looksAnew} {tellsOthers} />

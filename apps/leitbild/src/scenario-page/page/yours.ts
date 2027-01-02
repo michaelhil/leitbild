@@ -12,8 +12,11 @@ const DAY = 24 * 3600 * 1000
 export type OwnSession = ListedOwn & Required<Pick<ListedOwn, 'scenario' | 'is' | 'roles'>>
 export const isSession = (one: ListedOwn): one is OwnSession => one.scenario !== undefined
 
-/** What it is called: a session as its scenario is, what was kept by the last part of its name. */
-const calledBy = ({ name, scenario }: Pick<ListedOwn, 'name' | 'scenario'>, definitions: ReadonlyMap<string, Definition>): string => {
+/** A group of people: it stands in lists of its own. */
+export const isGroup = ({ name }: Pick<ListedOwn, 'name'>): boolean => name.startsWith('group/')
+/** What it is called: a session as its scenario is, what was kept by the last part of its name, a group as its people call it. */
+const calledBy = ({ name, scenario, called }: Pick<ListedOwn, 'name' | 'scenario' | 'called'>, definitions: ReadonlyMap<string, Definition>): string => {
+  if (isGroup({ name })) return called || 'A group'
   if (scenario === undefined) return calledAs(name)
   const definition = definitions.get(scenario)
   return definition === undefined ? calledAs(scenario) : labelOf(definition)
@@ -41,7 +44,7 @@ const numbersOf = (numbers: number | undefined): readonly string[] => (numbers =
 export const numbersInWords = (answer: Answer): readonly string[] => {
   const tells = (answer.done ? answer.tells ?? {} : {}) as { readonly [name: string]: unknown }, is = (name: string, words: (is: number) => string): readonly string[] => { const its = tells[name]; return typeof its === 'number' ? [words(its)] : [] }
   return [
-    ...is('running', n => `${numberInWords(n)} running`), ...is('resting', n => `${numberInWords(n)} resting`), ...is('in the bin', n => `${numberInWords(n)} in the bin`), ...is('cannot be read', n => (n === 0 ? '' : `${numberInWords(n)} ${n === 1 ? 'session' : 'sessions'} that cannot be read`)),
+    ...is('running', n => `${numberInWords(n)} running`), ...is('resting', n => `${numberInWords(n)} resting`), ...is('in the bin', n => `${numberInWords(n)} in the bin`), ...is('groups', n => (n === 0 ? '' : `${numberInWords(n)} ${n === 1 ? 'group' : 'groups'} of people`)), ...is('cannot be read', n => (n === 0 ? '' : `${numberInWords(n)} ${n === 1 ? 'session' : 'sessions'} that cannot be read`)),
     ...is('memory in use', n => `${bytesInWords(n)} of memory in use`), ...is('disk free', n => `${bytesInWords(n)} of the disk free`),
   ].filter(words => words !== '')
 }

@@ -7,13 +7,16 @@
   import Said from './Said.svelte'
   import { definitionsOf } from './scenarios.ts'
   import YourBin from './YourBin.svelte'
+  import YourGroups from './YourGroups.svelte'
   import YourList from './YourList.svelte'
-  import { type Became, type OfBin, asInBin, asOwn, asksEach, doneInWords, liesInBin, numbersInWords, skippedInWords } from './yours.ts'
+  import { type Became, type OfBin, asInBin, asOwn, asksEach, doneInWords, isGroup, liesInBin, numbersInWords, skippedInWords } from './yours.ts'
 
   /** All that is this person's own: every session and everything they kept, and below it what lies in the bin. Or, for whoever looks after the server, all that lies
    *  on it, whosever it is. */
-  const { messages, out, looksAfter }: {
+  const { messages, out, looksAfter, saysSignIn = false }: {
     readonly messages: Messages
+    /** One can sign in on this site, and this person has not. */
+    readonly saysSignIn?: boolean
     /** Where this browser is told to forget who the person is. Undefined: it does not know it, as in a frame of another site. */
     readonly out: string | undefined
     /** Left out: this person's own. `endsForGood`: whether they may. */
@@ -21,7 +24,7 @@
   } = $props()
   let own = $state.raw<readonly ListedOwn[]>(), bin = $state.raw<readonly ListedBin[]>(), definitions = $state.raw<ReadonlyMap<string, Definition>>(new Map()), me = $state<string>(), numbers = $state.raw<readonly string[]>([]), skipped = $state.raw<ReturnType<typeof skippedInWords>>()
   let now = $state(Date.now()), wrong = $state.raw<Answer>(), busy = $state(false), toGo = $state(0), became = $state.raw<Became>(), says = $state<HTMLElement>()
-  const all = $derived((own ?? []).map(one => asOwn(one, definitions)))
+  const all = $derived((own ?? []).map(one => asOwn(one, definitions))), groups = $derived(all.filter(isGroup)), things = $derived(all.filter(one => !isGroup(one)))
   const inBin = $derived((bin ?? []).map(one => asInBin(one, definitions)).sort((a, b) => Date.parse(b.since) - Date.parse(a.since)))
 
   /** Looks at both anew, and says whether they came. Where one did not, what stood here stays, and why is said. */
@@ -80,7 +83,8 @@
   {/if}
   {#if left !== undefined}<div class="became" tabindex="-1" bind:this={says}><p role={left.answer.done ? 'status' : 'alert'} class:wrong={!left.answer.done}><b>{left.called}</b>: <Said answer={left.answer} /></p></div>{/if}
   {#if own !== undefined && bin !== undefined}
-    <YourList {all} ofAll={looksAfter !== undefined} {now} {busy} looks={look} laysInBin={of => sends(of, 'take out')} leavesIt={looksAfter === undefined && me !== undefined ? leaves : undefined} />
+    <YourGroups {messages} all={groups} ofAll={looksAfter !== undefined} {saysSignIn} />
+    <YourList all={things} ofAll={looksAfter !== undefined} {now} {busy} looks={look} laysInBin={of => sends(of, 'take out')} leavesIt={looksAfter === undefined && me !== undefined ? leaves : undefined} />
     <YourBin all={inBin} {me} ends={looksAfter?.endsForGood !== false} {now} {busy} asksFor={(one, action) => sends([one], action)} />
   {:else if wrong === undefined}<p role="status">Looking …</p>{/if}
   {#if out !== undefined}<ForgetMe {out} />{/if}

@@ -976,6 +976,11 @@
    "id": 118,
    "word": "session",
    "text": "What is taken into a session is seen by all who come into it. So a session that everybody comes into takes in nothing that is kept for fewer, unless it was kept from that session."
+  },
+  {
+   "id": 119,
+   "word": "agent",
+   "text": "A group is a name into which persons are let in by rights of its own, and whoever is in charge of it says what it is called. A right of a session, or of what somebody kept, may be for a group: it gives its word to everybody who is in the group, for as long as they are. Nobody is in charge of anything by a group, no group is in another, and an AI is in none: it has what the person it comes for has."
   }
  ],
  "form": [
@@ -1257,6 +1262,12 @@
    ]
   },
   {
+   "where": "sent with call",
+   "names": [
+    "called"
+   ]
+  },
+  {
    "where": "written by the session only, at a component",
    "names": [
     "name",
@@ -1302,7 +1313,8 @@
     "..",
     "#",
     "session",
-    "agent"
+    "agent",
+    "group"
    ]
   },
   {
@@ -1332,7 +1344,8 @@
     "let in",
     "let out",
     "nobody new",
-    "go in"
+    "go in",
+    "call"
    ]
   }
  ],
@@ -1422,14 +1435,6 @@
   },
   {
    "word": "sides",
-   "say": "scenarios inside the scenario"
-  },
-  {
-   "word": "group",
-   "say": "a scenario inside the scenario, with its own role"
-  },
-  {
-   "word": "groups",
    "say": "scenarios inside the scenario"
   },
   {
