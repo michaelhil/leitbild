@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { type Data, type Named, checkDefinition, readOf } from '@leitbild/scenario'
+import { type Data, type EngineCode, type Named, checkDefinition, readOf } from '@leitbild/scenario'
 import { type Said, begin, define, onDisk, start } from '../test-region.ts'
 import { engine as guide } from './engine.ts'
 
@@ -74,6 +74,16 @@ test('a step that could never be over is refused where it is set, and nothing is
   expect(refused).toMatchObject({ done: false, because: 'engine' })
   expect((refused as { why: string }).why).toContain('"until" and one of')
   expect(await at('/guide/card')).toMatchObject({ step: 'wait' })
+})
+
+test('a step that waits for a number to be low goes on waiting while nothing is shown, and is over when it is low', async () => {
+  const gauge: EngineCode = () => ({ compute: (to, read) => ({ variables: { [read.engine]: { shows: to < 4 ? null : to < 7 ? 8 : 3 } } }) })
+  const more = [define('try/gauge', 'A gauge.', { engine: { code: 'gauge' }, variables: { shows: { sort: 'number', means: 'the level; not set while it shows nothing' } } })]
+  const { session, at } = await start({ gauge: { of: 'try/gauge' }, ...guideOf({ low: step({ number: 1, until: '../gauge.shows', 'at most': 5 }) }) }, { more, code: { gauge } })
+  const waits = async (shows: Data): Promise<void> => { expect((await at('/gauge')).shows ?? null).toBe(shows); expect(await at('/guide/card')).toMatchObject({ step: 'low', ended: false }) }
+  await session.pass(3); await waits(null)
+  await session.pass(2); await waits(8)
+  await session.pass(4); expect(await at('/guide/card')).toMatchObject({ ended: true })
 })
 
 test('started again on its variables at any time, a guide goes on exactly where it was (40)', async () => {

@@ -2,7 +2,7 @@
 // guide knows of it later it holds in that step's variables, so it goes on after keep and after rest exactly where it was.
 // What it says now stands on its card, a component of its own: whoever is led sees the card and need not see the steps to come.
 
-import { type CarriedOut, type Data, type EngineCode, type EngineRequest, type Named, type Read, type ReadComponent, scenarioOf } from '@leitbild/scenario'
+import { type CarriedOut, type Data, type EngineCode, type EngineRequest, type Named, type Read, type ReadComponent, compares, isSo, scenarioOf } from '@leitbild/scenario'
 import { NO_ROLE, fromRole, halfSaid, notSent, requestIn, roleOf } from '../moment/requesting.ts'
 
 type Here = ReadComponent & { readonly name: string }
@@ -21,22 +21,20 @@ const currentOf = (read: Read): Here | undefined => stepsOf(read).find(step => s
 const waits = ({ parameters: said }: Here): boolean => said.time !== undefined || said.until !== undefined || said.request !== undefined
 /** Why a step can never be over as it is written, or undefined. Whether its names lead anywhere, the session has checked (11). */
 const fault = (step: Here): string | undefined => {
-  const said = step.parameters, compares = COMPARE.some(word => said[word] !== undefined), choices = list(said.choices)
-  return (said.until !== undefined) !== compares ? `"until" and one of ${COMPARE.map(word => `"${word}"`).join(', ')} are said together`
+  const said = step.parameters, says = compares(said), choices = list(said.choices)
+  return (said.until !== undefined) !== says ? `"until" and one of ${COMPARE.map(word => `"${word}"`).join(', ')} are said together`
     : said.until !== undefined && !(said.until as string).includes('.', (said.until as string).lastIndexOf('/') + 1) ? '"until" names a variable, as name.variable'
     : (said.request === undefined) !== (said['request of'] === undefined) ? '"request" and "request of" are said together'
     : choices.length > 0 && !choices.includes(said.right as string) ? 'none of its choices is the one under "right"'
     : choices.length > 0 && waits(step) ? 'it waits for an answer and for something else' : undefined
 }
 /** Whether all a step waits for is so. */
-const isSo = (step: Here, read: Read, to: number, requested: boolean): boolean => {
+const isOver = (step: Here, read: Read, to: number, requested: boolean): boolean => {
   const said = step.parameters, until = said.until as string | undefined, dot = until?.lastIndexOf('.') ?? 0
   if (said.time !== undefined && to < (said.time as number)) return false
   if (said.request !== undefined && !requested) return false
   if (until === undefined) return true
-  const is = read.component(until.slice(0, dot))?.variables[until.slice(dot + 1)], least = said['at least'], most = said['at most']
-  return is !== undefined && (least === undefined || (is as number) >= (least as number)) && (most === undefined || (is as number) <= (most as number))
-    && (said['is true'] === undefined || is === said['is true']) && (said['is text'] === undefined || is === said['is text'])
+  return isSo(read.component(until.slice(0, dot))?.variables[until.slice(dot + 1)], said) === true
 }
 
 /** Requests what a step contains for `when`, where its time has come and it was not requested yet. */
@@ -92,7 +90,7 @@ export const engine: EngineCode = () => {
       if (requested !== step.variables.requested) gave.variables[step.name] = { requested }
       requests(gave, read, step, led ? ['begins'] : ['begins', 'alone'], to - (step.variables['began at'] as number), role)
       if (!waits(step)) return given(gave, read, role)
-      const before = step.variables['so since'] as number, since = !isSo(step, read, to, requested) ? -1 : before < 0 ? to : before
+      const before = step.variables['so since'] as number, since = !isOver(step, read, to, requested) ? -1 : before < 0 ? to : before
       if (since !== before) gave.variables[step.name] = { ...gave.variables[step.name], 'so since': since }
       if (since >= 0 && to - since >= (said.for as number)) ends(gave, read, step, to, role)
       return given(gave, read, role)

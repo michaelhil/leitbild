@@ -15,6 +15,10 @@ const gauge: EngineCode = () => ({ compute: (to, read) => ({ variables: { [read.
 const instrument: Definition = { form: 'definition/1', name: 'tools/gauge', means: 'An instrument.', engine: { code: 'gauge' }, variables: {
   shows: { sort: 'number', means: 'the level; not set while it shows nothing, and then "not shown because" says why' },
   held: { sort: 'number', means: 'what it showed last' },
+  more: { sort: 'data', means: 'what else it sends, each by its name' },
+  last: { sort: ['number'], means: 'what it showed before' },
+  on: { sort: 'true or false', means: 'whether it is on' },
+  of: { sort: 'name', means: 'what it is a gauge of' },
   'not shown because': { sort: 'text', 'one of': ['failed', 'out of range', 'not computed yet'], means: 'why it shows nothing; not set while it shows' } } }
 /** One check of the gauge, this deep in the procedure. */
 const check = (label: string, deep: number, parameters: Named<Data> = {}): Use =>
@@ -65,6 +69,17 @@ test('a check that names a variable that is not there, or as the reason one that
   const wrong = { ...definitions, read: async (name: string) => { const one = await definitions.read(name); return one?.name === 'tools/reading#1' ? JSON.parse(JSON.stringify(one).replaceAll('"why":"not shown because"', '"why":"not shown becaus"')) as Definition : one } }
   const told = await start(wrong, 'tools/try', 'try-1', '/desk', { procedure, gauge }).then(({ answer }) => JSON.stringify(answer), (failed: Error) => failed.message)
   expect(told).toContain('has no variable of that name')
+})
+
+test('a check that compares a variable of another sort than its word asks for is refused, and both sorts are said', async () => {
+  const { act, at } = await start(definitions, 'tools/try', 'try-1', '/desk', { procedure, gauge }), check = '/procedure/look/plain/one', before = await at(check)
+  const why = async (parameters: Named<Data>): Promise<unknown> => { const answer = await act(check, 'set', { parameters: { 'at least': null, ...parameters } }) as { readonly done: boolean; readonly why?: string }; return answer.done || answer.why?.split('the check one of plain: ')[1]?.replace(/\.$/, '') }
+  expect(await why({ variable: 'held', 'is text': '3' })).toBe('"is text" asks for a text, and "held" of /gauge is a number')
+  expect(await why({ variable: 'not shown because', 'at most': 3 })).toBe('"at most" asks for a number, and "not shown because" of /gauge is a text')
+  expect(await why({ variable: 'shows', 'at least': 5, 'is true': true })).toBe('"is true" asks for true or false, and "shows" of /gauge is a number')
+  expect([await why({ variable: 'more', 'is true': true }), await why({ variable: 'last', above: 1 })]).toEqual(['"is true" asks for true or false, and "more" of /gauge is data with names', '"above" asks for a number, and "last" of /gauge is a list'])
+  expect(await at(check)).toEqual(before)
+  expect([await why({ variable: 'not shown because', 'is text': 'failed' }), await why({ variable: 'on', 'is text': null, 'is true': false }), await why({ variable: 'of', 'is true': null, 'is text': '/gauge' })]).toEqual([true, true, true])
 })
 
 test('the page says the variable, the reason and what the variable means, and of one that was read nothing', () => {
