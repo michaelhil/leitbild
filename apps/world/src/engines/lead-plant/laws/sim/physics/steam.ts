@@ -7,7 +7,7 @@ import {
 } from './electrical.ts'
 import {
   bypassFlow, condenserPa, condensateShaftKw, cycleKj, cycleSchema, feedShaftKw, fullSteam, fullTurbine, guessCycle, headerH, headerKgPerMpa, hotwellFullKg, lineDrainFlow, seaWarmedC, stepCycle, tankLeastKg, tankLevel, tankMpa,
-  topSteamFlow, turbineFlow, turbineFullPosition, waterInLine, type Cycle,
+  topSteamFlow, turbineFlow, turbineFullPosition, toHeatersKgPerS, waterInLine, type Cycle,
 } from './steam-cycle.ts'
 import {
   coldestTubeC, finish, finishFitting, fullFeedKgPerS, fullLeadKgPerS, frozenLossPa, wayShut, generatorKj, generatorSchema, guessGenerator, inletLoss, isDry, outletLoss, prepare, steamC, type Coming, type Finished, type Prepared,
@@ -470,7 +470,7 @@ export const readSteam = (state: SteamState, orders: Orders): Readings => {
     'CP.twoStands': buses[1] === true && orders('CP.twoFails') === true && secondWanted(electrical, buses[0] === true && orders('CP.oneFails') !== true, shown.condensateKgPerS), 'LPH.outletTemperature': cycle.lowHeaters[1]!,
     'DEA.temperature': boilingC(tankMpa(cycle)), 'DEA.pressure': tankMpa(cycle), 'DEA.level': 100 * tankLevel(cycle),
     'FP.speed': feedPumps === 0 ? 0 : feedSpeed(shown.feedPumpMpa - tankMpa(cycle), shown.feedKgPerS / feedPumps / (fullSteam / 2)), 'FP.flow': shown.feedKgPerS, 'FP.running': feedPumps, 'FP.shortOfWater': feedPumpsDry(electrical, tankLevel(cycle)), 'HPH.outletTemperature': cycle.highHeaters[1]!,
-    'TOP.outletTemperature': cycle.topCells.at(-1)!, 'TOP.steamFlow': shown.topKgPerS, 'TOP.steamValvePosition': travel(valves.top), 'TOP.shellPressure': boilingMpa(cycle.topShellC),
+    'TOP.outletTemperature': cycle.topCells.at(-1)!, 'TOP.steamFlow': shown.topKgPerS, 'TOP.drainToHeaters': toHeatersKgPerS(shown.topKgPerS, shown.turbineKgPerS), 'TOP.steamValvePosition': travel(valves.top), 'TOP.shellPressure': boilingMpa(cycle.topShellC),
     'FWH.flow': shown.feedKgPerS, 'FWH.temperature': pipeC,
     'SEA.temperature': valueOf('seaC'), 'SP.speed': 590 * meanSpeed(electrical.seaPumps), 'SP.flow': sea, 'SP.running': running(electrical.seaPumps), 'SP.aStands': !buses[0] || orders('COND.seaWaterLost') === true || orders('SP.aFails') === true, 'SP.bStands': !buses[1] || orders('COND.seaWaterLost') === true || orders('SP.bFails') === true, 'OUTFALL.temperature': seaWarmedC(shown.seaKw, sea),
     'GCB.closed': electrical.breakerClosed, 'GRID.energized': electrical.gridLive, 'GRID.netPower': surplusKw / 1_000, 'GRID.importPower': Math.max(0, -surplusKw),

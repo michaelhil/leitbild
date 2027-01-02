@@ -198,6 +198,8 @@ export interface CycleStep {
 
 /** The top heater's drain goes to the high-pressure heaters while the turbine feeds these with bleed steam, else to the deaerator. */
 const drainToHeaters = (share: number): number => clamp((share - 0.1) / 0.1, 0, 1)
+/** What of it goes to the high-pressure heaters now; the rest goes to the deaerator. */
+export const toHeatersKgPerS = (topKgPerS: number, turbineKgPerS: number): number => topKgPerS * drainToHeaters(turbineKgPerS / fullTurbine)
 /** What the deaerator needs no more goes on to the condenser, by its pressure. */
 const drainToCondenser = (mpa: number): number => clamp((mpa - 0.84) / 0.06, 0, 1)
 
@@ -214,7 +216,7 @@ export const stepCycle = (from: Cycle, through: Through): CycleStep => {
   const topCells = from.topCells.map(t => { const cell = warmed(t, topCellHolds, feed, arriving, alongCell(each, feed, feedMpa, t), from.topShellC, feedMpa, seconds); arriving = cell.leavingH; topKw += cell.kw; return cell.t })
   const pipe = from.pipe.map(t => { const cell = warmed(t, pipeCellHolds, feed, arriving, 0, t, feedMpa, seconds); arriving = cell.leavingH; return cell.t })
   const topShellC = from.topShellC + seconds * (topKgPerS * (steamH - drainH) - topKw) / topShellHolds
-  const toHeaters = topKgPerS * drainToHeaters(share), pastHeaters = topKgPerS - toHeaters
+  const toHeaters = toHeatersKgPerS(topKgPerS, turbineKgPerS), pastHeaters = topKgPerS - toHeaters
   const pumpedFeedH = from.tankH + (feed > 0 ? feedShaftKw(from, feed, through.feedPumpMpa) / feed : 0)
   const high = bleedHeater(from.highHeaters[1]!, highHeaterHolds, highHeaterPasses, feed, waterOfTemperature(feedMpa, from.highHeaters[0]!).h, feedMpa, at.high, share, { kgPerS: toHeaters, h: drainH }, seconds, fullBleeds.high)
   const middle = bleedHeater(from.highHeaters[0]!, highHeaterHolds, highHeaterPasses, feed, pumpedFeedH, feedMpa, at.middle, share, high.drain, seconds, fullBleeds.middle)

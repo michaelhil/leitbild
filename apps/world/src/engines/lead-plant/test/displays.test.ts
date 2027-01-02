@@ -118,7 +118,7 @@ test('every binding names a variable that its part has, and every part that is d
     else expect(binding.unit === 'degC' ? says : '').toBe('')
   }
   // A display holds one reading of each variable. Where today's picture reads one in two ways, the tool left the second out: the word
-  // for how far a valve is open, whether a cable has power by the output it carries, and the number where a box runs by it.
+  // for how far a valve is open, whether a diesel's cable has power by the output it carries, and the number where a box runs by it.
   const twice = shown.flatMap(one => {
     const ways = new Map<string, Set<string>>(), drawn = drawnOf(one)
     const all: readonly (Pick<Row, 'ref' | 'unit' | 'quantity'> & ReadAs)[] = [...rowsIn(one), ...(drawn?.nodes ?? []).flatMap(node => [...node.bindings, ...(node.stop?.far.flatMap(far => far.bindings) ?? [])]), ...(drawn?.edges ?? []).flatMap(edge => edge.bindings)]
@@ -137,7 +137,7 @@ test('every binding names a variable that its part has, and every part that is d
   expect(astray).toEqual([])
   const sorts = new Map<string, number>()
   for (const { ref, what } of secondWays) { const sort = `${what.replace(/ [A-Z][A-Z0-9-]*$/, '').replace(/ ".*"$/, '')} by ${ref.slice(ref.indexOf('.') + 1)}`; sorts.set(sort, (sorts.get(sort) ?? 0) + 1) }
-  expect(Object.fromEntries(sorts)).toEqual({ 'conducting of the box by position': 90, 'conducting of the line by electric-power': 4, 'conducting of the line by power': 8, 'the row by position': 11, 'the row by speed': 5 })
+  expect(Object.fromEntries(sorts)).toEqual({ 'conducting of the box by position': 90, 'conducting of the line by power': 8, 'the row by position': 11, 'the row by speed': 5 })
   // What today's picture reads and no variable of the plant tells: four small lines, and what is of the unit as a whole.
   expect(lacks.map(one => one.path).sort()).toEqual(['COLD-OX.flowKgPerS', 'HOT-RT.flowKgPerS', 'OX-COLD.flowKgPerS', 'VESSEL-HOT.flowKgPerS', 'csf.fuel-cooling', 'csf.heat-removal', 'csf.lead-liquid', 'csf.shutdown', 'csf.supply', 'mode'])
 })

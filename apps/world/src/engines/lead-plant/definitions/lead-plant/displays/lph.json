@@ -190,7 +190,7 @@
       { "id": "LPH-DEA", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "cp.flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "DEA-FP", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "FP-HPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "s0.edge", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "top.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "s0.edge", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "top.drain-to-heaters", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "s1.edge", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] }
       ]
       }

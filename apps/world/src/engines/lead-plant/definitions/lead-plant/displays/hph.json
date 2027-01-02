@@ -395,7 +395,7 @@
       { "id": "FVC-SGC", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fvc.flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "FWH-FVD", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fvd.flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "FVD-SGD", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fvd.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "TOP-HPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "top.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "TOP-HPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "top.drain-to-heaters", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "LPH-DEA", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "cp.flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "DEA-FP", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "FP-HPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] },

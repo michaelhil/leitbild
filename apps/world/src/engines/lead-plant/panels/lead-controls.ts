@@ -100,6 +100,12 @@ export const sendsInOrder = (request: Reach['request'], tells: (answers: readonl
  *  `why` says why there is nothing to open. */
 export type Fitting = { readonly label: string; readonly shelf: string; readonly of: string } | { readonly label?: string; readonly why: string }
 const numberOf = (label: unknown): string => String(label).split(' ')[0]!
+/** The procedure that is under way in the unit and leads on to the one that fits, by its number: it is gone on with first. */
+export const leadingIn = (unit: Held, all: All): string | undefined => {
+  const fits = numberOf(unit.variables?.procedure), held = (one: Held): Held[] => one.contains.flatMap(name => all.get(name) ?? [])
+  const first = procedureToOpen(fits, held(unit).flatMap(held).filter(one => one.variables?.progress === 'under way').map(one => numberOf(one.parameters?.label)))
+  return first === fits ? undefined : first
+}
 /** The unit names it by its number and title, and the unit's shelf offers it under the same words. One that is under way and leads on
  *  to it is ended first, as the procedures themselves say it (laws/procedures.ts). */
 export const fittingIn = (unit: Held, all: All, definitions: Definitions): Fitting => {
@@ -108,9 +114,8 @@ export const fittingIn = (unit: Held, all: All, definitions: Definitions): Fitti
   const shelves = unit.contains.flatMap(name => all.get(name) ?? []), shelf = shelves.find(one => offersOf(one, definitions).some(offer => offer.label === label))
   const offer = offersOf(shelf, definitions).find(one => one.label === label)
   if (shelf === undefined || offer === undefined) return { label, why: 'It is not offered from here.' }
-  const open = shelf.contains.flatMap(name => all.get(name) ?? []), running = open.filter(one => one.variables?.progress === 'under way').map(one => numberOf(one.parameters?.label))
-  const first = procedureToOpen(numberOf(label), running)
-  if (first !== numberOf(label)) return { label, why: `${first} is under way and leads on to it: go on there.` }
+  const first = leadingIn(unit, all)
+  if (first !== undefined) return { label, why: `${first} is under way and leads on to it: go on there.` }
   return all.has(nameOn(shelf.name, offer.of)) ? { label, why: 'It is open, at the top of the session\'s page.' } : { label, shelf: shelf.name, of: offer.of }
 }
 
@@ -127,8 +132,8 @@ export type UnitNow = {
   readonly before: readonly Said[]; readonly facts: readonly Fact[]; readonly after: readonly Said[]
 }
 /** How the unit stands now: after a trip its facts and the procedure that says what to do, at power what each alarm says and asks
- *  for. `unit` and `protection` are their variables. */
-export const unitNow = (unit: Named<Data>, protection: Named<Data> = {}): UnitNow => {
+ *  for. `unit` and `protection` are their variables, `leading` the procedure under way that leads on to the one that fits. */
+export const unitNow = (unit: Named<Data>, protection: Named<Data> = {}, leading?: string): UnitNow => {
   const text = (name: string): string | undefined => { const said = unit[name]; return typeof said === 'string' ? said : undefined }
   const asks = listIn<Ask>(unit.asks), facts = unit.facts === null || unit.facts === undefined ? undefined : listIn<Fact>(unit.facts), first = text('first'), refused = protection['not reset because']
   // Only an alarm that cannot wait stands before the facts: with all power lost five urgent ones would push them out of sight.
@@ -141,7 +146,7 @@ export const unitNow = (unit: Named<Data>, protection: Named<Data> = {}): UnitNo
     // The list says it too, where there is one.
     ...(facts === undefined && text('steam generators') !== undefined ? [{ text: text('steam generators')! }] : []),
     ...leads.map(ask => asked(ask, true)),
-    ...(procedure === undefined ? [] : [{ before: 'What to do stands in the procedure ', strong: procedure, text: procedure.endsWith('?') ? '' : '.' }]),
+    ...(procedure === undefined ? [] : leading !== undefined ? [{ before: 'Go on in ', strong: leading, text: `. It is under way and leads on to ${procedure}.` }] : [{ before: 'What to do stands in the procedure ', strong: procedure, text: procedure.endsWith('?') ? '' : '.' }]),
   ]
   return {
     heading: unitNowHeading({ ...startingProjection, asks: [...asks], ...(facts === undefined ? {} : { facts: [...facts] }) }),

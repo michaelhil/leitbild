@@ -46,7 +46,7 @@ const ofPair: Readonly<Record<string, 'sum' | 'mean' | 'least' | 'most'>> = {
 const unitReading: Readonly<Record<string, string>> = { 'SG.leadFlow': 'LP.flow', 'FV.position': 'SG.feedValvePosition', 'FV.flow': 'SG.feedFlow', 'SV.position': 'SG.steamValvePosition', 'SV.flow': 'SG.steamFlow' }
 /** What each line carries: the flow of a part at one of its ends. */
 const lineFlow: Readonly<Record<string, string>> = {
-  'CORE-HOT': 'CORE.leadFlow', 'COLD-CORE': 'CORE.leadFlow', 'HDR-TCV': 'TCV.flow', 'TCV-TG': 'TCV.flow', 'TG-COND': 'TG.exhaustFlow', 'HDR-BYP': 'BYP.flow', 'BYP-COND': 'BYP.flow', 'HDR-TOP': 'TOP.steamFlow', 'TOP-HPH': 'TOP.steamFlow',
+  'CORE-HOT': 'CORE.leadFlow', 'COLD-CORE': 'CORE.leadFlow', 'HDR-TCV': 'TCV.flow', 'TCV-TG': 'TCV.flow', 'TG-COND': 'TG.exhaustFlow', 'HDR-BYP': 'BYP.flow', 'BYP-COND': 'BYP.flow', 'HDR-TOP': 'TOP.steamFlow', 'TOP-HPH': 'TOP.drainToHeaters',
   'COND-CP': 'CP.flow', 'CP-LPH': 'CP.flow', 'LPH-DEA': 'CP.flow', 'DEA-FP': 'FP.flow', 'FP-HPH': 'FP.flow', 'HPH-TOP': 'FP.flow', 'TOP-FWH': 'FP.flow',
   'SEA-SP': 'SP.flow', 'SP-COND': 'SP.flow', 'COND-OUTFALL': 'SP.flow', 'AIR-DMP': 'DMP.flow', 'DMP-RVAC': 'DMP.flow', 'RVAC-STACK': 'DMP.flow',
   ...Object.fromEntries(pairs.flatMap(pair => [
@@ -54,9 +54,9 @@ const lineFlow: Readonly<Record<string, string>> = {
     [`FWH-FV${pair}`, `FV${pair}.flow`], [`FV${pair}-SG${pair}`, `FV${pair}.flow`], [`SG${pair}-SV${pair}`, `SV${pair}.flow`], [`SV${pair}-HDR`, `SV${pair}.flow`],
   ])),
 }
-/** Whether a cable has power, by a reading that says so: yes itself, or more than nothing. */
+/** Whether a cable has power, by a reading that says so: yes itself, or more than nothing. With the breaker closed the generator's cable has the grid's voltage, also while it gives nothing. */
 const cableLive: Readonly<Record<string, string>> = {
-  'TG-GCB': 'TG.electricPower', 'GCB-GRID': 'GCB.closed', 'GRID-BUSA': 'GRID.energized', 'GRID-BUSB': 'GRID.energized', 'DGA-BUSA': 'DGA.power', 'DGB-BUSB': 'DGB.power', 'BUSA-BATA': 'BUSA.energized', 'BUSB-BATB': 'BUSB.energized',
+  'TG-GCB': 'GCB.closed', 'GCB-GRID': 'GCB.closed', 'GRID-BUSA': 'GRID.energized', 'GRID-BUSB': 'GRID.energized', 'DGA-BUSA': 'DGA.power', 'DGB-BUSB': 'DGB.power', 'BUSA-BATA': 'BUSA.energized', 'BUSB-BATB': 'BUSB.energized',
 }
 /** The two single readings a pair's reading is made of; none where the path is no pair's. */
 const madeOf = (path: string): readonly string[] => {

@@ -28,8 +28,10 @@ test('tripped by hand at full power and reset ten minutes later, the turbine run
   const unit = operate(); unit.run(5)
   unit.order('TG.trip', true); unit.run(1)
   // At once: no steam to the turbine, no power, the breaker open. The reactor stays on.
-  expect([unit.is('TG.tripped'), unit.is('GCB.closed'), unit.read('TG.electricPower'), unit.read('TCV.flow')]).toEqual([true, false, 0, 0])
+  expect([unit.is('TG.tripped'), unit.is('GCB.closed'), unit.read('TG.electricPower'), unit.read('TCV.flow')]).toEqual([true, false, 0, 0]); expect(unit.is('TG-GCB.energized')).toBe(false)
   unit.run(599)
+  // The top heater has more steam than at full load, and with no bleed steam in the heaters before it all its drain goes to the deaerator.
+  expect(unit.read('TOP.steamFlow')).toBeGreaterThan(15); expect([unit.read('TOP.drainToHeaters'), unit.read('TOP-HPH.flowKgPerS')]).toEqual([0, 0])
   expect([unit.is('CORE.tripOrder'), unit.alarms()]).toEqual([false, ['Turbine tripped']]); within(unit.read('CORE.thermalPower'), 70, 5)
   // It has coasted down, and turns on its own: between a quarter and a third of its speed.
   const coasted = unit.read('TG.speed'); expect(coasted).toBeGreaterThan(700); expect(coasted).toBeLessThan(1_000)
@@ -43,6 +45,7 @@ test('tripped by hand at full power and reset ten minutes later, the turbine run
   within(up, (fullSpeed - from - 300) / 5, 2); expect(early).toBe(0)
   // On the grid in that step, with what 1.5 kg/s give: between 0.5 and 2 MW. It takes up load from there.
   expect([unit.is('GCB.closed'), unit.is('TG.onLine'), unit.is('TG.loading')]).toEqual([true, true, true]); expect(unit.read('TG.electricPower')).toBeGreaterThan(0.5); expect(unit.read('TG.electricPower')).toBeLessThan(2)
+  expect(unit.is('TG-GCB.energized')).toBe(true)
   const first = unit.read('TCV.flow'); unit.run(120)
   within(unit.read('TCV.flow') - first, 2 * perMinute, 0.3); within(unit.read('CORE.thermalPower'), 70, 5); expect(unit.read('BYP.flow')).toBeGreaterThan(10)
   // 8.3 minutes after the breaker closed the turbine has all the steam of half load, the bypass is shut, and the plant leaves half load.
@@ -55,6 +58,8 @@ test('tripped by hand at full power and reset ten minutes later, the turbine run
   unit.run(300, look); within(unit.read('CORE.thermalPower'), 70 + 0.25 * 140, 8)
   unit.run(480, look); within(unit.read('TG.electricPower'), 57.5, 1.5)
   expect([unit.is('CORE.tripOrder'), unit.is('TG.tripped'), unit.alarms()]).toEqual([false, false, []]); expect(hottest).toBeLessThan(580); expect(coldestFeed).toBeGreaterThan(335)
+  // At full load the whole drain goes to the heaters again.
+  within(unit.read('TOP-HPH.flowKgPerS'), 13.8, 0.5); expect(unit.read('TOP-HPH.flowKgPerS')).toBe(unit.read('TOP.steamFlow'))
 }, 120_000)
 
 test('reset at once, the turbine is back at its speed within seconds, and still takes its load no faster', () => {

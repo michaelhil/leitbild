@@ -11,7 +11,7 @@ type Unit = ReturnType<typeof operate>
 const all = (unit: Unit, isolated: boolean): void => { for (let one = 1; one <= 8; one++) unit.order(`SG${one}.isolate`, isolated) }
 const within = (value: number, wanted: number, by: number): void => { expect(Math.abs(value - wanted), `${value} is not ${wanted} within ${by}`).toBeLessThanOrEqual(by) }
 /** After how many seconds the alarm comes, or 0. */
-const comes = (unit: Unit, seconds: number, title = alarm): number => { let at = 0, second = 0; unit.run(seconds, () => { second++; if (at === 0 && unit.alarms().includes(title)) at = second }); return at }
+const comes = (unit: Unit, seconds: number, title = alarm, look = (): void => {}): number => { let at = 0, second = 0; unit.run(seconds, () => { second++; look(); if (at === 0 && unit.alarms().includes(title)) at = second }); return at }
 /** After how many seconds the reactor trips, or 0; the run ends there. */
 const trips = (unit: Unit, seconds: number): number => { for (let second = 1; second <= seconds; second++) { unit.run(1); if (unit.is('CORE.tripOrder')) return second } return 0 }
 
@@ -68,12 +68,16 @@ test('rods put in by hand at 15 MW: cold lead gives wet steam, all eight isolate
   const unit = operate(); unit.order('TG.loadDemand', 15); unit.run(2_400)
   expect(unit.alarms()).toEqual([])
   unit.order('CORE.rodsAutomatic', false); unit.run(2); unit.order('CORE.rodDemand', 0)
-  expect(comes(unit, 1_800)).toBeGreaterThan(300)
+  let none = 0, dark = 0
+  const look = (): void => { if (unit.is('TG.onLine') && unit.read('TG.electricPower') < 0.1) { none++; if (!unit.is('TG-GCB.energized')) dark++ } }
+  expect(comes(unit, 1_800, alarm, look)).toBeGreaterThan(300)
   expect([1, 2, 3, 4, 5, 6, 7, 8].every(one => unit.is(`SG${one}.isolate`))).toBe(true)
   const title = unit.instance.plant.automation.operatingModes.find(({ condition }) => evaluateCondition({ system: unit.instance.plant, runtime: unit.instance.runtime, condition: condition as never }).matches)!.label
   expect([unit.firstCause(), title]).toEqual([undefined, 'Reactor on, below 10 % power'])
   // Without steam the turbine gives no power, and trips after half a minute of that: the grid shall not turn it.
-  let none = 0; unit.run(300, () => { if (unit.is('TG.onLine') && unit.read('TG.electricPower') < 0.1) none++ })
+  unit.run(300, look)
+  // For those seconds its cable has the grid's voltage: the breaker is still closed.
+  expect(none).toBeGreaterThanOrEqual(29); expect(dark).toBe(0); expect(unit.is('TG-GCB.energized')).toBe(false)
   expect(none).toBeLessThanOrEqual(31); expect(unit.is('TG.onLine')).toBe(false); expect(unit.alarms()).toContain('Turbine tripped'); expect(unit.firstCause()).toBeUndefined()
 }, 120_000)
 

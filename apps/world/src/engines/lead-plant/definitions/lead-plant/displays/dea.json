@@ -191,7 +191,7 @@
       }
       ],
       "edges": [
-      { "id": "TOP-HPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "top.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "TOP-HPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "top.drain-to-heaters", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "COND-CP", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "cp.flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "CP-LPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "cp.flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "LPH-DEA", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "cp.flow", "quantity": "flow", "unit": "kg/s" }] },

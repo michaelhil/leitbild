@@ -4,7 +4,7 @@
   import { visualOf } from '../../../views/visuals.ts'
   import { openOn } from '../../procedure/open.ts'
   import Control from '../Control.svelte'
-  import { fittingIn, GROUPS, hoursKept, orderedIn, protectionIn, sendsInOrder, unitNow, type Offered, type Said } from './lead-controls.ts'
+  import { fittingIn, GROUPS, hoursKept, leadingIn, orderedIn, protectionIn, sendsInOrder, unitNow, type Offered, type Said } from './lead-controls.ts'
   import { around, NO_READING, partsIn, standsWords, type Became } from './lead-read.ts'
 
   /**
@@ -17,7 +17,7 @@
   const { held, definition, visual, all, definitions, time, date, broken, may, request, choose }: PanelGiven = $props()
   const stands = $derived(standsWords(held, date, time))
   const parts = $derived(partsIn(held, all)), orders = $derived(orderedIn(parts)), unit = $derived(held.variables ?? {})
-  const protection = $derived(protectionIn(held, all)), now = $derived(unitNow(unit, protection?.variables)), fitting = $derived(fittingIn(held, all, definitions))
+  const protection = $derived(protectionIn(held, all)), now = $derived(unitNow(unit, protection?.variables, leadingIn(held, all))), fitting = $derived(fittingIn(held, all, definitions))
   /** The plant that holds the parts: where its definition says so, its panel shows the hours to a limit. */
   const plant = $derived.by(() => { const [first] = parts.values(); return first === undefined ? undefined : around(first, all) })
   const between = $derived(plant !== undefined && visualOf(definitions.get(plant.of ?? ''), 'panel')?.code === 'lead-between' && hoursKept(unit) ? plant : undefined)

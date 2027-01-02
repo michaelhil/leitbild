@@ -488,7 +488,7 @@
       },
       { "id": "s1.edge", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "tcv.flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "s2.edge", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "byp.flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "s3.edge", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "top.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "s3.edge", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "top.drain-to-heaters", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "s4.edge", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] },
       {
       "id": "s5.edge",

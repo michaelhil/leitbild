@@ -1499,7 +1499,7 @@
       { "id": "HDR-BYP", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "byp.flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "BYP-COND", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "byp.flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "HDR-TOP", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "top.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "TOP-HPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "top.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "TOP-HPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "top.drain-to-heaters", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "COND-CP", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "cp.flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "CP-LPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "cp.flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "LPH-DEA", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "cp.flow", "quantity": "flow", "unit": "kg/s" }] },
@@ -1516,16 +1516,7 @@
       {
       "id": "TG-GCB",
       "mediumKind": "electric-ac",
-      "bindings": [
-      {
-      "role": "conducting",
-      "ref": "tg.electric-power in words",
-      "quantity": "state",
-      "unit": "",
-      "turns": { "off to": 0, "on from": 0 },
-      "variable": "tg.electric-power"
-      }
-      ]
+      "bindings": [{ "role": "conducting", "ref": "tg.on-line", "quantity": "state", "unit": "", "turns": {} }]
       },
       {
       "id": "GCB-GRID",

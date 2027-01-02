@@ -244,7 +244,7 @@ export const lfrKinds: ReadonlyMap<ComponentKind, ComponentDefinition> = new Map
   kind('lfrHighPressureHeater', 'High-pressure heaters', { inlet: into('through'), outlet: outOf('through'), drain: into('heating') }, [temperature('outletTemperature', 'Water leaving', 400)], { keyValues: ['outletTemperature'] }),
   kind('lfrHeater', 'Feedwater heater', through(), [temperature('outletTemperature', 'Water leaving', 400)], { keyValues: ['outletTemperature'] }),
   kind('lfrTopHeater', 'Top heater', { waterInlet: into('water'), waterOutlet: outOf('water'), steamInlet: into('heating', 'steam'), drain: outOf('heating') }, [
-    temperature('outletTemperature', 'Feedwater to the steam generators', 400, kept), flow('steamFlow', 'Heating steam flow'), share('steamValvePosition', 'Heating steam valve open', 'position'),
+    temperature('outletTemperature', 'Feedwater to the steam generators', 400, kept), flow('steamFlow', 'Heating steam flow'), flow('drainToHeaters', 'Part of its drain that goes to the high-pressure heaters'), share('steamValvePosition', 'Heating steam valve open', 'position'),
     pressure('shellPressure', 'Steam pressure in the heater'), fault('steamLost', 'Heating steam valve fails shut'),
   ], { keyValues: ['outletTemperature'], energy: [{ role: 'transfer', from: 'heating', to: 'water' }] }),
   kind('lfrDeaerator', 'Deaerator', through(), [

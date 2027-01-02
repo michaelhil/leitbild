@@ -571,7 +571,7 @@
       { "id": "SGD-SVD", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "sgd.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "SVD-HDR", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "svd.flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "HDR-TOP", "mediumKind": "steam", "bindings": [{ "role": "flow", "ref": "top.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
-      { "id": "TOP-HPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "top.steam-flow", "quantity": "flow", "unit": "kg/s" }] },
+      { "id": "TOP-HPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "top.drain-to-heaters", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "DEA-FP", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "FP-HPH", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] },
       { "id": "HPH-TOP", "mediumKind": "fluid", "bindings": [{ "role": "flow", "ref": "fp.flow", "quantity": "flow", "unit": "kg/s" }] },
@@ -601,6 +601,12 @@
       "limits": [{ "at": 335, "says": "alarm low" }]
       },
       { "label": "Heating steam flow · Top heater", "quantity": "flow", "unit": "kg/s", "ref": "top.steam-flow" },
+      {
+      "label": "Part of its drain that goes to the high-pressure heaters · Top heater",
+      "quantity": "flow",
+      "unit": "kg/s",
+      "ref": "top.drain-to-heaters"
+      },
       { "label": "Heating steam valve open · Top heater", "quantity": "fraction", "unit": "%", "ref": "top.steam-valve-position" },
       { "label": "Steam pressure in the heater · Top heater", "quantity": "pressure", "unit": "MPa", "ref": "top.shell-pressure" }
       ]

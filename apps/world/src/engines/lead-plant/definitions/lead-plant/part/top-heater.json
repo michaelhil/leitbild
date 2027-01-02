@@ -6,6 +6,7 @@
   "variables": {
     "outlet-temperature": { "means": "Feedwater to the steam generators.", "sort": "number", "unit": "K" },
     "steam-flow": { "means": "Heating steam flow.", "sort": "number", "unit": "kg/s" },
+    "drain-to-heaters": { "means": "Part of its drain that goes to the high-pressure heaters.", "sort": "number", "unit": "kg/s" },
     "steam-valve-position": { "means": "Heating steam valve open.", "sort": "number", "unit": "%" },
     "shell-pressure": { "means": "Steam pressure in the heater.", "sort": "number", "unit": "MPa" }
   },
@@ -15,6 +16,7 @@
         "label": "label",
         "outlet-temperature": "outlet-temperature",
         "steam-flow": "steam-flow",
+        "drain-to-heaters": "drain-to-heaters",
         "steam-valve-position": "steam-valve-position",
         "shell-pressure": "shell-pressure"
       }

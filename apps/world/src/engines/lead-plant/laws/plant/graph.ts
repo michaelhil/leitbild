@@ -77,7 +77,7 @@ export const lfrGraph = (): PlantGraphSpec => published({
     component('DEA', 'lfrDeaerator', 'Deaerator', { pressureMpa: valueOf('deaeratorPressureMpa') }, [], named('Deaerator')),
     component('FP', 'lfrFeedPumps', 'Feedwater pumps', { count: 3 }, [], named('Feed pumps', { shortNames: { flow: 'Feedwater flow' } })),
     component('HPH', 'lfrHighPressureHeater', 'High-pressure heaters', {}, [], named('HP heaters')),
-    component('TOP', 'lfrTopHeater', 'Top heater', { valveKgPerS: valueOf('topHeaterValveKgPerS') }, [], named('Top heater', { shortNames: { outletTemperature: 'Feedwater', steamFlow: 'Heating steam', steamValvePosition: 'Steam valve', shellPressure: 'Heater pressure' } })),
+    component('TOP', 'lfrTopHeater', 'Top heater', { valveKgPerS: valueOf('topHeaterValveKgPerS') }, [], named('Top heater', { shortNames: { outletTemperature: 'Feedwater', steamFlow: 'Heating steam', drainToHeaters: 'Drain to HP heaters', steamValvePosition: 'Steam valve', shellPressure: 'Heater pressure' } })),
     component('FWH', 'lfrFeedwaterHeader', 'Feedwater header', {}, [], named('Feedwater')),
     component('SEA', 'lfrBoundary', 'Sea water intake', { temperatureC: valueOf('seaC') }, [], named('Sea')),
     component('SP', 'lfrSeaPumps', 'Sea water pumps', { count: 2 }, [], named('Sea pumps', { shortNames: { minutesToPump: 'Min to pump mended' }, momentary: ['mendPump'] })),

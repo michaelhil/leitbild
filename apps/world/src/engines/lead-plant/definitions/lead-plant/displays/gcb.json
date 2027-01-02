@@ -160,16 +160,7 @@
       {
       "id": "TG-GCB",
       "mediumKind": "electric-ac",
-      "bindings": [
-      {
-      "role": "conducting",
-      "ref": "tg.electric-power in words",
-      "quantity": "state",
-      "unit": "",
-      "turns": { "off to": 0, "on from": 0 },
-      "variable": "tg.electric-power"
-      }
-      ]
+      "bindings": [{ "role": "conducting", "ref": "tg.on-line", "quantity": "state", "unit": "", "turns": {} }]
       },
       {
       "id": "GCB-GRID",

@@ -166,7 +166,12 @@ test('the unit\'s panel opens the procedure that fits from the shelf, once; one 
   expect(pumps).toBe(`${shelf}/lfr01-pumps`)
   expect((await now()).fits).toEqual(fits)
   expect(await one.act(pumps!, 'begin')).toMatchObject({ done: true })
-  expect((await now()).fits).toEqual({ label, why: 'LFR01-PUMPS is under way and leads on to it: go on there.' })
+  const worked = await now()
+  expect(worked.fits).toEqual({ label, why: 'LFR01-PUMPS is under way and leads on to it: go on there.' })
+  // The card beside the button says the same, and does not send on to the one that fits before its time.
+  const told = await drawn('lead-controls', worked.page, UNIT)
+  expect(told.words).toContain(`Go on in LFR01-PUMPS. It is under way and leads on to ${label}.`)
+  expect(told.words).not.toContain('What to do stands in the procedure')
   expect(await one.act(pumps!, 'stop', { why: 'to try it' })).toMatchObject({ done: true })
   // Opened it is not begun, and it is not opened a second time.
   const there = await openOn(shelf, 'lead-plant/procedures/lfr01-trip', (await now()).page.all, one.act as PanelGiven['request']), open = await now()

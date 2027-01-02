@@ -279,7 +279,7 @@ export const definitions: readonly Definition[] = [
       first: text('What to look at first. Not set: nothing asks for a look.'),
       asks: data('What the alarms that stand say and ask for, the urgent ones first: a list of title, text, whether it is urgent, and the part it is at. Not set: none asks.'),
       facts: data('How the unit stands, fact by fact, after a trip and in a start: a list of text and whether it is good. Not set at power.'),
-      procedure: text('The procedure that fits the unit as it stands now, by its number and title. Not set: none does.'),
+      procedure: text('The procedure that fits the unit as it stands now, by its number and title. One that is under way and leads on to it is ended first. Not set: none does.'),
       sheet: data('The log sheet: a list with a line for every hour since the reactor was shut down, the latest last, with the second of the session it was begun at (time), the coldest and the hottest lead since then in degrees Celsius, the dampers in percent, and the heat of decay, to the water, to the air and of the heaters in kilowatts. Not set at power.'),
       ordered: { means: 'What was ordered since time last passed; the plant takes it in when time next passes. Only its engine reads it.', sort: 'data', for: ['engine'] },
       carried: { means: 'All that the plant holds, written when the unit is kept or rests, and gone when time passes again. Only its engine reads it.', sort: 'data', for: ['engine'] },

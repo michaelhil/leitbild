@@ -1,7 +1,7 @@
 {
  "plantId": "lfr-unit",
  "layout": 20,
- "plantVersion": "ea8440ef4d092fc6390b295acdcd9d3af8a034ec8774763069be229a74dd3024",
+ "plantVersion": "3b79e4dd0c78c67c00ca603e9da8c2f5efbc9dec902007c3e5495b3f62dc7927",
  "elapsedMs": 259210000,
  "remainderMs": 0,
  "orders": [
@@ -7022,7 +7022,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Moisture in the gas",
-    "message": "A tube leaks, or the meter is off. With more than 10 ppm of hydrogen it is a tube, unless hydrogen was sent through the lead in the last 10 hours (the card Lead chemistry says how long ago that was): the gas cleaning needs that long to burn it off. Then, while the moisture rises, isolate one steam generator after the other, for 3 minutes each. When it no longer rises, leave that one isolated: the moisture takes hours to fall. A healthy one takes about five minutes to come back.",
+    "message": "A tube leaks, or the meter is off. With more than 10 ppm of hydrogen it is a tube, unless hydrogen was sent through the lead in the last 10 hours (the card Lead chemistry says how long ago that was): the gas cleaning needs that long to burn it off. If the moisture falls or stands still with a steam generator isolated, that one leaks: leave it isolated, and isolate no other. The moisture takes hours to fall, and this alarm stays as long. If the moisture still rises, isolate one steam generator after the other, for 3 minutes each. A healthy one takes about five minutes to come back.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
@@ -7049,7 +7049,7 @@
     "effectId": "alarm",
     "kind": "alarm",
     "title": "Much moisture in the gas",
-    "message": "With more than 10 ppm of hydrogen a tube leaks, unless hydrogen was sent through the lead in the last 10 hours (the card Lead chemistry says how long ago that was): the gas cleaning needs that long to burn it off. Then, while the moisture rises, isolate one steam generator after the other now, for 3 minutes each. When it no longer rises, leave that one isolated: the moisture takes hours to fall. A leak that goes on trips the reactor, by the gas pressure, about half an hour after this alarm. With about 5 ppm of hydrogen the meter is off: have it changed, and isolate none.",
+    "message": "With more than 10 ppm of hydrogen a tube leaks, unless hydrogen was sent through the lead in the last 10 hours (the card Lead chemistry says how long ago that was): the gas cleaning needs that long to burn it off. If the moisture falls or stands still with a steam generator isolated, that one leaks: leave it isolated, and isolate no other. The moisture takes hours to fall, and this alarm stays as long. If the moisture still rises, isolate one steam generator after the other now, for 3 minutes each. A leak that goes on trips the reactor, by the gas pressure, about half an hour after this alarm. With about 5 ppm of hydrogen the meter is off: have it changed, and isolate none.",
     "severity": "warning",
     "annunciator": {
      "system": "gas",
