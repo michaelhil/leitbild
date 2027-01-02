@@ -111,7 +111,7 @@
     {#if ways?.['signed in again for'] === undefined}<p>First sign in again, under “How you sign in”.</p>
     {:else if !deletes}<p><button type="button" onclick={() => { deletes = true }}>Delete …</button></p>
     {:else}
-      <p>Your name is taken away, you leave every role, your AIs too, and your talks with the assistant end. What you kept and the sessions that you alone are in charge of go into the bin, and from there for good after some days.
+      <p>Your name is taken away, you leave every role, your AIs too, and your talks with the assistant end. What you kept and the sessions that you alone are in charge of go into the bin, and from there for good after some days; so does a group that nobody else is in. Where others are in it and you alone are in charge, put one of them in charge first.
         A session that others are in charge of too stays. What you did in sessions of others stays written there, under a name made of chance; where somebody let you in by name, what you called yourself may stay beside it. This cannot be undone.</p>
       <p class="press"><button type="button" class="wrong" onclick={() => void isDeleted()}>Delete it for good</button> <button type="button" onclick={() => { deletes = false }}>Keep it</button></p>
     {/if}
