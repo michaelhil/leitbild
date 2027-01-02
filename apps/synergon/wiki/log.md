@@ -5282,3 +5282,8 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 
 - **Why:** what somebody set up stayed in one browser; the owner asked for a way to keep and to share it.
 - **What:** **Set up controls** has **Save to a file** and **Load from a file**, on every page that opens it, the same in Leitbild ([to a file and back](50-implementation/room-layout.md#game-controller)).
+## 2027-01-02 · The ferry quay barrier's small gear turns
+
+- **Why:** the owner looked at the gears in the barrier's box and asked for it. The pinion of the gear motor stood still while the arm rose, its teeth tip to tip with those of the gear segment.
+- **What:** the pinion is a node of its own whose joint follows the arm's, six turns to one and the other way round. Both wheels have involute teeth of the same size (5 mm, 25 degrees, 0.4 mm of play;
+  `rim` in the barrier's `src/lib/shapes.ts`), so they roll on one another: over the whole swing the gap between them stays at 0.2 mm. The shared component is unchanged: there the pinion belongs to the gear motor.
