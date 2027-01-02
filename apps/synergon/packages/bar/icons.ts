@@ -9,7 +9,7 @@ export const paths = {
   measure: 'm3 15 12-12 6 6L9 21z M12 6l3 3m-6 0 2 2m-5 1 3 3',
   pop: 'M13 3h8v8m0-8L10 14M9 5H4v15h15v-5',
   link: 'M9.5 14.5l5-5 M11 6.5l2-2a4.6 4.6 0 0 1 6.5 6.5l-2 2 M13 17.5l-2 2a4.6 4.6 0 0 1-6.5-6.5l2-2',
-  plus: 'M12 5v14 M5 12h14', chevron: 'm7 10 5 5 5-5', next: 'm9 6 6 6-6 6',
+  plus: 'M12 5v14 M5 12h14', minus: 'M5 12h14', levers: 'M12 3.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5 M12 8.5V15 M8 12.5H5V20h14v-7.5h-3', chevron: 'm7 10 5 5 5-5', next: 'm9 6 6 6-6 6',
   collapse: 'M3 4h18v16H3z M9 4v16m8-11-3 3 3 3', expand: 'M3 4h18v16H3z M9 4v16m4-11 3 3-3 3',
   undo: 'M9 4 3 10l6 6 M4 10h10a6 6 0 0 1 6 6v3',
   plan: 'M3 3h18v18h-8m-5 0H3V3m8 0v7h10', fit: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',

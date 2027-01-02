@@ -22,7 +22,7 @@ import { SIMULATIONS } from "../../simulations/index.ts";
 import { covered, jobPanel, lookAt, partsOf, MOVE_MS, stepsOf, summary, workAt, type Work } from "./component-job.ts";
 import { isCurve, KNOWN, quantity, sorted, spread } from "./component-facts.ts";
 import { away, button, h, link, linked, refill, relink } from "../../packages/bar/dom.ts";
-import { deviceNames, eyeInHand, eyeWorks, ownKeys, SHIPPED } from "@leitbild/view"; import { openSetUp } from "@leitbild/view/set-up";
+import { deviceNames, eyeInHand, eyeWorks, ownKeys, ownMouse, SHIPPED } from "@leitbild/view"; import { openSetUp } from "@leitbild/view/set-up";
 import { brand, iconAction, linkButton, wirePanel } from "./room-controls.ts"; import { icon } from "../../packages/bar/icons.ts";
 import { API } from "./room-paths.ts";
 import type { HeadsetOffer } from "./headset.ts";
@@ -188,7 +188,7 @@ export async function startComponentApp() {
   const whole = () => { if (part?.node && at.rest === "shown") { view!.fit(part.node); seenFrom(here(true)); } else say({ view: work ? undefined : facing() }); };
   // what keys and a controller do to the view; one's own keys come before ours
   const EYE = eyeInHand(["ahead", "aside", "up", "turn", "tilt", "near", "faster", "show all"]), own = ownKeys(window); let mine = [...own.read(), ...SHIPPED], closes: (() => void) | undefined; own.heard(() => { mine = [...own.read(), ...SHIPPED]; });
-  const setUp = () => { closes ??= openSetUp({ page: window, hand: () => EYE, called: "The view", besides: [{ does: "Set up controls", controls: ["?", "button menu"] }], own, names: deviceNames(window), closesOn: "button menu", closed: () => { closes = undefined; } }); };
+  const setUp = () => { closes ??= openSetUp({ page: window, hand: () => EYE, called: "The view", besides: [{ does: "Set up controls", controls: ["?", "button menu"] }], own, names: deviceNames(window), mouse: { own: ownMouse(window), left: "turns" }, closesOn: "button menu", closed: () => { closes = undefined; } }); };
   const cog = () => { const b = button("", setUp, "cp-tool cp-square"); b.append(icon("settings")); b.title = "Set up controls: what every key and button does, and your devices. Key: ?"; b.setAttribute("aria-label", "Set up controls"); return b; };
   eyeWorks(window, { hand: () => EYE, sets: () => mine, steers: (at, seconds) => view?.steer(at, seconds), presses: whole, opens: setUp, isHere: (e) => !!view?.placed && !canvas.hidden && stage.dataset.state === "ready" && !(e?.target instanceof Node && panel.contains(e.target)) });
   function drawTools() {

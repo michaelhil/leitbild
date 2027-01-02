@@ -2,7 +2,7 @@
 import { expect, test } from "bun:test";
 import { PadReader, padSign, stick, trigger } from "./gamepad.ts";
 
-const pad = (axes = [0, 0, 0, 0], down: Record<number, number> = {}, more = {}) => ({ connected: true, mapping: "standard", index: 0, axes, buttons: Array.from({ length: 17 }, (_, n) => ({ pressed: (down[n] ?? 0) > .11, value: down[n] ?? 0 })), ...more }) as unknown as Gamepad;
+const pad = (axes = [0, 0, 0, 0], down: Record<number, number> = {}, more = {}) => ({ id: "", connected: true, mapping: "standard", index: 0, axes, buttons: Array.from({ length: 17 }, (_, n) => ({ pressed: (down[n] ?? 0) > .11, value: down[n] ?? 0 })), ...more }) as unknown as Gamepad;
 test("straight is straight", () => { const push = (m: number, d: number) => stick(m * Math.sin(d * Math.PI / 180), m * Math.cos(d * Math.PI / 180)); expect(push(1, 10)[0]).toBe(0); expect(push(.5, 14)[0]).toBe(0); expect(push(1, 80)[1]).toBe(0); expect(push(1, 45)[0]).toBeCloseTo(.61, 2); expect(push(1.3, 0)).toEqual([0, 1]); expect(push(.24, 0)).toEqual([0, 0]); for (const x of [NaN, Infinity, undefined as any]) expect(stick(x, 0)).toEqual([0, 0]); expect(trigger(1)).toBe(1); expect(trigger(NaN)).toBe(0); });
 test("signs", () => expect(["button0", "button7", "axis3", "-axis3", "KeyW", "station:joy_L.x"].map(padSign)).toEqual(["A", "RT", "R", "R", undefined, undefined]));
 test("nothing there, one in no order, the window not in front, one that can be used", () => {

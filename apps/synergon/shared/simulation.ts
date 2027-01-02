@@ -27,8 +27,9 @@ export interface Reading { id: string; label: string; short?: string; unit: stri
  *  The simple way always has the levers on the arrow keys and the digits. `stick`: the name of the stick the simple way puts it on, for those who cannot see it ("Drive").
  *  `glyphs`: a small picture of what each end does, by the viewer's name for it (its icon set), the first end's first.
  *  `lever`: the word for what it does ("go", "lift"), from the one list of the house (packages/view/input/levers.json), a minus before it for the other way round:
- *  the page then finds its keys and its stick there (packages/bar/levers.ts), and `by` says only what it has besides. */
-export interface Control { signal: string; label: string; ends: readonly [string, string]; from: -1 | 0; lever?: string; by: readonly [readonly string[], readonly string[]]; simple?: true; stick?: string; glyphs?: readonly [string, string] }
+ *  the page then finds its keys and its stick there (packages/bar/levers.ts), and `by` says only what it has besides.
+ *  `does`: the name that one's own keys for it are kept by; left out, by its signal (packages/bar/own.ts). */
+export interface Control { signal: string; label: string; ends: readonly [string, string]; from: -1 | 0; lever?: string; does?: string; by: readonly [readonly string[], readonly string[]]; simple?: true; stick?: string; glyphs?: readonly [string, string] }
 /** Seconds a hand takes to move a lever from rest to its end, and from there back to rest: a key that is held does so, and so does whoever moves a
  *  machine's real levers for the simple way. */
 export const HAND = { rise: .35, fall: .15 } as const;

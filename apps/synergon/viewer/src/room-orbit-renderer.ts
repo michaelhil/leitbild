@@ -32,6 +32,7 @@ import { ROOM_OBJECT, roomMarkAt } from "../../shared/room-design-names.ts";
 import type { DesignLook } from "../../shared/room-design.ts";
 import type { DesignMaterials, Silhouettes } from "./room-design-look.ts";
 import type { HeadsetMode, HeadsetStart } from "./headset.ts";
+import { ownMouse, turnsBy, wheelBy } from "@leitbild/view"; import { mouseOn } from "./mouse.ts";
 
 const world = ([x,y,z]: RoomPoint) => new THREE.Vector3(x,z,-y);
 
@@ -102,6 +103,7 @@ export class RoomOrbit {
   private eyeActive = false;
   private eyeDirection=new THREE.Vector3(0,0,-1);
   private eyeLook={yaw:0,pitch:0,fov:62};
+  private readonly mouse=ownMouse(window);
   private eyeDrag?:{id:number;x:number;y:number;yaw:number;pitch:number};
   private gridVisible = true;
   private readonly controls: OrbitControls;
@@ -257,6 +259,7 @@ export class RoomOrbit {
     this.controls.maxPolarAngle = Math.PI*.48;
     this.controls.minPolarAngle = .015;
     this.controls.zoomToCursor = true;
+    mouseOn(this.controls);
     this.controls.addEventListener("change", this.invalidateView);
     this.camera.position.set(-5,6,7);
     this.controls.update();
@@ -287,13 +290,13 @@ export class RoomOrbit {
     });
     canvas.addEventListener("pointermove",e=>{
       const drag=this.eyeDrag;if(!drag || e.pointerId!==drag.id || !this.eyeActive)return;
-      const yaw=drag.yaw-(e.clientX-drag.x)*.004;
+      const [across,along]=turnsBy(this.mouse.read()),yaw=drag.yaw-(e.clientX-drag.x)*.004*across;
       this.eyeLook.yaw=Math.atan2(Math.sin(yaw),Math.cos(yaw));
-      this.eyeLook.pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,drag.pitch+(e.clientY-drag.y)*.004));
+      this.eyeLook.pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,drag.pitch+(e.clientY-drag.y)*.004*along));
       this.applyEyeLook();
     });
     canvas.addEventListener("wheel",e=>{
-      if(!this.eyeActive)return;e.preventDefault();this.eyeLook.fov=Math.max(22,Math.min(95,this.eyeLook.fov+e.deltaY*.035));this.applyEyeLook();
+      if(!this.eyeActive)return;e.preventDefault();this.eyeLook.fov=Math.max(22,Math.min(95,this.eyeLook.fov+e.deltaY*.035*wheelBy(this.mouse.read())));this.applyEyeLook();
     },{passive:false});
     canvas.addEventListener("pointerup",()=>{this.eyeDrag=undefined;});
     canvas.addEventListener("pointercancel", () => { this.down = undefined; this.eyeDrag=undefined;this.finishGrab(false); });

@@ -52,7 +52,7 @@ export function crowd(ctx: BaseAudioContext): (is?: readonly Near[]) => void {
 export class Hearing {
   private on = stored(KEPT) !== "off"; private live = false; private time?: number; private since = -Infinity; private readonly sound = new Sound<readonly Near[]>(crowd);
   readonly at = button("Sound", () => { this.on = !this.on; store(KEPT, this.on ? "on" : "off"); this.show(); });
-  constructor() { this.at.append(h("kbd", "dr-keys dr-easy", "M")); this.show(); globalThis.addEventListener?.("keydown", (x) => { const e = x as KeyboardEvent; if (e.code === "KeyM" && this.live && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target as Element).closest?.("input, select, textarea")) this.at.click(); }); }
+  constructor() { this.at.append(h("kbd", "dr-keys dr-easy", "M")); this.show(); globalThis.addEventListener?.("keydown", (x) => { const e = x as KeyboardEvent; if (e.code === "KeyM" && !document.querySelector("dialog[open]") && this.live && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target as Element).closest?.("input, select, textarea")) this.at.click(); }); }
   private show() { this.at.setAttribute("aria-pressed", String(this.on)); if (!this.on) this.sound.hear(); }
   /** One picture. Nothing told yet, or the session's time stands: silence. */
   hear(w: Between | undefined, inside: string | undefined, eye: P3, aim: P3, where: (s: Shown) => P3, now = performance.now()) {

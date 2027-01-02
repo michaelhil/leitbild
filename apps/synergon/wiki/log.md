@@ -5252,3 +5252,11 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   ([keys and a game controller](50-implementation/room-layout.md#game-controller)). The cog **Settings** stands at the end of the camera's row, with that as its first entry. What a view can do and its keys are two
   lists in `packages/view/input`, for both sites.
 - **Another way round:** on a component page the arrows now turn and tilt as in a room: left looks to the left, up looks up. Before, they moved the camera to that side.
+
+## 2027-01-01 · The driving overlay has a cog, can be folded, and its keys can be changed; the mouse has choices
+
+- **Why:** the owner asked for the cog and the folding on every overlay, and for the mouse beside keys and controllers.
+- **What:** the overlay of every steered machine, on a component's page and on the Norway page, opens **Set up controls** with its own levers and switches, for the simple way and the real levers apart. One's own
+  keys are laid over its table in one place (`packages/bar/own.ts`), so what is drawn, what is told and what works are always the same. Without a change the overlay is the one it was.
+- **The mouse:** which button turns the view, which way up and down and the wheel go, and how fast ([the room's view](50-implementation/room-layout.md#game-controller)).
+- **Mended on the way:** the key for the sound no longer works behind an open panel.

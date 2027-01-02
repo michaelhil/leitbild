@@ -68,6 +68,6 @@ export function driveSound(sounds: Sounds): { at: HTMLButtonElement; hear(is?: R
   // a browser may want a press of its own before it lets a page sound: then the next one wakes it
   const wake = () => { if (plays && ctx && ctx.state !== "running") void ctx.resume(); };
   function hear(is?: Read) { plays = on && !!is; if (!plays) { tell?.(); return; } if (!ctx) tell = voices(ctx = new AudioContext(), sounds); if (navigator.userActivation?.hasBeenActive ?? true) wake(); tell!(is); clearTimeout(rest); rest = window.setTimeout(() => void ctx?.suspend(), 1000); }
-  for (const name of ["keydown", "pointerup"] as const) addEventListener(name, (e) => { wake(); const k = e as KeyboardEvent; if (k.code === "KeyM" && !k.repeat && !k.metaKey && !k.ctrlKey && !k.altKey && !(e.target as Element).closest?.("input, select, textarea")) at.click(); }, { signal: gone.signal });
+  for (const name of ["keydown", "pointerup"] as const) addEventListener(name, (e) => { wake(); const k = e as KeyboardEvent; if (k.code === "KeyM" && !document.querySelector("dialog[open]") && !k.repeat && !k.metaKey && !k.ctrlKey && !k.altKey && !(e.target as Element).closest?.("input, select, textarea")) at.click(); }, { signal: gone.signal });
   show(); return { at, hear, stop() { gone.abort(); clearTimeout(rest); void ctx?.close(); ctx = undefined; } };
 }

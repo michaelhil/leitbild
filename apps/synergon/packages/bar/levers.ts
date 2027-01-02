@@ -1,7 +1,7 @@
 // Which key and which stick works a lever, for this site's own tables. A table says with a word what a lever does ("go", "lift"), and the one list of the house
 // (packages/view/input) says what a hand finds for that word, on every machine of both sites. So a machine has no keys of its own but those of switches that no
 // other has. It names no machine and no simulation.
-import { codeOf, type InHand, inOrder, type Keys, LEVERS, type Moved, REAL_LEVERS, reachOf, SHIPPED, type Work } from "@leitbild/view";
+import { codeOf, controlOf, deviceOf, type InHand, inOrder, type Keys, LEVERS, type Moved, REAL_LEVERS, reachOf, SHIPPED, type Work } from "@leitbild/view";
 import type { Control, Setting } from "../../shared/simulation.ts";
 import type { Pad } from "./gamepad.ts"; import { FIXED } from "./input.ts";
 
@@ -12,12 +12,16 @@ const PAD: Readonly<Record<string, string>> = {
   "button a": "button0", "button b": "button1", "button x": "button2", "button y": "button3", "left bumper": "button4", "right bumper": "button5", "left trigger": "button6", "right trigger": "button7", "button view": "button8", "button menu": "button9", "left stick in": "button10", "right stick in": "button11",
   "cross up": "button12", "cross down": "button13", "cross left": "button14", "cross right": "button15",
 };
+const NAMED = new Map(Object.entries(PAD).map(([control, name]) => [name, control]));
+/** The name a table uses for a control of the house, and the other way round: a button of a device that no list names is called the same in both. */
+export const nameOf = (control: string): string | undefined => PAD[control] ?? (deviceOf(control).includes(":") ? control : codeOf(control));
+export const controlNamed = (name: string): string | undefined => NAMED.get(name) ?? (deviceOf(name).includes(":") ? name : /^-?(axis|button|station:)/.test(name) ? undefined : controlOf(name));
 /** How far each control of the controller that is read is moved, by the names of the house. A trigger is fine at the beginning of its way, as a stick is. */
 export const movedOn = (pad: Pick<Pad, "at">): Moved => new Map(Object.entries(PAD).map(([control, name]) => { const far = pad.at(name); return [control, control.endsWith("trigger") ? far ** 2 : far]; }));
 /** What works each thing in hand, towards its first end and its last: keys first, then the controller. What every bar has for itself is left to it. */
 export function namesOf(hand: InHand, sets: readonly Keys[] = SHIPPED): ReadonlyMap<Work, Ends> {
   const out = new Map(hand.works.map((w) => [w, [[], []] as [string[], string[]]])), all = [...new Set(sets.flatMap(({ works }) => Object.keys(works)))];
-  for (const control of [...all.filter((c) => !PAD[c]), ...all.filter((c) => PAD[c])]) { const name = PAD[control] ?? codeOf(control), reach = reachOf(control, hand, sets); if (name && reach && !FIXED.includes(name)) out.get(reach.work)![reach.end].push(name); }
+  for (const control of [...all.filter((c) => !PAD[c]), ...all.filter((c) => PAD[c])]) { const name = nameOf(control), reach = reachOf(control, hand, sets); if (name && reach && !FIXED.includes(name)) out.get(reach.work)![reach.end].push(name); }
   return out;
 }
 /** The levers that only a machine with its real wheel, pedals and handles has. */ const REAL = new Set(Object.values(REAL_LEVERS.works).flat().map((w) => w.replace(/^-/, "")));
@@ -44,6 +48,6 @@ export const PICTURES: Readonly<Record<string, readonly [string, string]>> = { g
 export function tableOf(hand: InHand, more: readonly Control[] = [], sets: readonly Keys[] = SHIPPED): readonly Control[] {
   const works = inOrder(hand.works.filter((w, i) => hand.works.findIndex((x) => x.lever === w.lever) === i)), own = more.map((c) => bare(word(c.lever!))), names = namesOf({ works: [...works, ...own], ofs: hand.ofs }, sets);
   const stick = ({ lever, label }: Work) => { const on = [DRIVES, ARMS].find((all) => all.includes(lever)), both = works.filter((w) => on?.includes(w.lever)); return on && { stick: both.length < 2 ? label : on === DRIVES ? "Drive" : both.map((w) => w.label).join(", ") }; };
-  return [...works.map((w): Control => ({ signal: signalOf(w.lever), label: w.label, ends: w.says, from: w.ends && w.ends[0] !== w.rest ? -1 : 0, by: names.get(w)!, simple: true, ...(PICTURES[w.lever] ? { glyphs: PICTURES[w.lever]! } : {}), ...stick(w) })),
+  return [...works.map((w): Control => ({ signal: signalOf(w.lever), does: w.id, label: w.label, ends: w.says, from: w.ends && w.ends[0] !== w.rest ? -1 : 0, by: names.get(w)!, simple: true, ...(PICTURES[w.lever] ? { glyphs: PICTURES[w.lever]! } : {}), ...stick(w) })),
     ...more.map((c, i): Control => { const [first, last] = names.get(own[i]!)!; return { ...c, by: c.lever!.startsWith("-") ? [last, first] : [first, last] }; })];
 }

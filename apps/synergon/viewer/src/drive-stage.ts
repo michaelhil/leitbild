@@ -15,7 +15,7 @@ import css from "./drive.css" with { type: "text" };
 import { byProcessor, drawer, Pace, paceLine } from "./drive-pace.ts";
 import type { Picture } from "./drive-picture.ts";
 import { driveSound } from "./drive-sound.ts";
-import { PAD_STRANGE } from "../../packages/bar/gamepad.ts";
+import { ownMouse, turnsBy, wheelBy } from "@leitbild/view"; import { PAD_STRANGE } from "../../packages/bar/gamepad.ts";
 import { disposeRoomAsset, loadRoomAsset, PlacedAsset } from "./room-assets-renderer.ts";
 import { icon } from "../../packages/bar/icons.ts";
 
@@ -50,7 +50,7 @@ export async function openDrive(o: Asks): Promise<Drive> {
   // what can act by itself says above the overlay who has it, why, and when it acts next; what nobody hears from any more keeps its last numbers
   const who = sim.settings.find((s) => s.id === ITSELF.who), acts = sim.readings.find((r) => r.id === ITSELF.acts), has = h("b"), why = h("span"), soon = h("span"), state = who && h("div", "dr-state", has, why, soon); let heard: Read | undefined;
   const words = who ? { begin: "Press ▶, or take the levers.", again: "Paused. Press ▶, or take the levers.", pad: "To use a controller, press a button on it.", away: "Click the picture, then the controller works." } : { begin: "Press ▶, or just drive.", again: "Paused. Press ▶, or just drive.", pad: "To drive with a controller, press a button on it.", away: "Click the picture, then the controller drives." };
-  const bar = openBar({ root, controls, settings: table, readings: sim.readings, guided, whole: sim.controls, now: () => o.run().settings, cannot: (id, option) => o.run().cannot(id, option), go: o.bar, again: [...o.again, sound?.at], anew: () => o.anew(), above: state, fresh() { fresh = true; },
+  const bar = openBar({ root, called: o.release.label, kinds: [o.release.asset], controls, settings: table, readings: sim.readings, guided, whole: sim.controls, now: () => o.run().settings, cannot: (id, option) => o.run().cannot(id, option), go: o.bar, again: [...o.again, sound?.at], anew: () => o.anew(), above: state, fresh() { fresh = true; },
     eye: () => { const now = yard.view; return { label: now.label, next: after().label, icon: now.id === OUTSIDE ? "view-around" : now.head ? "view-cab" : "view-camera" }; }, wishes: { choose: o.choose, play: (on) => o.play(on), view: () => look(after().id), look: turnHead } }), { input, says } = bar;
 
   /** A lever stands where the run says: its own reading, which comes after any delay, or else what was asked. The model's own levers and switches stand so too: a joint that carries the name of a control or of a setting. */
@@ -69,9 +69,10 @@ export async function openDrive(o: Asks): Promise<Drive> {
 
   // ---- looking round: from outside a hand turns the picture and goes nearer, inside it turns the head, which comes back
   let from: [number, number] | undefined, rises = false;      // at the end of a round the view from outside goes up, to see what has been done
+  const mouse = ownMouse(window);
   canvas.onpointerdown = (e) => { rises = false; from = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); }; canvas.onlostpointercapture = () => { from = undefined; if (yard.eye !== OUTSIDE) turnHead(0, 0); };
-  canvas.onpointermove = (e) => { if (!from) return; const dx = e.clientX - from[0], dy = e.clientY - from[1]; fresh = true; if (yard.eye === OUTSIDE) { from = [e.clientX, e.clientY]; yard.round.turn -= dx * .3; yard.round.up = Math.min(80, Math.max(yard.lowest, yard.round.up + dy * .25)); } else turnHead(Math.max(-1.6, Math.min(1.6, dx / 300)), Math.max(-1, Math.min(1, dy / 250))); };
-  canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (yard.eye === OUTSIDE) { const [least, most] = yard.range; yard.round.away = Math.min(most, Math.max(least, yard.round.away * Math.exp(e.deltaY * .0012))); fresh = true; } }, { passive: false });
+  canvas.onpointermove = (e) => { if (!from) return; const [across, along] = turnsBy(mouse.read()), dx = (e.clientX - from[0]) * across, dy = (e.clientY - from[1]) * along; fresh = true; if (yard.eye === OUTSIDE) { from = [e.clientX, e.clientY]; yard.round.turn -= dx * .3; yard.round.up = Math.min(80, Math.max(yard.lowest, yard.round.up + dy * .25)); } else turnHead(Math.max(-1.6, Math.min(1.6, dx / 300)), Math.max(-1, Math.min(1, dy / 250))); };
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (yard.eye === OUTSIDE) { const [least, most] = yard.range; yard.round.away = Math.min(most, Math.max(least, yard.round.away * Math.exp(e.deltaY * wheelBy(mouse.read()) * .0012))); fresh = true; } }, { passive: false });
 
   // ---- how finely it is drawn: by itself coarser where it is slow, and plainer where no graphics card draws; or in full, however slow. A line under its name says so, with a button for the other
   const card = !byProcessor(drawer(renderer.getContext())), pace = new Pace(o.picture.on), slowly = h("span"), other = button("", () => o.picture.let(!pace.on)), told = h("div", "dr-pace", slowly, other); told.hidden = true; about.after(told); /* as on the bar: Space stays the brake's */ told.onmousedown = (e) => e.preventDefault(); let drawnAt = 0;

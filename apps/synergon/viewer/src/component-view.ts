@@ -3,7 +3,7 @@
 // It uses exactly one shadowed directional light: the scene's changed light code acts only with two (light-chunks.ts).
 // Everything that can be seen or hidden is one small record, Look: the address of a view, a step of a job and a model taken apart
 // are all a Look.
-import type { EyeMoves } from "@leitbild/view";
+import type { EyeMoves } from "@leitbild/view"; import { mouseOn } from "./mouse.ts";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -205,7 +205,7 @@ export class ComponentView {
     this.lamp.add(this.key, this.key.target);
     this.scene.add(new THREE.HemisphereLight(0xebf1f3, 0x9da697, LIGHTING.daylight.sky), this.lamp, this.floor, this.carried);
     this.controls = new OrbitControls(this.camera, c);
-    Object.assign(this.controls, { enableDamping: !still(), dampingFactor: .12, zoomToCursor: true, maxPolarAngle: Math.PI * .93 });
+    Object.assign(this.controls, { enableDamping: !still(), dampingFactor: .12, zoomToCursor: true, maxPolarAngle: Math.PI * .93 }); mouseOn(this.controls);
     this.controls.addEventListener("change", () => { if (this.held || this.turning) this.byHand(); this.draw(); });
     this.controls.addEventListener("start", () => { this.held = true; }); this.controls.addEventListener("end", () => { this.held = false; if (this.turning) this.byHand(); });
     this.watch = new ResizeObserver(() => this.resize()); this.watch.observe(host); this.resize();

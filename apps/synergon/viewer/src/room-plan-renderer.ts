@@ -1,4 +1,5 @@
 // A dimensioned, north-up floor drawing in CSS pixels. Its geometry is in room metres.
+import { ownMouse, wheelBy } from "@leitbild/view";
 import { openingLabel, roomArea, shapeRuns, wallRunOn, type OpeningSpan } from "../../shared/room-shape.ts";
 import { PERSON_SELECTION, roomPoint, seatedAt, type AssetPlace, type RoomPerson, type RoomPoint, type RoomRelease } from "../../shared/room.ts";
 import type { SceneView, ViewAsset } from "../../shared/scene-view.ts";
@@ -99,6 +100,7 @@ export class RoomPlan {
   private zoom = 1;
   private pan: Point = [0, 0];
   private gesture: Gesture | null = null;
+  private readonly mouse = ownMouse(window);
   private preview: AssetPlace | null = null;
   /** The dragged asset's preview and, for a part of a workstation, the rest of the workstation moved with it. */
   private moving = new Map<string, AssetPlace>();
@@ -238,7 +240,7 @@ export class RoomPlan {
       this.pan = [this.pan[0], this.pan[1] - d * (e.deltaMode === 1 ? 16 : 1)]; this.paint(); return;
     }
     const p = this.pointer(e), local = this.local(p);
-    this.zoom = RoomPlan.zoomWithin(this.zoom * Math.exp(-e.deltaY * (e.deltaMode === 1 ? .035 : .0015)));
+    this.zoom = RoomPlan.zoomWithin(this.zoom * Math.exp(-e.deltaY * wheelBy(this.mouse.read()) * (e.deltaMode === 1 ? .035 : .0015)));
     this.layout();
     const after = this.pixel(...local);
     this.pan = [this.pan[0] + p[0] - after[0], this.pan[1] + p[1] - after[1]];

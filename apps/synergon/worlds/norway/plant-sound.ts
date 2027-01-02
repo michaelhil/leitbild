@@ -45,7 +45,7 @@ export function voices(ctx: BaseAudioContext): (is?: Heard) => void {
 export class PlantSound {
   private on = stored(KEPT) !== "off"; private near = false; private readonly sound = new Sound<Heard>(voices);
   readonly at = button("Sound", () => { this.on = !this.on; store(KEPT, this.on ? "on" : "off"); this.show(); });
-  constructor(private readonly all: readonly Noise[]) { this.at.append(h("kbd", "dr-keys dr-easy", "M")); this.show(); globalThis.addEventListener?.("keydown", (x) => { const e = x as KeyboardEvent; if (e.code === "KeyM" && this.near && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target as Element).closest?.("input, select, textarea")) this.at.click(); }); }
+  constructor(private readonly all: readonly Noise[]) { this.at.append(h("kbd", "dr-keys dr-easy", "M")); this.show(); globalThis.addEventListener?.("keydown", (x) => { const e = x as KeyboardEvent; if (e.code === "KeyM" && !document.querySelector("dialog[open]") && this.near && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target as Element).closest?.("input, select, textarea")) this.at.click(); }); }
   private show() { this.at.setAttribute("aria-pressed", String(this.on)); if (!this.on) this.sound.hear(); }
   /** Who hears it at this picture: where, and which way they look; nothing: nobody is near. */
   hear(eye?: P3, ahead: readonly [number, number] = [0, 1]) { this.near = !!eye; if (!this.on || !eye) { this.sound.hear(); return; } const is = heard(this.all, eye, ahead); this.sound.hear(is.crush.loud || is.shake.loud || is.run.loud ? is : undefined); }

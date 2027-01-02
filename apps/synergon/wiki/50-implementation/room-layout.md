@@ -250,6 +250,10 @@ A controller works in Chrome and Edge on Windows and macOS, in Firefox on Window
 | Escape | B | close a menu | leave the operator's eye | close a menu |
 | ? | Menu button | **Set up controls** | | |
 
+**The mouse** has a page of its own in the same panel: whether a drag with the left button turns the view or moves it along (the right button does the other), whether up and down and the wheel go the other way
+round, and how fast it turns, from a quarter to four times. It holds for the 3D view, the operator's eye, the plan (its wheel), a component's page, a machine that is driven and the Norway page, and is kept in
+the browser. The shared part is `packages/view/src/mouse.ts`; `viewer/src/mouse.ts` lays it on three's own controls.
+
 A short note at the top of the view says what a button did. The view centre stays within the room and 1.5 m about it. The controller does nothing while a dialog asks a question, while another window is in front, while a live screen is used, or while a part is dragged; a button that is held when the window comes back has to be let go first; a mouse or touch gesture still works alongside it. While a controller is connected the page reads it once per frame and draws only when a stick, a trigger or the D-pad is off rest; with none connected nothing runs. A controller the browser does not report in the standard layout (Firefox on macOS with some Xbox controllers) is not read: the view says so and suggests Chrome or Edge. `packages/bar/gamepad.ts` reads it, for the scene and for a machine that is driven alike; speeds are `RoomOrbit.PAD` and `RoomPlan.PAD` in the source; the check is [C-108](../40-method/checks.md#the-game-controller-2026-12-02).
 
 <a id="headset"></a>

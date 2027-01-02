@@ -19,8 +19,10 @@ export function reading(unit = "", v = 1): { sign: string; of: (v: number) => nu
 /** The same for a page that writes its own digits. */
 export const sign = (unit: string) => unit === "K" ? { sign: "°C", of: (x: number) => x - 273.15 } : reading(unit);
 
+/** Keys whose place on the keyboard has a sign on it. */
+const CAPS: Record<string, string> = { Semicolon: ";", Comma: ",", Period: ".", Slash: "/", Minus: "-", Equal: "=", BracketLeft: "[", BracketRight: "]", Backslash: "\\", Quote: "'", Backquote: "`", PageUp: "PgUp", PageDown: "PgDn" };
 /** What a key of a run's table is called, by the letter at its place on an English keyboard; nothing for what is no key. */
-export const keyCap = (by: readonly string[] = []) => by.find((k) => !/^-?(axis|button|station:)/.test(k))?.replace(/^(Key|Digit|Arrow)/, "").replace(/(Left|Right|ape)$/, "");
+export const keyCap = (by: readonly string[] = []) => { const k = by.find((k) => !/^-?(axis|button|station:|[0-9a-f]{4}:)/.test(k)); return k && (CAPS[k] ?? k.replace(/^(Key|Digit|Arrow)~?/, "").replace(/(Left|Right|ape)$/, "")); };
 export const clock = (t: number) => { const s = Math.floor(t), two = (x: number) => String(x).padStart(2, "0"); return (s >= 3600 ? Math.floor(s / 3600) + ":" + two(Math.floor(s / 60) % 60) : String(Math.floor(s / 60))) + ":" + two(s % 60); };
 export const ends = (v: Read[string]): readonly [number, number] => typeof v === "number" ? [v, v] : v;
 export const plain = (r: Pick<Reading, "unit" | "digits">, x: number) => number(Number(sign(r.unit).of(x).toFixed(r.digits)));

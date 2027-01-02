@@ -2,7 +2,7 @@
 title: The component page
 tldr: The page /components/ is a gallery with a picture of every component that has a 3-D model of its own, and shows each on its own - its facts with how each is known, its parts, its connections and its 3-D model, which can be turned, cut open and taken apart - plays the jobs done on it step by step, with a briefing view, says who can see and reach the work, and runs its simulation. Its address says all that is shown, so any view can be sent as a link.
 status: living
-updated: 2026-12-25
+updated: 2027-01-01
 tags: [components, viewer, links, jobs, briefing, reach, simulation, headset]
 ---
 
@@ -37,7 +37,10 @@ tags: [components, viewer, links, jobs, briefing, reach, simulation, headset]
 - **Move**, where a model has joints, lets a person open, turn or lift what moves by hand; the chosen part can be dragged as well.
 - **Keys and a controller** move the view as in a room: W A S D along and aside, I and K up and down, the arrows round the model, X and Z nearer and farther, Shift faster, Home all of it; on a
   controller the sticks, the triggers and the D-pad. The cog at the end of the bar opens **Set up controls**, where each can be changed ([keys and a game controller](room-layout.md#game-controller)).
-  A machine that is driven keeps its own keys.
+  The same panel has a page **Mouse**: what the left button does, which way up and down and the wheel go, and how fast.
+- **A machine that is driven** has a cog and a fold button on the upper edge of its overlay. The cog (or `?`) opens **Set up controls** with its own levers and switches; the simple way and the real levers
+  have keys of their own, and the one that stands open is the one that is set up. What somebody changed is written on the overlay and beside the switches in the panel at once, and is kept for every machine of
+  that component. Folded, the overlay keeps its readings and what it says; the keys go on. Go on or wait, the next view, a look to the side and the sound keep their keys.
 - **In a headset** (a standalone headset's own browser, or any browser that offers WebXR, the browsers' way to a headset) the bar has **Virtual reality** and **Mixed reality**: the wearer
   stands beside the component, walks round it, and takes hold of it with a grip button to move and turn it ([below](#in-a-headset)).
 - **Run** starts the component's simulation, where there is one: a few things to set, curves of what follows, and a list of what

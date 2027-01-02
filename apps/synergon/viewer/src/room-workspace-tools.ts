@@ -7,7 +7,7 @@ import { DESIGN } from "../../shared/room-design-names.ts";
 import type { mountRoomView, RoomViewMode } from "./room-view.ts";
 import { firstSeated, seatedAt, type RoomPoint } from "../../shared/room.ts";
 import type { SceneView } from "../../shared/scene-view.ts";
-import { deviceNames, devicesMoved, devicesOf, eyeInHand, eyeWorks, type Keys, ownKeys, SHIPPED } from "@leitbild/view";
+import { deviceNames, devicesMoved, devicesOf, eyeInHand, eyeWorks, type Keys, ownKeys, ownMouse, SHIPPED } from "@leitbild/view";
 import { openSetUp } from "@leitbild/view/set-up";
 import { PadReader, type Pad } from "../../packages/bar/gamepad.ts";
 import { movedOn } from "../../packages/bar/levers.ts";
@@ -591,7 +591,7 @@ export function mountRoomWorkspaceTools(o: ToolsOptions) {
   own.heard(() => (mine = [...own.read(), ...SHIPPED]));
   function setUp() {
     close();
-    closesSetUp ??= openSetUp({ page: window, hand: () => EYE, called: "The view", besides: ALWAYS, own, names: deviceNames(window), closesOn: "button menu", closed: () => (closesSetUp = undefined) });
+    closesSetUp ??= openSetUp({ page: window, hand: () => EYE, called: "The view", besides: ALWAYS, own, names: deviceNames(window), mouse: { own: ownMouse(window), ...(view.getView() === "3d" ? { left: "turns" as const } : {}) }, closesOn: "button menu", closed: () => (closesSetUp = undefined) });
   }
   const reader = new PadReader();
   eyeWorks(window, {
