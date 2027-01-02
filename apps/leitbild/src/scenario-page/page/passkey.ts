@@ -86,7 +86,10 @@ export const withPasskey = async ({ ask, lettingIn, device, takes = 290_000, tod
   let answered: object
   try { answered = await (isMade ? makes(device, question as unknown as Question, takes, today) : uses(device, question as unknown as Question, takes)) } catch (failure) { return notDone(failure, what) }
   await before?.()
-  const said = await sends(ask, `${lettingIn}/passkey/${isMade ? 'made' : 'used'}`, answered) ?? away
-  // The device has it all the same, and would offer it every time.
-  return said.done || !isMade ? said : { ...said, instead: `${said.instead} Your device has kept the new passkey, and it opens nothing: remove it there.` }
+  const said = await sends(ask, `${lettingIn}/passkey/${isMade ? 'made' : 'used'}`, answered)
+  if (!isMade) return said ?? away
+  // The site may have written it down before the answer was lost, and then this passkey may be all that opens the account: nobody is told to remove it.
+  if (typeof said?.done !== 'boolean') return no('server', 'The server did not answer, so it is not known whether the new passkey counts.', `Do not remove it from your device. Load this page again${what === 'add' ? ' and look whether it stands in the list.' : ', and press “I have been here before”. Only if the site does not know it, begin anew.'}`)
+  // Refused, the device has it all the same, and would offer it every time. One that is known here already opens an account (`name`).
+  return said.done || said.because === 'name' ? said : { ...said, instead: `${said.instead} Your device has kept the new passkey, and it opens nothing: remove it there.` }
 }

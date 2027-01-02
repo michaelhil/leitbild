@@ -118,7 +118,8 @@ export const deletesAll = async (asks: Asks, tells: (words: string) => void): Pr
   // The account goes last, and only for whoever signed in again. So that is asked before anything is taken away.
   const ways = await sends(ask, `${lettingIn}/ways`) as Answer & { readonly 'signed in again for'?: number } | undefined
   if (ways?.done !== true) return [ways === undefined ? 'The server did not answer.' : saidBy(ways)]
-  if (ways['signed in again for'] === undefined) return ['It is too long ago that you signed in again. Nothing was taken away. Do that once more under “How you sign in”, then delete the account.']
+  // With a little time left it could be over before the account itself goes.
+  if ((ways['signed in again for'] ?? 0) < 120) return ['It is too long ago that you signed in again. Nothing was taken away. Do that once more under “How you sign in”, then delete the account.']
   tells('Your name is taken away …')
   is('Your name', await sends(ask, `${lettingIn}/me`, { called: '' }))
   for (const { name, session } of here.ais) {

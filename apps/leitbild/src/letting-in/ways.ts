@@ -45,7 +45,7 @@ export const createWays = ({ people, services, arriving, again, passkeys, now = 
   const good = <Its>(reads: () => Its): { readonly its: Its } | { readonly not: Response } => {
     try { return { its: reads() } } catch (failure) { return { not: answer(refused(`${(failure as Error).message} Nothing was changed.`, BEGIN_AGAIN), 403) } }
   }
-  const isFull = (most: number | 'off'): Response => answer(refused(`This site takes no more new accounts with a passkey: there may be ${most}.`, 'Sign in in another way if you can, or go on without signing in. Whoever is responsible for this site can raise that number.', 'limit'), 409)
+  const isFull = (most: number | 'off'): Response => answer(refused(most === 0 ? 'This site takes no new accounts with a passkey.' : `This site takes no more new accounts with a passkey: there may be ${most}.`, 'Sign in in another way if you can, or go on without signing in. Whoever is responsible for this site can raise that number.', 'limit'), 409)
 
   const asks = async (request: Request, { address, site, most }: Passkeys, { for: purpose, 'not mine': isNotMine, ...more }: Sent): Promise<Response> => {
     if (!PURPOSES.some(each => each === purpose) || Object.keys(more).length > 0 || (isNotMine !== undefined && (isNotMine !== true || purpose !== 'new'))) return answer(refused('What was sent with it is not understood.', `Send {"for": ${PURPOSES.map(each => `"${each}"`).join(' or ')}}.`, 'message'), 400)
@@ -59,7 +59,10 @@ export const createWays = ({ people, services, arriving, again, passkeys, now = 
     if (purpose === 'new') {
       if (most !== 'off' && people.withPasskeysAlone() >= most) return isFull(most)
       // The device holds the name of the account with the passkey, so somebody new has their name before they have the account.
-      const visitor = isNotMine === true ? undefined : await arriving.visitorIn(request), person = visitor?.name ?? visitorName()
+      const visitor = isNotMine === true ? undefined : await arriving.visitorIn(request)
+      // What is in this browser was to be theirs, and it is nobody's any more: an account may have been made of it already, whose answer was lost.
+      if (visitor === undefined && isNotMine !== true) return answer(refused('This browser is no visitor of this site now, so there is nothing here to begin an account with.', 'Load this page again. If you have just made a passkey, press “I have been here before”.', 'agent'), 409)
+      const person = visitor?.name ?? visitorName()
       return told({ person, had: visitor !== undefined }, { person, called: visitor?.called ?? '', 'there already': [] })
     }
     const its = await arriving.signedInHere(request)
@@ -77,7 +80,7 @@ export const createWays = ({ people, services, arriving, again, passkeys, now = 
     if ('not' in read) return read.not
     // Nothing waits between the look whether it was used and this, so of two at once one is refused.
     const { question: { for: purpose, person = '', had }, number, key } = read.its, gone = questions.isUsed(request, read.its.question), way = { service: IS_PASSKEY, number }
-    const isKnown = (): Response => answer(refused('This passkey is known here already. Nothing was changed.', 'Sign in with it: you have been here before.', 'message'), 409, [gone])
+    const isKnown = (): Response => answer(refused('This passkey is known here already. Nothing was changed.', 'Sign in with it: you have been here before.', 'name'), 409, [gone])
     if (purpose === 'new') {
       const came = await arriving.arrives(request, (visitor, until) => (had && visitor?.name !== person ? 'name taken' : people.beginsWithPasskey({ name: person, called: had ? visitor?.called ?? '' : '', number, key, until, most })))
       if (came === 'known') return isKnown()

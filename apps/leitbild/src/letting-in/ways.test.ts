@@ -71,6 +71,13 @@ test('somebody new keeps the name of the visitor, and with the same passkey is t
     expect((await phone.come()).name).toBe(visitor)
   }
 }, 20_000)
+test('whose answer was lost after the account was made begins no second one without a word, and finds the first', async () => {
+  const on = await site(await newFolder()), one = browser(on), { name } = await one.come(), before = one.copy()
+  expect((await one.passkey('new')).status).toBe(200)
+  // The browser still has the cookie of the visitor, whose name is now that of an account.
+  expect(await before.passkey('new')).toMatchObject({ status: 409, instead: expect.stringContaining('I have been here before') })
+  expect(await before.passkey('sign in')).toMatchObject({ 'signed in': 'known' }); expect((await before.me()).name).toBe(name)
+})
 test('"not mine": somebody new gets a name of their own, and the visitor waits', async () => {
   const one = browser(await site(await newFolder())), { name: visitor } = await one.come()
   await one.passkey('new', {}, { 'not mine': true })
@@ -299,6 +306,10 @@ test('so many accounts there may be that only a passkey opens, where a number is
   expect(await limits(on)).toMatchObject({ passkeyAccounts: 2, passkeyTakes: 300, signedInAgain: 600 })
   expect(await limits(await site(await newFolder()))).toMatchObject({ passkeyAccounts: 'off' })
   expect(await limits(await site(await newFolder(), { SITE_ADDRESS: '' }))).not.toHaveProperty('passkeyAccounts')
+})
+test('a total of 0 takes no new ones, and all other ways go on', async () => {
+  const one = browser(await site(await newFolder(), { PASSKEY_ACCOUNTS: '0' })); await one.come()
+  expect(await one.passkey('new')).toMatchObject({ status: 409, because: 'limit' }); expect((await one.google()).status).toBe(303)
 })
 test('with no address set there are no passkeys and all else is as it was; with one that is none the log says so, and the services go on', async () => {
   const none = browser(await site(await newFolder(), { SITE_ADDRESS: '' })); await none.come()

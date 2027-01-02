@@ -32,14 +32,14 @@ const MINUTE = 60 * 1000, HOUR = 60 * MINUTE, DAY = 24 * HOUR
 const FOREVER = 100 * 365 * DAY
 
 type Env = Readonly<Record<string, string | undefined>>
-const numberIn = (env: Env, name: string, otherwise: number | 'off'): number | 'off' => {
+const numberIn = (env: Env, name: string, otherwise: number | 'off', least = 1): number | 'off' => {
   const said = env[name]
   if (said === undefined || said === '') return otherwise
-  if (said !== 'off' && !/^[1-9]\d{0,5}$/.test(said)) throw new Error(`${name} is neither a whole number above 0 nor "off": ${said}`)
+  if (said !== 'off' && (!/^(0|[1-9]\d{0,5})$/.test(said) || Number(said) < least)) throw new Error(`${name} is neither a whole number of ${least} or more nor "off": ${said}`)
   return said === 'off' ? said : Number(said)
 }
 type Limits = { readonly days: number | 'off'; readonly minutes: number | 'off'; readonly copies: number | 'off'; readonly passkeyAccounts: number | 'off' }
-const limitsIn = (env: Env): Limits => ({ days: numberIn(env, 'SIGNED_IN_DAYS', 90), minutes: numberIn(env, 'SIGNING_IN_MINUTES', 10), copies: numberIn(env, 'COPIES_OF_PEOPLE', 7), passkeyAccounts: numberIn(env, 'PASSKEY_ACCOUNTS', 'off') })
+const limitsIn = (env: Env): Limits => ({ days: numberIn(env, 'SIGNED_IN_DAYS', 90), minutes: numberIn(env, 'SIGNING_IN_MINUTES', 10), copies: numberIn(env, 'COPIES_OF_PEOPLE', 7), passkeyAccounts: numberIn(env, 'PASSKEY_ACCOUNTS', 'off', 0) })
 const listed = ({ days, minutes, copies, passkeyAccounts }: Limits, hasPasskeys: boolean): readonly ListedLimit[] => {
   const one = (name: string, is: number | 'off', unit: ListedLimit['in'], means: string, by: ListedLimit['changed by'] = 'whoever runs the server'): ListedLimit => ({ name, is, in: unit, means, 'changed by': by })
   return [

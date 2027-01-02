@@ -6,9 +6,9 @@ import { type Device, type For, deviceIn, inText, looksAtWays, withPasskey } fro
 const signs = (text: string): ArrayBuffer => new Uint8Array(Buffer.from(text)).buffer
 const QUESTION = { done: true, challenge: 'a.question', site: 'a.test', person: 'visitor 1', called: 'Kari', 'there already': ['-_8'], among: ['-_8'] }
 /** The site and a device beside each other. `says`: what the site answers at the end. */
-const both = (device: Partial<Device>, says: object | undefined = { done: true }) => {
+const both = (device: Partial<Device>, says: object | null = { done: true }) => {
   const sent: [string, unknown][] = []
-  const ask = async (address: string, how: RequestInit = {}): Promise<Response> => { sent.push([address, JSON.parse(String(how.body))]); if (address.endsWith('/passkey')) return Response.json(QUESTION); if (says === undefined) throw new Error('away'); return Response.json(says) }
+  const ask = async (address: string, how: RequestInit = {}): Promise<Response> => { sent.push([address, JSON.parse(String(how.body))]); if (address.endsWith('/passkey')) return Response.json(QUESTION); if (says === null) throw new Error('away'); return Response.json(says) }
   return { sent, does: (what: For, before?: () => Promise<unknown>) => withPasskey({ ask, lettingIn: '/letting-in', device: device as Device, today: '2 Jan 2027', ...(before === undefined ? {} : { before }) }, what) }
 }
 const MADE = { response: { clientDataJSON: signs('said'), getAuthenticatorData: () => signs('data'), getPublicKey: () => signs('key') } }
@@ -50,7 +50,12 @@ test('a passkey that the site did not take is said to lie on the device', async 
   const no = { done: false, because: 'agent', why: 'No.', instead: 'Begin again.' }, create = async () => MADE as unknown as Credential
   expect(saidBy(await both({ create }, no).does('add'))).toContain('remove it there')
   expect(saidBy(await both({ get: async () => USED as unknown as Credential }, no).does('sign in'))).not.toContain('remove it there')
-  expect(await both({ create }, undefined).does('add')).toMatchObject({ done: false, because: 'server' })
+  expect(saidBy(await both({ create }, { ...no, because: 'name' }).does('add'))).not.toContain('remove it there')
+  // Nobody knows then whether it was written down, and it may be the only way into the account.
+  for (const what of ['add', 'new'] as const) for (const says of [null, {}]) {
+    const answer = await both({ create }, says).does(what)
+    expect(answer).toMatchObject({ done: false, because: 'server' }); expect(saidBy(answer)).toContain('Do not remove it'); expect(saidBy(answer)).not.toContain('opens nothing')
+  }
 })
 test('a browser without passkeys is known, and a list that does not come is said', async () => {
   const credentials = {} as Device

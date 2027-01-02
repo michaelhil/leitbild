@@ -8,7 +8,8 @@
 // The public key is taken as the browser hands it over (`getPublicKey()`), and not read out of what the device wrote (CBOR). The standard has that call for a
 // site that asks for no proof of the maker (5.2.1.1). It is as safe: then nothing signs what a device says while it makes a passkey, neither the one form of
 // the key nor the other, so whoever could change the one could change both. And whoever hands over a wrong key harms only the account they are making or are
-// signed in to: with a key they do not have nobody gets in by it, and with one they have it is theirs. The number of the passkey is read out of what the
+// signed in to: with a key they do not have nobody gets in by it, and with one they have it is theirs. That both are the same key is looked at all the same: a
+// browser or a program in it that mixed them up would make an account that never opens again. The number of the passkey is read out of what the
 // device wrote, and one that is known here already is never written again (people.ts).
 //
 // How often a passkey was used is told by some devices and not checked: most of those kept in a store always say 0, and the standard takes a number that does
@@ -121,7 +122,9 @@ export const madeIn = (data: Buffer, publicKey: Buffer, site: string): { readonl
   const long = data.readUInt16BE(LONG_AT), number = data.subarray(NUMBER_AT, NUMBER_AT + long)
   // So long may a number be by the standard.
   if (long === 0 || long > 1023 || number.length !== long) throw new Error('The passkey has no number that this site can keep.')
-  return { number: inText(number), key: inText(keyIn(publicKey).export({ format: 'der', type: 'spki' })) }
+  const key = keyIn(publicKey), { x, y, n } = key.export({ format: 'jwk' }), behind = data.subarray(NUMBER_AT + long)
+  if (![x, y, n].every(part => part === undefined || behind.includes(Buffer.from(part, 'base64url')))) throw new Error('The browser handed over another key than the device made.')
+  return { number: inText(number), key: inText(key.export({ format: 'der', type: 'spki' })) }
 }
 
 /** It fails, with why, where this was not signed with the key for this site, after the device asked who is there. */

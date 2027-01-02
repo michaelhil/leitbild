@@ -27,8 +27,9 @@ export const smallDevice = (origin: string, kind: keyof typeof KEYS = 'ES256') =
       long.writeUInt16BE(number.length)
       const its: Passkey = { number: inText(number), person: asked.person ?? '', key, publicKey: inText(publicKey.export({ format: 'der', type: 'spki' })) }
       passkeys.push(its)
-      // Behind the number stands the key in another form, which the site does not read.
-      return { clientDataJSON: inText(clientDataOf('webauthn.create', asked, changes)), authenticatorData: inText(dataOf(asked, ASKED + MADE, changes, Buffer.concat([new Uint8Array(16), long, number]))), publicKey: changes.publicKey ?? its.publicKey }
+      // Behind the number stands the key in another form. Of that the site only looks whether these numbers of it are there.
+      const { x, y, n } = publicKey.export({ format: 'jwk' }), behind = [x, y, n].flatMap(part => (part === undefined ? [] : [Buffer.from(part, 'base64url')]))
+      return { clientDataJSON: inText(clientDataOf('webauthn.create', asked, changes)), authenticatorData: inText(dataOf(asked, ASKED + MADE, changes, Buffer.concat([new Uint8Array(16), long, number, ...behind]))), publicKey: changes.publicKey ?? its.publicKey }
     },
     uses: (asked: Asked, changes: Changes = {}) => {
       const its = passkeys.find(({ number }) => (changes.number === undefined ? asked.among === undefined || asked.among.includes(number) : number === changes.number))

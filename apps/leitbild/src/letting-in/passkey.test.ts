@@ -15,7 +15,7 @@ const publicKeyIn = (data: Buffer): Buffer => {
   const at = data.subarray(55 + data.readUInt16BE(53)), head = at.toString('hex', 0, 10)
   const jwk = head === 'a5010203262001215820' ? { kty: 'EC', crv: 'P-256', x: at.subarray(10, 42).toString('base64url'), y: at.subarray(45, 77).toString('base64url') }
     : head.startsWith('a401010327200621') ? { kty: 'OKP', crv: 'Ed25519', x: at.subarray(10, 42).toString('base64url') }
-      : { kty: 'RSA', n: at.subarray(12, 12 + at.readUInt16BE(10)).toString('base64url'), e: at.subarray(-3).toString('base64url') }
+      : { kty: 'RSA', n: at.subarray(11, 11 + at.readUInt16BE(9)).toString('base64url'), e: at.subarray(-3).toString('base64url') }
   return createPublicKey({ key: jwk, format: 'jwk' }).export({ format: 'der', type: 'spki' }) as Buffer
 }
 const why = (does: () => unknown): string => { try { does(); return 'good' } catch (failure) { return (failure as Error).message } }
@@ -43,6 +43,8 @@ test('an answer that is cut short, or whose key is of no kind this site checks, 
   const { made } = EXAMPLES['16.7']!, data = hex(made.authenticatorData!), key = publicKeyIn(data)
   for (const long of [0, 36, 37, 54, 60]) expect(why(() => madeIn(data.subarray(0, long), key, SITE))).not.toBe('good')
   for (const other of [Buffer.alloc(0), Buffer.from('no key'), key.subarray(0, 40)]) expect(why(() => madeIn(data, other, SITE))).toContain('cannot read the key')
+  // A key that is good, and not the one that the device made.
+  expect(why(() => madeIn(data, publicKeyIn(hex(EXAMPLES['16.4']!.made.authenticatorData!)), SITE))).toContain('another key')
   for (const text of ['', 'null', '[]', '{}', '{"type":"webauthn.get"}']) expect(why(() => challengeIn(Buffer.from(text), 'webauthn.get', ADDRESS))).not.toBe('good')
   // To the letter: neither another way of writing it nor what begins like it.
   for (const origin of ['https://example.org/', 'https://example.org.b.test', 'http://example.org', 'https://a.example.org', 'https://example.org:8443', undefined]) expect(why(() => challengeIn(Buffer.from(JSON.stringify({ type: 'webauthn.get', challenge: 'eA', origin })), 'webauthn.get', ADDRESS))).toContain('another address')
