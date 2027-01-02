@@ -2,7 +2,7 @@
 //
 //   GET /letting-in/limits   a list, in the form in which the server of the sessions tells its own. Anybody may read it: it says nothing of who comes
 //
-// None of these is set from outside: they fit the memory of the Host, or how long a proof may be trusted. Those of signing in are (signing-in.ts), and
+// None of these is set from outside: they fit the memory of the Host, or how long a proof may be trusted. Most of those of signing in are (signing-in.ts), and
 // stand in the same list where people can sign in.
 
 import type { ListedLimit } from '@leitbild/scenario'
