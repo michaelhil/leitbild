@@ -19,6 +19,7 @@ export { type CarriedOut, type Computed, type Engine, type EngineCode, type Engi
   type Refusal, type Requested, type Variables, isRefusal, partOf, readOf } from './engine.ts'
 export { CannotRead, type Definitions, type NotAfter, definitionsInMemory, namesIn, naming } from './definitions.ts'
 export { type LogLines, logLinesInMemory } from './lines.ts'
+export { COMPARES, compares, comparesIn, isSo, sortOfCompare } from './so.ts'
 export { toldKept } from './told-kept.ts'
 export { definitionOver, mayWith, notForThem, useOver } from './whole.ts'
 export { notInTime } from './engines.ts'

@@ -32,8 +32,11 @@ works each lever, and one's own keys come before ours.
   `input/view.json` before those of every machine.
 - `openSetUp({ page, hand, called, own, names })` opens the panel: what does what, and the devices, live. It sends nothing, so it needs no session.
 - **A checklist** (`src/checklist.ts`, apart under `@leitbild/view/checklist`): the lists a component states of itself (each property named `before-…` that is a
-  list of sentences), closed until somebody opens one, ticked by hand, joined with the keys of the levers a line asks for or separate. Which lines ask for a lever
-  lies in `input/wheel-loader-lines.json`, under the word for the lever. It moves nothing by itself and keeps nobody from anything.
+  list of sentences), closed until somebody opens one, joined with the keys of the levers a line asks for or separate. Which lines ask for a lever
+  lies in `input/wheel-loader-lines.json`, under the word for the lever. It moves nothing by itself and keeps nobody from anything. A line is ticked by hand,
+  unless the machine knows all that it says (`ticks` in `input/wheel-loader-checks.json`, compared by `isSo` of `@leitbild/scenario`): then it is ticked for as
+  long as it is so. What is not known is never ticked by itself. `shows` there is what stands beside a line that the machine knows only in part. The page says how
+  a variable stands (`standsOf`) and calls `stands()` when one may have changed.
 - **As a file** (`src/own-file.ts`): the panel saves one's own keys, the mouse and the names of one's devices to a file, and loads one. Every page of both sites
   writes and reads the same one. A file is taken whole or not at all: what does not fit is said by its place. What it has for a kind of thing takes the place of
   all one had for it, and what it does not name stays. Undo takes the whole file back.

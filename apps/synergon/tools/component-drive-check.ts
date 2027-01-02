@@ -134,6 +134,13 @@ try {
         const mouse = (type: string, buttons: number) => p.call("Input.dispatchMouseEvent", { type, ...now.keys[0]!, button: "left", buttons, clickCount: 1 }); await mouse("mousePressed", 1); await sleep(900); const held = await p.evaluate("({ ...__drive.input.values })") as Record<string, number>; await mouse("mouseReleased", 0);
         say(Object.keys(held).some((k) => Math.abs(held[k]! - rest[k]!) > .5), "a key of a line moves no lever"); await click(".checklist header button"); await sleep(200); const apart = await list(); say(apart.open && !apart.folded && !apart.keys.length && apart.ticked === 1, `the list by itself: ${JSON.stringify(apart)}`);
       }
+      // a line that the machine knows follows the machine, here its parking brake, and no click ticks it
+      const ITSELF = "[...document.querySelectorAll('.checklist .line[aria-readonly=true]')].map((e) => e.getAttribute('aria-checked') + ' ' + e.textContent).join()", lists = await p.evaluate("document.querySelectorAll('.checklist option').length") as number; let known = "";
+      for (let i = 0; i < lists && !known; i++) { await p.evaluate(`(() => { const at = document.querySelector('.checklist select'); at.value = '${i}'; at.dispatchEvent(new Event('change')); })()`); known = await p.evaluate(ITSELF) as string; }
+      if (known && settings.some((s) => s.id === "parking-brake")) {
+        const brake = async (to: string) => { await p.evaluate(`void (__drive.run.set({ "parking-brake": "${to}" }), __drive.run.go(1), __drive.again())`); await sleep(300); return p.evaluate(ITSELF) as Promise<string>; }, on = await brake("on"), off = await brake("off"); await click(".checklist .line[aria-readonly=true]"); await sleep(100);
+        say(on !== off && await p.evaluate(ITSELF) === off, `the lines that tick by themselves: brake on ${on}; off ${off}; clicked ${await p.evaluate(ITSELF)}`);
+      }
       await click(".dr-lister"); await sleep(200); const shut = await list(); say(!shut.open && !shut.folded, `the list closed: ${JSON.stringify(shut)}`);
     }
     // a guest with a controller: nothing is pressed first, the trigger and the stick go and come back, and each word carries a letter

@@ -1,0 +1,16 @@
+{
+  "form": "definition/1",
+  "name": "input/wheel-loader-checks",
+  "means": "What a wheel loader knows of the lines of its lists. A line that it does not know, or knows only in part, is ticked by hand.",
+  "parameters": {
+    "for": {"means": "The definitions of what it is for.", "sort": ["text"], "is": ["machine/wheel-loader", "wheel-loader"]},
+    "ticks": {"means": "Under a line, all that it says: each variable, and what that has to be. The line is ticked by itself for as long as all of it holds. A machine on which one of them is not known leaves it to the hand.", "sort": "data", "is": {
+      "Bucket flat on the ground": {"edge": {"at most": 0.08}, "angle": {"at least": -2, "at most": 2}},
+      "Neutral, brake set": {"direction": {"is text": "neutral"}, "parking-brake": {"is text": "on"}}
+    }},
+    "shows": {"means": "Under a line that says more than the machine knows, the variables that stand beside it. They tick nothing.", "sort": "data", "is": {
+      "Engine runs, no warning on the screen": ["engine"],
+      "Engine idled, then off": ["engine"]
+    }}
+  }
+}

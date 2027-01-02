@@ -5295,3 +5295,9 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
 - **Why:** the owner looked at the gears in the barrier's box and asked for it. The pinion of the gear motor stood still while the arm rose, its teeth tip to tip with those of the gear segment.
 - **What:** the pinion is a node of its own whose joint follows the arm's, six turns to one and the other way round. Both wheels have involute teeth of the same size (5 mm, 25 degrees, 0.4 mm of play;
   `rim` in the barrier's `src/lib/shapes.ts`), so they roll on one another: over the whole swing the gap between them stays at 0.2 mm. The shared component is unchanged: there the pinion belongs to the gear motor.
+
+## 2027-01-02 · Lines of a checklist that tick themselves
+
+- **Why:** the owner asked for checklists with live data, as far as the machine knows it.
+- **What:** two lines of the wheel loader's lists are ticked by the machine for as long as they are so, and no hand ticks them: the bucket flat on the ground, and neutral with the brake set. Joined, a line
+  says how things stand ([lines that tick themselves](50-implementation/room-layout.md#game-controller)). All the others stay with the hand, and nothing is stopped by a line that is not ticked.

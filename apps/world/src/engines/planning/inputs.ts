@@ -1,6 +1,6 @@
 // The components of a schedule, said as the solver reads them. A name that leads to nothing, or to another sort of component, is a
 // fault with its place and its reason: the change that made it is then refused, and a schedule never stands half said.
-import type { Data, Named, Read, ReadComponent } from '@leitbild/scenario'
+import { type Data, type Named, type Read, type ReadComponent, compares, isSo } from '@leitbild/scenario'
 import { instantOf, sayer } from './hours.ts'
 import type { Due, Inputs, Job, Longest, Metric, Period, Problem, Rule, Source, Way } from './solver.ts'
 
@@ -36,11 +36,8 @@ const some = <T>(name: string, x: T | undefined): object => (x === undefined ? {
 const holdsNow = (read: Read, { parameters: p }: ReadComponent, here: string): boolean | null => {
   const named = p.variable as string | undefined, dot = named?.lastIndexOf('.') ?? -1
   if (named === undefined || dot < 0) throw new Error(`${here}: "variable" says which variable it is, as component.variable`)
-  if (['is true', 'is text', 'at least', 'at most'].every(one => p[one] === undefined)) throw new Error(`${here}: say "is true", "is text", "at least" or "at most"`)
-  const is = read.component(named.slice(0, dot))?.variables[named.slice(dot + 1)]
-  if (is === undefined || is === null) return null
-  return (p['is true'] === undefined || is === p['is true']) && (p['is text'] === undefined || is === p['is text'])
-    && (p['at least'] === undefined || (typeof is === 'number' && is >= (p['at least'] as number))) && (p['at most'] === undefined || (typeof is === 'number' && is <= (p['at most'] as number)))
+  if (!compares(p)) throw new Error(`${here}: say "is true", "is text", "at least" or "at most"`)
+  return isSo(read.component(named.slice(0, dot))?.variables[named.slice(dot + 1)], p)
 }
 
 export const saidOf = (read: Read): Said => {
