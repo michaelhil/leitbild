@@ -172,12 +172,13 @@ export const startLocalStack = async ({ port = 43100, models = false, osrm, ld01
       ...localModelEnvironment(models, process.env),
       WORKSPACE_MODULES: JSON.stringify((['world', 'agents', 'planning'] as const).map(moduleId => ({ moduleId, internalBaseUrl: `http://${loopback}:${ports[moduleId]}`, manifestPath: '/.well-known/workspace-module' }))),
     }
-    // What the Host may be told of here. The last four: to try signing in with small-service.ts (apps/leitbild/src/letting-in).
+    // What the Host may be told of here. The four of OPENID: to try signing in with small-service.ts (apps/leitbild/src/letting-in). SITE_ADDRESS, as
+    // http://localhost and the port: to try passkeys, with the page opened at that address and not at numbers.
     const said = (names: readonly string[]): Record<string, string> => Object.fromEntries(names.flatMap(name => { const is = process.env[name]; return is === undefined ? [] : [[name, is]] }))
     // A pair of keys for this one start. Each program is given its own, as on the server, and none is written down.
     const { signing, checking } = await makeKeys()
     const only: Partial<Record<keyof typeof ports, Record<string, string>>> = {
-      host: { LETTING_IN_SIGNING_KEY: signing, SESSION_SERVER: `http://${loopback}:${ports.sessions}`, ...said(['NEW_FRONT_PAGE', 'RESPONSIBLE', 'OPENID_SITE', 'OPENID_CALLED', 'OPENID_CLIENT_ID', 'OPENID_CLIENT_SECRET']) }, sessions: { LETTING_IN_CHECKING_KEY: checking, ...(programs === undefined ? {} : { LEITBILD_PROGRAMS_ROOT: programs }) },
+      host: { LETTING_IN_SIGNING_KEY: signing, SESSION_SERVER: `http://${loopback}:${ports.sessions}`, ...said(['NEW_FRONT_PAGE', 'RESPONSIBLE', 'OPENID_SITE', 'OPENID_CALLED', 'OPENID_CLIENT_ID', 'OPENID_CLIENT_SECRET', 'SITE_ADDRESS', 'PASSKEY_ACCOUNTS']) }, sessions: { LETTING_IN_CHECKING_KEY: checking, ...(programs === undefined ? {} : { LEITBILD_PROGRAMS_ROOT: programs }) },
     }
     for (const [index, name] of (['host', 'world', 'agents', 'planning', 'sessions'] as const).entries()) {
       if (stopped) throw new Error('Local stack startup interrupted')

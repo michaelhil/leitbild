@@ -150,6 +150,9 @@ test('an account that is deleted leaves its name and nothing else, and nobody co
   const signed = kari.copy()
   expect((await kari.said('/letting-in/forget', { body: {} })).status).toBe(400)
   expect((await kari.said('/letting-in/forget', { body: { account: 'all of it' }, headers: { origin: 'https://b.test' } })).status).toBe(403)
+  // The cookie alone does not do: they show once more who they are.
+  expect((await kari.said('/letting-in/forget', { body: { account: 'all of it' } })).status).toBe(403)
+  expect((await kari.signsIn('&for=confirm')).to).toEndWith('#way=confirmed')
   expect(await kari.said('/letting-in/forget', { body: { account: 'all of it' } })).toEqual({ status: 200, done: true })
   for (const each of [visitor, signed]) expect((await each.message()).status).toBe(401)
   await kari.come(); await kari.signsIn()
@@ -294,7 +297,7 @@ test('that somebody looks after the site stands in the proof of their own messag
 test('its limits stand in the list that everybody can read, and each can be switched off', async () => {
   const home = await newFolder(), told: string[] = [], its = signingInBy({ ...service.env, WORKSPACE_HOST_HOME: home, SIGNED_IN_DAYS: 'off', COPIES_OF_PEOPLE: 'off' }, words => told.push(words))!
   its.stop()
-  expect(its.limits.map(({ name, is }) => [name, is])).toEqual([['signedIn', 'off'], ['signingIn', 600], ['copiesOfPeople', 'off']])
+  expect(its.limits.map(({ name, is }) => [name, is])).toEqual([['signedIn', 'off'], ['signingIn', 600], ['copiesOfPeople', 'off'], ['signedInAgain', 600]])
   expect([told, (await readdir(home)).includes('copies')]).toEqual([[], false])
   const on = await site(await newFolder()), listed = await (await fetch(`${on.at}/letting-in/limits`)).json() as { name: string }[]
   expect(listed.map(({ name }) => name)).toEqual(expect.arrayContaining(['signedIn', 'lookedAt', 'sockets']))

@@ -8,7 +8,8 @@
 //   … administers-no-more <name>
 //   … bring-back <copy>    puts a copy (copies/people-<day>.sqlite) in the place of a file that is damaged or gone. Everybody signs in anew. Then restart the
 //                          Host. A file that can be read is not replaced: lay it aside first. Whoever signed in for the first time after that day gets a new
-//                          name, and whoever deleted their account after it is there again: they have to be told
+//                          name, and whoever deleted their account after it is there again. A way of signing in that somebody took off after it is there
+//                          again too, and lets in whoever has it: a lost phone, a stolen computer. They have to be told
 
 import { COPYFILE_EXCL } from 'node:constants'
 import { copyFileSync, existsSync, renameSync } from 'node:fs'
@@ -25,7 +26,8 @@ const bringsBack = (file: string, copy: string, now: number): readonly string[] 
   copyFileSync(copy, file, COPYFILE_EXCL)
   const people = openPeople(file)
   try { people.endsEverySignIn() } finally { people.close() }
-  return [...aside, `brought back: ${copy}`, 'Everybody signs in anew. Restart the Host now.']
+  return [...aside, `brought back: ${copy}`,
+    'Tell everybody: a way of signing in that somebody took off since that copy is there again, and so is an account that was deleted since. Ask people to look at their ways of signing in, under "Your account", and to take off again what is not theirs any more.', 'Everybody signs in anew. Restart the Host now.']
 }
 
 export const looksAfter = ([home, does, ...rest]: readonly string[], now = Date.now()): readonly string[] => {
@@ -41,7 +43,7 @@ export const looksAfter = ([home, does, ...rest]: readonly string[], now = Date.
   const people = openPeople(file)
   try {
     if (does === 'list') return [...people.all().map(({ name, called, made, stopped, signed, administers, until }) =>
-      [name, called === '' ? '(says no name)' : called, `since ${new Date(made).toISOString().slice(0, 10)}`, `signed in in ${signed} browsers`, ...(stopped === null ? [] : ['STOPPED']), ...(administers === 0 ? [] : [until === null ? 'LOOKS AFTER THE SITE' : `LOOKS AFTER THE SITE until ${new Date(until).toISOString()}`])].join(' · ')), `${people.all().length} in all`]
+      [name, called === '' ? '(says no name)' : called, `since ${new Date(made).toISOString().slice(0, 10)}`, `signed in in ${signed} browsers`, ...(stopped === null ? [] : ['STOPPED']), ...(administers === 0 ? [] : [until === null ? 'LOOKS AFTER THE SITE' : `LOOKS AFTER THE SITE until ${new Date(until).toISOString()}`])].join(' · ')), `${people.all().length} in all${people.withPasskeysAlone() === 0 ? '' : `, ${people.withPasskeysAlone()} of them with a passkey alone`}`]
     if (does.startsWith('administers')) {
       if (!people.putsInCharge(does === 'administers' ? whom : what!, does === 'administers' ? until : undefined)) throw new Error(`nobody is named ${does === 'administers' ? whom : what}`)
       return [does === 'administers' ? `${whom} looks after the site${until === null ? '' : ` until ${new Date(until).toISOString()}`}` : `${what} does not look after the site`]

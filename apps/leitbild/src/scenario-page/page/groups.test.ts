@@ -45,17 +45,18 @@ test('whoever goes to sign in before they join comes back to the group with its 
   goesOnLater(holds, address.slice(0, at), address.slice(at))
   expect(goesOnAt(holds)).toEqual({ address, byLink: true })
 })
+/** A site at which somebody signed in again just now. */
+const ask = async (): Promise<Response> => Response.json({ done: true, name: 'one', 'signed in again for': 500 })
 test('an account that is deleted lays a group that nobody else is in into the bin, and leaves every other', async () => {
   const sent: object[] = [], own = [{ name: 'group/mine', called: 'Mine', people: 1, may: 'in charge', bytes: 0, last: by.at }, { name: 'group/theirs', called: 'Theirs', people: 3, may: 'use', bytes: 0, last: by.at }]
   const messages: Messages = { send: async message => { sent.push(message); return { done: true } as Answer }, list: async () => ({ done: true, seen: own }) as unknown as Answer, definition: async () => undefined }
-  const ask = async (): Promise<Response> => Response.json({ done: true, name: 'one' })
   expect(await deletesAll({ messages, conversations: { all: async () => [], end: async () => ({ done: true }) } as never, ask, ais: '/ais', lettingIn: '/in' }, () => undefined)).toEqual([])
   expect(sent).toEqual([{ do: 'request', name: 'group/mine', action: 'take out' }, { do: 'request', name: 'group/theirs', action: 'let out', with: { who: 'person one' } }])
 })
 test('whoever is alone in charge of a group with others in it is told so before anything of their account is taken away', async () => {
   const sent: object[] = [], own = [{ name: 'agent/one/plan', means: 'A plan.', bytes: 1, last: by.at }, { name: 'group/class', called: 'Class 2B', people: 3, may: 'in charge', bytes: 0, last: by.at }]
   const messages: Messages = { send: async message => { sent.push(message); return { done: false, because: 'role', why: 'Somebody has to be in charge, and nobody else is.', instead: 'Put somebody else in charge first.' } as Answer }, list: async () => ({ done: true, seen: own }) as unknown as Answer, definition: async () => undefined }
-  const left = await deletesAll({ messages, conversations: { all: async () => [], end: async () => ({ done: true }) } as never, ask: async () => Response.json({ done: true, name: 'one' }), ais: '/ais', lettingIn: '/in' }, () => undefined)
+  const left = await deletesAll({ messages, conversations: { all: async () => [], end: async () => ({ done: true }) } as never, ask, ais: '/ais', lettingIn: '/in' }, () => undefined)
   expect(left).toHaveLength(1); expect(left[0]).toContain('Class 2B: Somebody has to be in charge')
   expect(sent).toEqual([{ do: 'request', name: 'group/class', action: 'let out', with: { who: 'person one' }, tried: true }])
 })

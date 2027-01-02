@@ -5,8 +5,10 @@
 
 export type Service = { readonly name: string; readonly called: string; readonly site: string; readonly client: string; readonly secret: string; readonly says: Readonly<Record<string, string>> }
 /** What the browser holds while somebody is at the service. No other site can make it come, so an answer that was not asked for here is refused.
- *  `had`: the name this browser had when it went, if whoever comes back as somebody new is to have it. */
-export type Asked = { readonly service: string; readonly state: string; readonly nonce: string; readonly verifier: string; readonly back: string; readonly until: number; readonly had?: string | undefined }
+ *  `had`: the name this browser had when it went, if whoever comes back as somebody new is to have it. `for`: a person who is signed in went, to show once
+ *  more who they are, or to add this service to their ways; then `person` says who. Left out: to sign in. */
+export type Asked = { readonly service: string; readonly state: string; readonly nonce: string; readonly verifier: string; readonly back: string; readonly until: number; readonly had?: string | undefined
+  readonly for?: 'confirm' | 'add' | undefined; readonly person?: string | undefined }
 
 const TAKES = 10_000, HOUR = 60 * 60 * 1000, MINUTE = 60 * 1000
 const inText = (bytes: Uint8Array): string => bytes.toBase64({ alphabet: 'base64url', omitPadding: true })
@@ -72,14 +74,14 @@ export const wayTo = (service: Service, now: () => number = Date.now) => {
   return {
     service,
     /** Where the browser goes, and what it holds meanwhile. `here`: this site, as https://a.test. */
-    goes: async (here: string, { back, until, had }: Pick<Asked, 'back' | 'until' | 'had'>): Promise<{ readonly to: string; readonly asked: Asked }> => {
+    goes: async (here: string, about: Pick<Asked, 'back' | 'until' | 'had' | 'for' | 'person'>): Promise<{ readonly to: string; readonly asked: Asked }> => {
       const [state, nonce, verifier] = [newSigns(), newSigns(), newSigns()] as const, to = new URL((await says()).authorization_endpoint)
       const said = {
         response_type: 'code', client_id: client, redirect_uri: returnTo(here), state, nonce, ...service.says,
         code_challenge_method: 'S256', code_challenge: inText(new Uint8Array(await crypto.subtle.digest('SHA-256', signs(verifier)))),
       }
       for (const [name, is] of Object.entries(said)) to.searchParams.set(name, is)
-      return { to: to.href, asked: { service: service.name, state, nonce, verifier, back, until, had } }
+      return { to: to.href, asked: { service: service.name, state, nonce, verifier, ...about } }
     },
     /** The number that the service has for whoever came back. It fails, with why, where the service does not say it as it must. */
     cameBack: async (here: string, { nonce, verifier }: Pick<Asked, 'nonce' | 'verifier'>, code: string): Promise<string> => {

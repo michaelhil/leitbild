@@ -12,11 +12,13 @@ import { type Own, asOwn, isGroup, isSession, isTheirs } from './yours.ts'
 /** Who this browser is. `signed in` left out: nobody can sign in on this site, and the page says nothing of it. */
 export type Me = {
   readonly name: string; readonly called?: string; readonly 'signed in'?: boolean
-  readonly 'sign in with'?: readonly { readonly name: string; readonly called: string }[]; readonly broken?: string
+  readonly 'sign in with'?: readonly { readonly name: string; readonly called: string }[]; readonly 'with a passkey'?: true; readonly broken?: string
   /** Left out: the site names nobody. */
   readonly responsible?: { readonly called: string; readonly address: string }
   /** Whether this person looks after the site. Left out: no. */
   readonly administers?: Administers
+  /** How many accounts there are that only a passkey opens. Only whoever looks after the site is told. */
+  readonly 'accounts with a passkey alone'?: number
 }
 type Ask = (address: string, how?: RequestInit) => Promise<Response>
 export const sends = async (ask: Ask, address: string, sent?: object): Promise<Answer | undefined> =>
@@ -60,6 +62,13 @@ export const goesOnNoMore = (holds: Holds): void => holds.removeItem(GOES_ON)
 /** Where the browser goes to sign in. It comes back to the page of the account, which then goes on. */
 export const signInAt = (lettingIn: string, service: string, page: string, isNotMine: boolean): string =>
   `${lettingIn}/with/${service}?back=${encodeURIComponent(`${page}${writeAddress({ account: true })}`)}${isNotMine ? '&not-mine' : ''}`
+/** Where somebody who is signed in goes to show once more who they are, or to add that service to their ways. They come back to the page of the account. */
+export const showsAt = (lettingIn: string, service: string, page: string, what: 'confirm' | 'add'): string => `${signInAt(lettingIn, service, page, false)}&for=${what}`
+/** What the address says to whoever comes back from there. */
+export const cameForWay = (hash: string): 'confirmed' | 'added' | undefined => {
+  const said = new URLSearchParams(hash.replace(/^#/, '')).get('way')
+  return said === 'confirmed' || said === 'added' ? said : undefined
+}
 /** What the address says to whoever comes back. */
 export const cameBackAs = (hash: string): 'new' | 'known' | undefined => {
   const said = new URLSearchParams(hash.replace(/^#/, '')).get('signed-in')
@@ -105,12 +114,17 @@ export const leavesRoles = async (messages: Messages, session: string, roles: re
  *  in words, and then the account is still there. `tells`: what is under way. */
 export const deletesAll = async (asks: Asks, tells: (words: string) => void): Promise<readonly string[]> => {
   const { messages, conversations, ask, ais, lettingIn } = asks, left: string[] = [], here = await whatIsHere(asks)
+  const is = (what: string, answer: Answer | undefined): void => { if (answer?.done !== true) left.push(`${what}: ${answer === undefined ? 'The server did not answer.' : saidBy(answer)}`) }
+  if ('wrong' in here) return [saidBy(here.wrong)]
+  // The account goes last, and only for whoever signed in again. So that is asked before anything is taken away.
+  const ways = await sends(ask, `${lettingIn}/ways`) as Answer & { readonly 'signed in again for'?: number } | undefined
+  if (ways?.done !== true) return [ways === undefined ? 'The server did not answer.' : saidBy(ways)]
+  // With a little time left it could be over before the account itself goes.
+  if ((ways['signed in again for'] ?? 0) < 120) return ['It is too long ago that you signed in again. Nothing was taken away. Do that once more under “How you sign in”, then delete the account.']
   // Who is in charge of a group alone, with others in it, hands it on first: asked before anything is taken away, for then it is no use to begin.
   const held = await Promise.all(here.own.filter(one => isGroup(one) && one.people !== 1 && one.may === 'in charge').map(async one => [one, here.me === undefined ? undefined : await rightsRequest(messages, one.under, { action: 'let out', sent: { who: `person ${here.me}` } }, true)] as const))
   const stands = held.flatMap(([one, answer]) => (answer?.done === true ? [] : [`${one.called}: ${answer === undefined ? 'The server did not answer.' : saidBy(answer)}`]))
   if (stands.length > 0) return stands
-  const is = (what: string, answer: Answer | undefined): void => { if (answer?.done !== true) left.push(`${what}: ${answer === undefined ? 'The server did not answer.' : saidBy(answer)}`) }
-  if ('wrong' in here) return [saidBy(here.wrong)]
   tells('Your name is taken away …')
   is('Your name', await sends(ask, `${lettingIn}/me`, { called: '' }))
   for (const { name, session } of here.ais) {
