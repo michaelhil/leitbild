@@ -14,12 +14,13 @@
 //
 //   Whether people can sign in: signing-in.ts
 //
-//   /letting-in and what stands under it: /ai, /me, /out, /forget, /limits, /with/ and /back/ (account.ts); /messages, /mcp, /ais, /conversations, /scenarios/, /views/, and of these the files under /views/map/ are the server of the sessions' own
+//   /letting-in and what stands under it: /ai, /me, /out, /forget, /limits, /with/ and /back/ (account.ts), /passkey and /ways (ways.ts); /messages, /mcp, /ais, /conversations, /scenarios/, /views/, and of these the files under /views/map/ are the server of the sessions' own
 
 import { resolve } from 'node:path'
 import { proofKeys } from '@leitbild/scenario'
 import { PAGE, VIEWS, createScenarioPage } from '../scenario-page/served.ts'
 import { BACK, WITH, createAccount } from './account.ts'
+import { createArriving } from './arriving.ts'
 import { forPagesElsewhere, framedBy, norwayIn, sitesIn } from './elsewhere.ts'
 import { createLettingIn } from './letting-in.ts'
 import { LIMITS, answersLimits } from './limits.ts'
@@ -28,8 +29,10 @@ import { FORGET, ME, OUT, type Responsible, createMe, responsibleIn } from './me
 import { MESSAGES, type OfSocket, createPassOn } from './pass-on.ts'
 import { type Front, createFront, namesIn } from './front.ts'
 import { AIS, CONVERSATIONS, createPassToApp } from './pass-to-app.ts'
+import { createSignedInAgain } from './signed-in-again.ts'
 import { type SigningIn, signingInBy } from './signing-in.ts'
 import { createWhoComes } from './visitor.ts'
+import { MADE, PASSKEY, USED, WAYS, createWays } from './ways.ts'
 
 /** Where the files of the map lie: the server of the sessions has them (apps/world/src/views/map-files.ts). */
 export const MAP = `${VIEWS}map/`
@@ -68,11 +71,13 @@ export type SwitchedOn = {
 type Given = { readonly signing: string; readonly sessions: string; readonly app?: { readonly to: string; readonly at: readonly string[] }; readonly sites?: readonly string[]; readonly signingIn?: SigningIn | undefined; readonly responsible?: Responsible | undefined; readonly tools?: boolean; readonly page?: string; readonly views?: string; readonly front?: Front | undefined }
 
 export const switchOn = async ({ signing, sessions, app, sites = [], signingIn, responsible, tools = false, page, views, front }: Given): Promise<SwitchedOn> => {
-  const keys = await proofKeys(signing), { people, services = [], broken, limits = [], holds = 0, takes = 0, stop = () => undefined } = signingIn ?? {}, passMap = createPassMap(sessions)
+  const keys = await proofKeys(signing), { people, services = [], passkeys, broken, limits = [], holds = 0, takes = 0, stop = () => undefined } = signingIn ?? {}, passMap = createPassMap(sessions)
   // The one place that knows who comes. Each door is handed this, and none the key: so none forgets to ask whether somebody signed out.
   const who = createWhoComes({ checking: keys.checking, sites, knows: people?.knows }), given = { who, signing: keys.signing }
-  const lettingIn = createLettingIn({ ...given, signedIn: people === undefined ? undefined : { holds, stays: people.stays } }), me = createMe({ ...given, people, services, broken, responsible })
-  const account = people === undefined ? undefined : createAccount({ ...given, people, services, holds, takes, tell: words => console.warn(`[signing in] ${words}`) })
+  const lettingIn = createLettingIn({ ...given, signedIn: people === undefined ? undefined : { holds, stays: people.stays } }), again = people === undefined ? undefined : createSignedInAgain({ people })
+  const me = createMe({ ...given, people, services, hasPasskeys: passkeys !== undefined, again, broken, responsible }), tell = (words: string): void => console.warn(`[signing in] ${words}`)
+  const shows = people === undefined || again === undefined ? undefined : { people, services, again, arriving: createArriving({ ...given, people, holds }), tell }
+  const account = shows === undefined ? undefined : createAccount({ ...shows, takes }), ways = shows === undefined ? undefined : createWays({ ...shows, passkeys })
   const passOn = createPassOn({ ...given, to: new URL(MESSAGES, sessions).href, administers: people?.administers })
   const mcp = tools ? createMcp({ who: request => who.comes(request), sends: passOn.answers }) : undefined
   const toApp = new Map((app?.at ?? []).map(at => [at, createPassToApp({ ...given, to: app!.to, at })]))
@@ -84,7 +89,7 @@ export const switchOn = async ({ signing, sessions, app, sites = [], signingIn, 
   }
   const letsIn = forPagesElsewhere(sites, lettingIn), passes = forPagesElsewhere(sites, passOn.answers)
   return {
-    has: pathname => ['/letting-in', '/letting-in/ai', ME, OUT, FORGET, LIMITS, MESSAGES, PAGE.slice(0, -1)].includes(pathname) || (account !== undefined && [WITH, BACK].some(under => pathname.startsWith(under))) || (mcp !== undefined && pathname === MCP) || toApp.has(pathname) || [PAGE, VIEWS].some(under => pathname.startsWith(under)),
+    has: pathname => ['/letting-in', '/letting-in/ai', ME, OUT, FORGET, LIMITS, MESSAGES, PAGE.slice(0, -1)].includes(pathname) || (account !== undefined && [WITH, BACK].some(under => pathname.startsWith(under))) || (ways !== undefined && [PASSKEY, MADE, USED, WAYS].includes(pathname)) || (mcp !== undefined && pathname === MCP) || toApp.has(pathname) || [PAGE, VIEWS].some(under => pathname.startsWith(under)),
     answers: async (request, server) => {
       const { pathname } = new URL(request.url)
       if (pathname === MESSAGES) return passes(request, server)
@@ -92,7 +97,7 @@ export const switchOn = async ({ signing, sessions, app, sites = [], signingIn, 
       if (pathname === LIMITS) return answersLimits(request, limits)
       const asksTheApp = toApp.get(pathname)
       if (asksTheApp !== undefined) return asksTheApp(request, server)
-      return pathname === '/letting-in' ? letsIn(request, server) : await lettingIn(request) ?? await me(request) ?? await account?.(request) ?? forThePages(request, pathname)
+      return pathname === '/letting-in' ? letsIn(request, server) : await lettingIn(request) ?? await me(request) ?? await account?.(request) ?? await ways?.(request) ?? forThePages(request, pathname)
     },
     websocket: passOn.websocket, stop,
     ...(front === undefined ? {} : { front }),

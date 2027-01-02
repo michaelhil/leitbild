@@ -325,11 +325,15 @@ export type ListedOwn = {
   /** Who kept it, of what somebody else kept and let the agent in to. To whoever looks after the server it is told of everything: who started or kept it, and how many
    *  numbers lie under the name of what was kept. */
   readonly whose?: Whose; readonly numbers?: number
+  /** Of a group: what people call it, and how many are in it now. */
+  readonly called?: string; readonly people?: number
+  /** Of what a group has: from when and until when, where that is said. */
+  readonly from?: string; readonly until?: string
 }
 export type Whose = { readonly person: string; readonly called?: string }
 /** The same of what lies in the agent's bin. */
 export type ListedBin = {
-  readonly name: string; readonly scenario?: string; readonly means?: string; readonly bytes: number
+  readonly name: string; readonly called?: string; readonly scenario?: string; readonly means?: string; readonly bytes: number
   readonly whose?: Whose; readonly numbers?: number
   /** When it came there, and who put it there: a person or an AI as it is written, "administrator" for whoever looks after the server, or nobody where it had
    *  rested for too long. */

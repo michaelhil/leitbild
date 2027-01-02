@@ -40,9 +40,9 @@ const files = async (pattern: string): Promise<string[]> =>
   file.replaceAll('\\', '/')).sort()
 const text = (file: string): Promise<string> => Bun.file(new URL(file, root)).text()
 
-test('the package has the words of the model: eight words, 118 statements, and the words never to use', () => {
+test('the package has the words of the model: eight words, 119 statements, and the words never to use', () => {
   expect(concepts.words.map(entry => entry.word).sort()).toEqual(['action', 'agent', 'component', 'engine', 'role', 'scenario', 'session', 'view'])
-  expect(concepts.statements.map(statement => statement.id)).toEqual(Array.from({ length: 118 }, (_, i) => i + 1))
+  expect(concepts.statements.map(statement => statement.id)).toEqual(Array.from({ length: 119 }, (_, i) => i + 1))
   expect(never.size).toBeGreaterThan(40)
 })
 

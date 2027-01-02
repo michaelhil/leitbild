@@ -5,7 +5,9 @@ import type { Messages } from './messages.ts'
 
 export type Line = Omit<Right, 'came' | 'who' | 'by' | 'at'> & { readonly name: string; readonly by?: string; readonly came?: number
   /** It is for a role of a scenario that this session is not of now: there it counts for nothing. */
-  readonly isElsewhere?: true; readonly kept?: true }
+  readonly isElsewhere?: true; readonly kept?: true
+  /** Of a group this person is in: how many are in it now. What it is called is told of no other. */
+  readonly people?: number }
 export type Person = { readonly name: string; readonly called: string; readonly isYou: boolean; readonly word?: May; readonly roles: readonly string[]; readonly until?: string; readonly has: readonly string[]; readonly kept?: true }
 /** Whether somebody comes in who has only the address. If not: all places are taken, nobody new comes in, it was open until a time that is past, or it opens at
  *  the time it says. `false`: it never was open. */
@@ -14,7 +16,7 @@ export type Rights = {
   readonly you: string; readonly has: Has
   /** Whether this person says who comes in. */
   readonly inCharge: boolean; readonly open: Opened
-  readonly everybody: readonly Line[]; readonly links: readonly Line[]; readonly people: readonly Person[]
+  readonly everybody: readonly Line[]; readonly links: readonly Line[]; readonly groups: readonly Line[]; readonly people: readonly Person[]
   /** What one has to be let in for, for each role: known while the session runs. */
   readonly needs: Named<May>
   /** They are of what somebody kept, and not of a session. */
@@ -41,7 +43,7 @@ export const rightsIn = (answer: Answer, of = ''): Rights | undefined => {
   const told = people.map(one => (people.some(other => other !== one && other.called === one.called) ? { ...one, called: orVisitor(undefined, one.name).replace('A visitor', one.called) } : one)), word = tells.may
   return {
     you, has: { ...(typeof word === 'string' && isWord(word) ? { word } : {}), roles: (tells.roles ?? []) as readonly string[] }, inCharge: tells['in charge'] === true, open: (tells.open ?? false) as Opened,
-    everybody: written.filter(({ name }) => name === 'everybody'), links: written.filter(({ name }) => name.startsWith('link ')), people: told, needs: (tells.needs ?? {}) as Named<May>, ...kept,
+    everybody: written.filter(({ name }) => name === 'everybody'), links: written.filter(({ name }) => name.startsWith('link ')), groups: written.filter(({ name }) => name.startsWith('group ')), people: told, needs: (tells.needs ?? {}) as Named<May>, ...kept,
   }
 }
 /** `out`: this person is not in the session, or no more, and why. Undefined: the server did not answer. */
@@ -107,11 +109,23 @@ export const sentenceOf = (line: Line, now: number): string => {
   if (!line.closed) return `${whose} may ${lineInWords(line)}.`
   return `${isLink ? 'This link is shut' : 'Closed'}: nobody new ${line.kept ? 'gets it' : 'comes in'}.${came === 0 ? '' : ` ${came} came before. They ${line.kept ? '' : 'stay, and '}may ${may}.`}`
 }
+/** A group as it is called on the page. */
+export const groupCalled = ({ called }: Pick<Line, 'called'>): string => (called === undefined || called === '' ? 'a group you are not in' : `“${called}”`)
+export const peopleInWords = (many: number): string => (many === 1 ? '1 person' : `${many} people`)
+/** What a group may, as a sentence: also whoever joins it later. */
+export const groupSentence = (line: Line, now: number): string => {
+  const whose = `Everybody in ${groupCalled(line)}`
+  if (line.isElsewhere) return `${whose} may ${mayInWords(line.may)} in another scenario. In this one it lets nobody in.`
+  if (isOver(line, now)) return `${whose} could ${mayInWords(line.may, line.kept)} until ${inTime(line.until!)}. That is over.`
+  return `${whose} may ${lineInWords(line)}${line.people === undefined ? '' : `: ${peopleInWords(line.people)} now, and whoever joins later`}.`
+}
 /** Who comes in now, in a few words: they stand on the button that opens the panel. */
-export const openInWords = ({ open, links, people, inCharge, kept }: Rights, now: number): string => {
+export const openInWords = ({ open, links, groups, people, inCharge, kept }: Rights, now: number): string => {
   if (open === true) return 'open to everybody'
   if (typeof open === 'object') return `opens ${inTime(open.opens)}`
   if (open === 'full') return 'all places taken'
+  const shared = groups.filter(line => isUsed(line, now))
+  if (shared.length > 0) return shared.length === 1 ? `open to ${groupCalled(shared[0]!)}` : `open to ${shared.length} groups`
   if (links.some(line => isUsed(line, now))) return 'only with a link'
   return open === 'closed' ? 'nobody new' : inCharge && people.length === 1 ? kept ? 'only you have it' : 'only you can come in' : 'only those let in'
 }
@@ -129,31 +143,36 @@ export const openAgain = ({ open, everybody, kept }: Pick<Rights, 'open' | 'ever
 export const linkAgain = (line: Line, now: number): LetIn | undefined => (line.closed && !line.isElsewhere && !isOver(line, now) ? asItWas(line.name, line, now) : undefined)
 
 /** What is lost or shown by a change, as the server tells whoever makes it, also where it was only tried. */
-type Does = { readonly out?: readonly { readonly name: string; readonly called?: string }[]; readonly 'links closed'?: number; readonly shows?: readonly string[] }
+type Does = { readonly out?: readonly { readonly name: string; readonly called?: string }[]; readonly 'links closed'?: number; readonly shows?: readonly string[]
+  /** By which groups somebody who is let out has it still. */
+  readonly 'still by'?: string }
 const andMore = (names: readonly string[]): string => (names.length > 3 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} others` : names.length === 1 ? names[0]! : `${names.slice(0, -1).join(', ')} and ${names.at(-1)!}`)
 /** What somebody kept, as it is asked about: what it is called, and whether there are numbers of it before this one. */
 export type Kept = { readonly called: string; readonly earlier: boolean
   /** Whoever opens it to everybody now has signed in: then the search names it. */
   readonly isNamed: boolean }
+const isGroup = (who: string): boolean => who.startsWith('group ')
 /** Whoever is let in gets all of it, and what was copied does not come back: so each opening is asked, with everything that goes along. */
-const questionOfKept = ({ you, people }: Pick<Rights, 'you' | 'people'>, { action, sent }: Change, { 'links closed': closes = 0, shows = [] }: Does, { called, earlier, isNamed }: Kept): { readonly words: string; readonly yes: string } | undefined => {
+const questionOfKept = ({ you, people }: Pick<Rights, 'you' | 'people'>, { action, sent }: Change, { 'links closed': closes = 0, shows = [], 'still by': still }: Does, { called, earlier, isNamed }: Kept): { readonly words: string; readonly yes: string } | undefined => {
   const who = sent?.who ?? '', person = who.startsWith('person ') ? who.slice('person '.length) : undefined, isYou = person === you, its = people.find(({ name }) => name === person), them = its?.called ?? orVisitor(undefined, person ?? '')
   const GOES_ON = isYou ? 'What you started or copied stays yours.' : 'What they started or copied stays theirs.'
   if (action === 'nobody new') return undefined
   if (action === 'let out') {
     if (sent.stay) return undefined
     if (who === 'everybody') return { words: `Only those you let in can use “${called}” then. ${GOES_ON}`, yes: 'Only those I let in' }
+    if (isGroup(who)) return { words: `Whoever has “${called}” by this group alone cannot use it any more. ${GOES_ON}`, yes: 'Stop sharing' }
     if (person === undefined) return { words: `This link is gone for good, and whoever came by it alone cannot use “${called}” any more. ${GOES_ON}`, yes: 'Take it away' }
     if (isYou) return { words: `You are then no longer in charge of “${called}”, and use it only if everybody can. ${GOES_ON}`, yes: 'Leave' }
+    if (still !== undefined) return { words: `${them} can still use “${called}” by ${still}. Let them out of that group, or stop sharing with it. Nobody else who is new can use it until it is opened again.`, yes: 'Do it all the same' }
     return { words: `${them} cannot use “${called}” any more, and nobody new can until it is opened again.${closes > 0 ? ' Its links let nobody in any more.' : ''} ${GOES_ON}`, yes: 'Let out' }
   }
   const { may, from } = sent, word = its?.word
   if (word === 'in charge' && may !== 'in charge') return { words: isYou ? 'You are then no longer in charge, and cannot put yourself in charge again.' : `${them} is then no longer in charge.`, yes: 'Yes, do it' }
-  const whom = person !== undefined ? isYou ? 'You' : them : who === 'everybody' ? 'Everybody with the address' : 'Whoever has the link', also = [...(earlier ? ['its earlier versions'] : []), ...(shows.length === 0 ? [] : [`what lies in it: ${shows.map(name => `“${name.replace(/^agent\/[^/]+\//, '')}”`).join(', ')}`])]
+  const whom = person !== undefined ? isYou ? 'You' : them : who === 'everybody' ? 'Everybody with the address' : isGroup(who) ? 'Everybody in this group, and whoever joins it later,' : 'Whoever has the link', also = [...(earlier ? ['its earlier versions'] : []), ...(shows.length === 0 ? [] : [`what lies in it: ${shows.map(name => `“${name.replace(/^agent\/[^/]+\//, '')}”`).join(', ')}`])]
   return {
     words: [`${whom} will be able to ${may === 'in charge' ? 'start, copy and change' : 'start'} “${called}”${may === 'in charge' ? ', say who else can use it, and lay it in the bin.' : may === 'change' ? ', see inside it, copy it, and keep new versions of it that everybody who has it then gets.' : ', see inside it and copy it.'}`,
       ...(from === undefined ? [] : [`From ${inTime(from)} on.`]), ...(also.length === 0 ? [] : [`With it go ${also.join(', and ')}.`]), ...(who !== 'everybody' ? [] : [isNamed ? 'The search names it, with what you call yourself.' : 'The search does not name it: for that, sign in first.'])].join(' '),
-    yes: person !== undefined ? 'Let them' : who === 'everybody' ? 'Open it' : who === 'link' ? 'Make the link' : 'Open the link',
+    yes: person !== undefined ? 'Let them' : who === 'everybody' ? 'Open it' : who === 'link' ? 'Make the link' : isGroup(who) ? 'Share it' : 'Open the link',
   }
 }
 /** What a change does to people that its button does not say, with their names: it is asked before the change is sent. `tried`: the server's answer to the change when it
@@ -161,7 +180,7 @@ const questionOfKept = ({ you, people }: Pick<Rights, 'you' | 'people'>, { actio
 export const questionOf = (rights: Pick<Rights, 'you' | 'people' | 'kept'>, change: Change, tried: Answer, kept?: Kept): { readonly words: string; readonly yes: string } | undefined => {
   if (!tried.done) return undefined
   if (rights.kept) return questionOfKept(rights, change, (tried.tells ?? {}) as Does, kept ?? { called: 'this', earlier: false, isNamed: false })
-  const { out = [], 'links closed': closes = 0, shows = [] } = (tried.tells ?? {}) as Does, { you, people } = rights, who = change.sent?.who ?? '', person = who.startsWith('person ') ? who.slice('person '.length) : undefined
+  const { out = [], 'links closed': closes = 0, shows = [], 'still by': still } = (tried.tells ?? {}) as Does, { you, people } = rights, who = change.sent?.who ?? '', person = who.startsWith('person ') ? who.slice('person '.length) : undefined
   const isYou = person === you, nameOf = (name: string, called?: string): string => people.find(one => one.name === name)?.called ?? orVisitor(called, name), called = nameOf(person ?? ''), inCharge = people.filter(({ word }) => word === 'in charge')
   const isLetOut = change.action === 'let out' && person !== undefined, isWithLink = change.action === 'let out' && who.startsWith('link ') && !change.sent.stay
   const lose = out.map(({ name, called }) => ({ name: name.slice('person '.length), called })).filter(({ name }) => name !== you && !(isLetOut && name === person)).map(({ name, called }) => nameOf(name, called))
@@ -169,7 +188,7 @@ export const questionOf = (rights: Pick<Rights, 'you' | 'people' | 'kept'>, chan
   const more = isWithLink ? 0 : closes - (change.action === 'let out' && change.sent.stay ? 1 : 0)
   const words = [
     ...(isLetOut && isYou ? [`You leave this session, and come back only if everybody can, or if ${andMore(inCharge.filter(one => !one.isYou).map(one => one.called))} lets you in.`] : []),
-    ...(isLetOut && !isYou ? [`${called} is out at once.`] : []),
+    ...(isLetOut && !isYou ? [still === undefined ? `${called} is out at once.` : `${called} can still come in by ${still}. Let them out of that group, or stop sharing with it.`] : []),
     ...(isLetOut && !isYou ? ['Nobody new can come in until the session is opened again. If it is opened to everybody, they can come back too.'] : []),
     ...(isWithLink ? ['This link is gone for good. Whoever came by it alone cannot come back by it.'] : []),
     ...(change.action === 'let in' && person !== undefined && inCharge.every(({ name }) => name !== person) && change.sent.may === 'in charge' ? [`${called} can then take any role, let people in and out, you too, and end the session.`] : []),
@@ -177,10 +196,10 @@ export const questionOf = (rights: Pick<Rights, 'you' | 'people' | 'kept'>, chan
     ...(!isLetOut && out.some(({ name }) => name === `person ${you}`) ? ['You lose your role at once.'] : []),
     ...(lose.length === 0 ? [] : [`${andMore(lose)} ${lose.length === 1 ? 'loses' : 'lose'} their role at once.${change.action === 'let out' && who === 'everybody' ? ' To keep them, choose “Nobody new”.' : ''}`]),
     ...(more <= 0 ? [] : [`${more === 1 ? 'One link lets' : `${more} links let`} nobody in any more.`]),
-    ...(shows.length === 0 ? [] : [`Not kept for ${person === undefined ? 'everybody' : 'them'}: ${shows.map(name => `“${name.replace(/^agent\/[^/]+\//, '')}”`).join(', ')}. ${person === undefined ? 'Whoever comes in' : called} can then read all of it, also what their role does not see.`]),
+    ...(shows.length === 0 ? [] : [`Not kept for ${person === undefined && !isGroup(who) ? 'everybody' : 'them'}: ${shows.map(name => `“${name.replace(/^agent\/[^/]+\//, '')}”`).join(', ')}. ${person === undefined ? 'Whoever comes in' : called} can then read all of it, also what their role does not see.`]),
   ]
   if (words.length === 0) return undefined
-  const yes = isLetOut ? isYou ? 'Leave' : 'Let out' : isWithLink ? 'Take it away' : change.action === 'let out' ? 'Only those I let in' : change.action === 'nobody new' ? 'Nobody new' : person !== undefined ? 'Yes, do it' : who === 'link' ? 'Make the link' : 'Open it'
+  const yes = isLetOut ? isYou ? 'Leave' : 'Let out' : isWithLink ? 'Take it away' : change.action === 'let out' ? isGroup(who) ? 'Stop sharing' : 'Only those I let in' : change.action === 'nobody new' ? 'Nobody new' : person !== undefined ? 'Yes, do it' : who === 'link' ? 'Make the link' : isGroup(who) ? 'Share it' : 'Open it'
   return { words: words.join(' '), yes }
 }
 /** What a field for a day and an hour says, as a message has it. Undefined: it says nothing. */

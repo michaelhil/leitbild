@@ -325,7 +325,7 @@
   },
   {
    "word": "right",
-   "means": "Said of who may come into a session: a line beside the session that says who, what they may there, from when, until when, and how many come in by it. What everybody may in a session is a right too. The link of a right is one that a person opens, and not the link between components.",
+   "means": "Said of who may come into a session, use what somebody kept, or be in a group: a line beside it that says who, what they may there, from when, until when, and how many come in by it. What everybody may there is a right too. The link of a right is one that a person opens, and not the link between components.",
    "statements": [
     113,
     114,
@@ -383,6 +383,13 @@
     8,
     62,
     74
+   ]
+  },
+  {
+   "word": "group",
+   "means": "Persons under one name, for whom a right can be written. Never a scenario inside a scenario, nor components that lie together: those are a component and a scenario.",
+   "statements": [
+    119
    ]
   }
  ],
@@ -950,7 +957,7 @@
   {
    "id": 113,
    "word": "session",
-   "text": "Who may come into a session is said by rights, which lie beside the session and not in it. A right says who, what they may, from when, until when, and how many come in by it. It is for everybody, for one person, or for whoever opens a link with its secret."
+   "text": "Who may come into a session is said by rights, which lie beside the session and not in it. A right says who, what they may, from when, until when, and how many come in by it. It is for everybody, for one person, for a group, or for whoever opens a link with its secret."
   },
   {
    "id": 114,
@@ -976,6 +983,11 @@
    "id": 118,
    "word": "session",
    "text": "What is taken into a session is seen by all who come into it. So a session that everybody comes into takes in nothing that is kept for fewer, unless it was kept from that session."
+  },
+  {
+   "id": 119,
+   "word": "agent",
+   "text": "A group is persons under one name. Who is in it is said by rights of the group, as it is of a session. A right for a group holds for everybody who is in it, for as long as they are in it."
   }
  ],
  "form": [
@@ -1257,6 +1269,12 @@
    ]
   },
   {
+   "where": "sent with call",
+   "names": [
+    "called"
+   ]
+  },
+  {
    "where": "written by the session only, at a component",
    "names": [
     "name",
@@ -1302,7 +1320,8 @@
     "..",
     "#",
     "session",
-    "agent"
+    "agent",
+    "group"
    ]
   },
   {
@@ -1332,7 +1351,8 @@
     "let in",
     "let out",
     "nobody new",
-    "go in"
+    "go in",
+    "call"
    ]
   }
  ],
@@ -1422,14 +1442,6 @@
   },
   {
    "word": "sides",
-   "say": "scenarios inside the scenario"
-  },
-  {
-   "word": "group",
-   "say": "a scenario inside the scenario, with its own role"
-  },
-  {
-   "word": "groups",
    "say": "scenarios inside the scenario"
   },
   {

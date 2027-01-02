@@ -3,7 +3,7 @@
 // The words are the model's (`concepts.json`); what an AI agent is given is `guide.md`.
 
 export { type Check, type Checked, type Data, FAULTS_TOLD, type Fault, type Named, SENT_AGAIN, inOneText, same, wordsIn } from './data.ts'
-export { ALL, BIN_ACTIONS, type BinAction, RIGHTS_ACTIONS, type RightsAction, SESSION_ACTIONS, type SessionAction, type ComponentName, fullName, isIn, isPart, isOfItself, isRightsAction, isSessionAction, keptTime, readAgent, readComponentName,
+export { ALL, BIN_ACTIONS, type BinAction, CALL, GROUP, RIGHTS_ACTIONS, type RightsAction, SESSION_ACTIONS, type SessionAction, type ComponentName, fullName, isIn, isGroupName, isPart, isOfItself, isRightsAction, isSessionAction, keptTime, readAgent, readComponentName,
   readDefinitionName, scenarioOf } from './names.ts'
 export { type ActionSpec, type Sort, type SortOf, type Spec, checkData, endsOf, sortOf, wordsOfAction } from './spec.ts'
 export {
@@ -12,8 +12,8 @@ export {
   type Seen, type SeenInside, type SessionForm, type Stands, type UnderRelease, type Use, type Visual, type WhenLeft,
   LIMITS, type Limits, type Listed, type ListedBin, type ListedLimit, type ListedOwn, type Whose, checkAnswer, checkDefinition, checkLine, checkSeen, checkUse, inList,
 } from './form.ts'
-export { type Changed, type Has, type HasRole, type LetIn, type May, type Now, type Right, EVERYBODY, MAY, comesIn, goIn, hasNow, inText, isAtLeast, isOpen, isWord, leave, letIn, letOut, mayComeIn, nextChange, nobodyNew, onlyFor, openTo, opensAt, othersIn, whyNotIn } from './may.ts'
-export { FORM, type GoIn, type Keep, type Leave, type LetOut, type LookAtDefinitionsMessage, type LookMessage, type Message, type RequestMessage, type StartMessage,
+export { type Changed, type Has, type HasRole, type LetIn, type May, type Now, type Right, EVERYBODY, MAY, comesIn, goIn, groupIn, hasNow, inText, isAtLeast, isOpen, isWord, leave, letIn, letOut, mayComeIn, nextChange, nobodyNew, onlyFor, openTo, opensAt, othersIn, peopleIn, whyNotIn } from './may.ts'
+export { type Call, FORM, type GoIn, type Keep, type Leave, type LetOut, type LookAtDefinitionsMessage, type LookMessage, type Message, type RequestMessage, type StartMessage,
   type LimitSaid, type LimitsMessage, type NameMessage, type TakeIn, checkMessage, checkSent } from './messages.ts'
 export { type CarriedOut, type Computed, type Engine, type EngineCode, type EngineRequest, type Later, type Program, type Read, type ReadComponent,
   type Refusal, type Requested, type Variables, isRefusal, partOf, readOf } from './engine.ts'

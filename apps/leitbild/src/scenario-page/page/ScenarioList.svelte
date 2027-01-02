@@ -8,7 +8,7 @@
   import WhatItIs from './WhatItIs.svelte'
   import YourSessions from './YourSessions.svelte'
   import YourKept from './YourKept.svelte'
-  import { isSession, newest } from './yours.ts'
+  import { isGroup, isSession, newest } from './yours.ts'
 
   /** The front: what a scenario is, what this person used last, to go on with, and every scenario to start. All that is their own has a page of its own, and there alone it is
    *  cleared away: this page is not a second list of the same. */
@@ -25,7 +25,7 @@
   })
   /** So many sessions stand here, and so many that were kept. */
   const FEW = 3
-  const sessions = $derived(newest((own ?? []).filter(isSession), FEW)), kept = $derived(newest((own ?? []).filter(one => !isSession(one)), FEW))
+  const sessions = $derived(newest((own ?? []).filter(isSession), FEW)), kept = $derived(newest((own ?? []).filter(one => !isSession(one) && !isGroup(one)), FEW))
   const find = async (): Promise<void> => { const answer = await messages.list({ do: 'look', all: 'mine' }); if (answer.done) own = listIn<ListedOwn>(answer); else wrong = answer }
   /** One that runs comes to rest by itself, and no look tells that: so while one runs it is asked for again, as long as somebody sees it. That is asked with the look that
    *  reads nothing from the disk; the other one only follows when one rests or is gone. */

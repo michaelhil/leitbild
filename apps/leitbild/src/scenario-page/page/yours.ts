@@ -12,8 +12,11 @@ const DAY = 24 * 3600 * 1000
 export type OwnSession = ListedOwn & Required<Pick<ListedOwn, 'scenario' | 'is' | 'roles'>>
 export const isSession = (one: ListedOwn): one is OwnSession => one.scenario !== undefined
 
-/** What it is called: a session as its scenario is, what was kept by the last part of its name. */
-const calledBy = ({ name, scenario }: Pick<ListedOwn, 'name' | 'scenario'>, definitions: ReadonlyMap<string, Definition>): string => {
+/** A group of people: it stands in lists of its own. */
+export const isGroup = ({ name }: Pick<ListedOwn, 'name'>): boolean => name.startsWith('group/')
+/** What it is called: a session as its scenario is, what was kept by the last part of its name, a group as its people call it. */
+const calledBy = ({ name, scenario, called }: Pick<ListedOwn, 'name' | 'scenario' | 'called'>, definitions: ReadonlyMap<string, Definition>): string => {
+  if (isGroup({ name })) return called || 'A group'
   if (scenario === undefined) return calledAs(name)
   const definition = definitions.get(scenario)
   return definition === undefined ? calledAs(scenario) : labelOf(definition)
@@ -41,7 +44,7 @@ const numbersOf = (numbers: number | undefined): readonly string[] => (numbers =
 export const numbersInWords = (answer: Answer): readonly string[] => {
   const tells = (answer.done ? answer.tells ?? {} : {}) as { readonly [name: string]: unknown }, is = (name: string, words: (is: number) => string): readonly string[] => { const its = tells[name]; return typeof its === 'number' ? [words(its)] : [] }
   return [
-    ...is('running', n => `${numberInWords(n)} running`), ...is('resting', n => `${numberInWords(n)} resting`), ...is('in the bin', n => `${numberInWords(n)} in the bin`), ...is('cannot be read', n => (n === 0 ? '' : `${numberInWords(n)} ${n === 1 ? 'session' : 'sessions'} that cannot be read`)),
+    ...is('running', n => `${numberInWords(n)} running`), ...is('resting', n => `${numberInWords(n)} resting`), ...is('in the bin', n => `${numberInWords(n)} in the bin`), ...is('groups', n => (n === 0 ? '' : `${numberInWords(n)} ${n === 1 ? 'group' : 'groups'} of people`)), ...is('cannot be read', n => (n === 0 ? '' : `${numberInWords(n)} ${n === 1 ? 'session' : 'sessions'} that cannot be read`)),
     ...is('memory in use', n => `${bytesInWords(n)} of memory in use`), ...is('disk free', n => `${bytesInWords(n)} of the disk free`),
   ].filter(words => words !== '')
 }
@@ -108,7 +111,7 @@ const cameThere = (by: string | undefined, me: string | undefined): string => {
 /** What is said of one that lies in the bin. What was kept nobody else can lay there, so it is not said who did. */
 export const detailsInBin = (one: InBin, me: string | undefined): readonly string[] => {
   const goes = one['gone at']
-  return [...whoseInWords(one.whose), ...numbersOf(one.numbers), ...(one.scenario !== undefined ? [one.name.replace(/^session\//, ''), cameThere(one.by, me)] : one.means !== undefined ? [one.means] : []), ...(goes === undefined ? [] : [`gone for good on ${inOwnTime(goes)}`])]
+  return [...whoseInWords(one.whose), ...numbersOf(one.numbers), ...(isGroup(one) ? [cameThere(one.by, me)] : one.scenario !== undefined ? [one.name.replace(/^session\//, ''), cameThere(one.by, me)] : one.means !== undefined ? [one.means] : []), ...(goes === undefined ? [] : [`gone for good on ${inOwnTime(goes)}`])]
 }
 
 /** What became of many requests: those that were done and those that were refused, each with its answer. */

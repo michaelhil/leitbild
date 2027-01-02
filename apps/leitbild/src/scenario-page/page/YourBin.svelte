@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tick } from 'svelte'
   import { agoInWords, bytesInWords } from './in-words.ts'
-  import { type InBin, detailsInBin, isForThem } from './yours.ts'
+  import { type InBin, detailsInBin, isForThem, isGroup } from './yours.ts'
 
   /** What lies in the bin: each is brought back, and a session can be ended for good. What was kept goes by itself, so nothing is offered for that. */
   const { all, me, ends = true, now, busy, asksFor }: {
@@ -23,8 +23,8 @@
   <ul>
     {#each all as one (one.under)}
       <li>
-        <div class="what"><b>{one.called}</b> <span class="is">{one.scenario === undefined ? 'kept' : 'session'}</span><p class="quiet">{detailsInBin(one, me).join(' · ')}</p></div>
-        <span class="size">{bytesInWords(one.bytes)}</span> <time datetime={one.since}>came there {agoInWords(one.since, now)}</time>
+        <div class="what"><b>{one.called}</b> <span class="is">{isGroup(one) ? 'group' : one.scenario === undefined ? 'kept' : 'session'}</span><p class="quiet">{detailsInBin(one, me).join(' · ')}</p></div>
+        <span class="size">{isGroup(one) ? '' : bytesInWords(one.bytes)}</span> <time datetime={one.since}>came there {agoInWords(one.since, now)}</time>
         {#if ending === one.under}
           <div role="group" aria-label="End {one.called} for good"><p>Everything of it is gone then, for everybody who was in it, and nobody can bring it back.</p>
             <button type="button" disabled={busy} onclick={() => { ending = undefined; void asksFor(one, 'end') }}>End for good</button> <button type="button" bind:this={leave} onclick={() => leaves(one.under)}>No</button></div>

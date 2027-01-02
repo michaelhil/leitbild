@@ -3,6 +3,7 @@
 //
 //   {"do": "look", "all": "mine"}      the sessions the agent started, was let in to or has a role in, and what it kept, each with what it takes
 //   {"do": "look", "all": "bin"}       what it can bring back
+//   {"do": "look", "name": "group/…"}  what is open to a group it is in
 //   {"do": "request", "name": …, "action": "take out" | "bring back" | "end"}
 //
 // Whoever looks after the server (`administers` in the proof of their message) is shown everything that lies on it, whosever it is, with {"do": "look", "all": "everything"}:
@@ -12,8 +13,9 @@
 // A session in the bin is there for nobody: whoever is in charge of it is told where it lies, and everybody else that there is none. What was kept lies
 // in the bin where the store holds what was taken away: a session that runs with it, and what others made of it, go on with it for as long as they are.
 
-import { type Answer, type BinAction, type Data, type Has, type HasRole, type Listed, type ListedBin, type ListedOwn, type Whose, type NameMessage, type Named, type Proven, type Refused, type Session, inText, mayComeIn, no, othersIn, readDefinitionName } from '@leitbild/scenario'
+import { type Answer, type BinAction, type Data, type Has, type HasRole, type Listed, type ListedBin, type ListedOwn, type Whose, type NameMessage, type Named, type Proven, type Refused, type Right, type Session, groupIn, hasNow, inText, isGroupName, mayComeIn, no, othersIn, readDefinitionName } from '@leitbild/scenario'
 import { type DefinitionsHeld, ifReadable } from '../scenarios/store.ts'
+import { type Groups, groupName, noGroup } from './groups.ts'
 import type { ServerLimits } from './limits.ts'
 import { inQuotes } from './rights.ts'
 import { type KeptRights, plain } from './kept-rights.ts'
@@ -38,6 +40,10 @@ type OwnGiven = {
   readonly definitions: DefinitionsHeld
   readonly rights: RightsHeld
   readonly kept: KeptRights
+  readonly groups: Groups
+  /** The rights of a session, and the scenario it is of, with its number. */
+  readonly rightsOf: (one: Known) => readonly Right[]
+  readonly scenarioNow: (one: Known) => Promise<string | undefined>
   readonly limits: ServerLimits
   readonly today: () => number
   readonly tell: (words: string) => void
@@ -62,7 +68,7 @@ type OwnGiven = {
 }
 
 export const ownThings = (given: OwnGiven) => {
-  const { definitions, rights, limits, today, known } = given
+  const { definitions, rights, limits, today, known, groups } = given
   const written = (who: Proven): string => `${who.sort} ${who.name}`, personOf = (who: Proven): string => who.for ?? who.name
   const forSoLong = (seconds: number): string => (seconds === Infinity ? 'until you bring it back' : `for ${howLong(seconds)}`)
   const inTime = (from: number, seconds: number): string | undefined => (seconds === Infinity ? undefined : inText(from + seconds * 1000))
@@ -105,9 +111,36 @@ export const ownThings = (given: OwnGiven) => {
       return { whose: { person: keeper, ...(called === undefined ? {} : { called }) }, ...(may === undefined ? {} : { may }) }
     }
     return cut([
+      ...groups.of(me).map(name => ({ name: groupName(name), tells: async () => ofGroups(name, me) })),
       ...sessions.map(([one, its]) => ({ name: one.name, tells: () => ofSession(one, its) })),
       ...[...all].map(([name, its]) => [name, inNumbers(its)] as const).map(([name, fulls]) => ({ name: fulls.at(-1)!, tells: async (): Promise<ListedOwn> => { const { bytes, at } = await definitions.sizeOf(fulls); return { name: fulls.at(-1)!, means: await meansOf(fulls), bytes, last: inText(at), ...shared(name) } } })),
     ], after)
+  }
+
+  const ofGroups = (name: string, person: string): ListedOwn => {
+    const may = groups.hasIn(name, person).word
+    return { name: groupName(name), called: groups.calledOf(name) ?? '', people: groups.many(name), ...(may === undefined ? {} : { may }), bytes: 0, last: groups.lastChange(name) }
+  }
+  /** What is open to a group, now or later, for somebody who is in it: sessions, and what people kept. What is over is not told, and no session wakes. */
+  const ofGroup = async (who: Proven, name: string, after?: string): Promise<Answer> => {
+    const me = personOf(who)
+    if (groups.hasIn(name, me).word === undefined) return noGroup(name)
+    /** What the group has by itself, and from when until when. Nothing: its right is over, or is of another scenario. */
+    const has = (its: readonly Right[], of: string): Partial<ListedOwn> | undefined => {
+      const open = its.filter(right => groupIn(right.who) === name && (right.of === undefined || right.of === of) && (right.until === undefined || Date.parse(right.until) > today())), one = open.find(({ may }) => !may.startsWith('/')) ?? open[0]
+      return one === undefined ? undefined : { may: one.may, ...(one.from !== undefined && Date.parse(one.from) > today() ? { from: one.from } : {}), ...(one.until === undefined ? {} : { until: one.until }) }
+    }
+    const sessions = [...known.values()].filter(one => one.scenario !== '' && rights.binOf(nameOfSession(one)) === undefined).flatMap(one => { const its = has(given.rightsOf(one), one.scenario); return its === undefined ? [] : [[one, its] as const] })
+    const ofKeeper = (lines: readonly Right[], person: string): Whose => { const called = lines.find(({ who }) => who === `person ${person}`)?.called; return { person, ...(called === undefined ? {} : { called }) } }
+    const things = rights.names().filter(full => full.startsWith('agent/')).flatMap(full => { const lines = given.kept.rightsOf(full), its = has(lines, ''), fulls = definitions.names(full, true).filter(each => plain(each) === full); return its === undefined || fulls.length === 0 ? [] : [[full, lines, its, inNumbers(fulls)] as const] })
+    const answer = await cut([
+      ...sessions.map(([one, its]) => ({ name: one.name, tells: async (): Promise<ListedOwn> => {
+        const { at } = await sizeOf(one), runs = one.held !== undefined, starter = given.starterOf(one), called = given.calledIn(one, starter)
+        return { name: one.name, scenario: await given.scenarioNow(one) ?? one.scenario, is: runs ? 'running' : 'resting', roles: [], bytes: 0, last: inText(runs ? today() : at), whose: { person: starter, ...(called === undefined ? {} : { called }) }, ...its }
+      } })),
+      ...things.map(([full, lines, its, fulls]) => ({ name: fulls.at(-1)!, tells: async (): Promise<ListedOwn> => ({ name: fulls.at(-1)!, means: await meansOf(fulls), bytes: 0, last: inText((await definitions.sizeOf(fulls)).at), whose: ofKeeper(lines, full.split('/')[1]!), ...its }) })),
+    ], after)
+    return answer.done ? { ...answer, tells: { ...ofGroups(name, me) } as Named<Data> } : answer
   }
 
   /** Whose it is to take away and to bring back: a person who is in charge of it, and an AI that started it for them, as long as they are. */
@@ -126,9 +159,16 @@ export const ownThings = (given: OwnGiven) => {
       const its = kept.filter(({ full }) => all.includes(full)), times = its.map(({ at }) => at), goes = inTime(Math.min(...times), limits.binsFor)
       return { name, bytes: its.reduce((sum, { bytes }) => sum + bytes, 0), since: inText(Math.max(...times)), ...(goes === undefined ? {} : { 'gone at': goes }) }
     } }))
+  const groupInBin = (name: string): ListedBin => {
+    const its = groups.binOf(name)!, goes = inTime(Date.parse(its.at), limits.binsFor)
+    return { name: groupName(name), called: groups.calledOf(name) ?? '', bytes: 0, since: its.at, ...(its.by === undefined ? {} : { by: its.by }), ...(goes === undefined ? {} : { 'gone at': goes }) }
+  }
+  /** Of one in the bin nobody is in, so its rights are read as they are written. */
+  const wasInCharge = (name: string, who: Proven): boolean => { const its = rights.of(groupName(name)); return who.sort === 'person' && Array.isArray(its) && hasNow(its as readonly Right[], who.name, { time: today(), of: '' }).word === 'in charge' }
   const bin = async (who: Proven, after?: string): Promise<Answer> => {
     const sessions = [...known.values()].flatMap(one => { const its = rights.binOf(nameOfSession(one)); return its !== undefined && isTheirs(one, who) ? [[one, its] as const] : [] })
     return cut([
+      ...groups.inBin().filter(name => wasInCharge(name, who)).map(name => ({ name: groupName(name), tells: async () => groupInBin(name) })),
       ...sessions.map(([one, its]) => ({ name: `session/${one.name}`, tells: () => sessionInBin(one, its) })),
       ...listedInBin(await keptInBin('agent', full => given.kept.mayUse(full, personOf(who)) === 'in charge')).map(({ name, all, its }) => ({ name, tells: async (): Promise<ListedBin> => ({ ...its(), means: await meansOf(inNumbers(all)) }) })),
     ], after)
@@ -143,7 +183,11 @@ export const ownThings = (given: OwnGiven) => {
       const { bytes, at } = await sizeOf(one), runs = one.held !== undefined, goes = binAt(one, at)
       return { name: one.name, scenario: one.scenario, is: runs ? 'running' : 'resting', roles: [], bytes, last: inText(runs ? today() : at), others: new Set((await given.insideNow(one)).map(({ person }) => person)).size, ...(goes === undefined ? {} : { 'bin at': goes }), whose }
     }
+    const whoseGroup = (name: string): Whose => { const its = groups.inCharge(name); return isOf(its?.person ?? '', its?.called) }
+    const ofGroupNow = async (name: string): Promise<ListedOwn> => { const { may: _may, ...its } = ofGroups(name, ''), whose = groups.inCharge(name); return { ...its, ...(whose === undefined ? {} : { whose }) } }
     const answer = await cut([
+      ...groups.names().map(name => ({ name: groupName(name), tells: () => ofGroupNow(name) })),
+      ...groups.inBin().map(name => ({ name: groupName(name), tells: async (): Promise<ListedBin> => ({ ...groupInBin(name), whose: whoseGroup(name) }) })),
       // One that is still being started has no scenario yet.
       ...[...known.values()].filter(({ scenario }) => scenario !== '').map(one => ({ name: rights.binOf(nameOfSession(one)) === undefined ? one.name : nameOfSession(one), tells: () => ofSession(one) })),
       ...[...grouped(definitions.names('agent', true)).values()].map(inNumbers).map(fulls => ({ name: fulls.at(-1)!, tells: async (): Promise<ListedOwn> => { const { bytes, at } = await definitions.sizeOf(fulls); return { name: fulls.at(-1)!, bytes, last: inText(at), numbers: fulls.length, whose: whoseIs(fulls[0]!) } } })),
@@ -207,6 +251,25 @@ export const ownThings = (given: OwnGiven) => {
       return { done: true, told: 'It is back, with everybody who had a role in it.' }
     })
   }
+  /** A group goes into the bin, and is brought back from there. While it lies there nobody is in it, and what is open to it is open to none of them by it. */
+  const ofGroupItself = (who: Proven, { name: full, action, tried }: NameMessage<BinAction>): Promise<Answer> => {
+    const name = full.slice(groupName('').length)
+    return groups.inTurn(name, async () => {
+      const lies = groups.binOf(name), isTheirs = lies === undefined ? who.sort === 'person' && groups.hasIn(name, who.name).word === 'in charge' : wasInCharge(name, who), looksAfter = !isTheirs && who.administers !== undefined
+      if (lies === undefined && !groups.names().includes(name)) return noGroup(name)
+      if (!isTheirs && !looksAfter) return lies !== undefined || groups.hasIn(name, personOf(who)).word === undefined ? noGroup(name) : no('role', 'A group is taken away by a person who is in charge of it.', who.sort === 'ai' ? 'Tell the person you come for.' : 'Tell whoever is in charge.')
+      if (action === 'take out' && lies !== undefined) return no('name', 'It lies in the bin already.', '"bring back" brings it back.')
+      if (action === 'bring back' && lies === undefined) return noneThere(full)
+      if (lies?.by === ADMINISTRATOR && who.administers === undefined) return no('role', 'Whoever looks after this server laid it there, and only they bring it back.', 'Ask them.')
+      const people = groups.many(name)
+      if (tried !== true) try { await groups.lay(name, action === 'take out' ? { at: inText(today()), by: looksAfter ? ADMINISTRATOR : written(who) } : undefined) } catch (failure) {
+        given.tell(`the group ${name} could not be laid in the bin or brought back: ${String(failure)}`)
+        return no('server', 'It could not be written, and nothing was changed.', 'Try again in a while.')
+      }
+      if (looksAfter && tried !== true) given.tell(`${written(who)}, who looks after this server, ${action === 'take out' ? 'laid' : 'brought back'} the group ${name}${action === 'take out' ? ' in the bin' : ''}`)
+      return { done: true, told: action === 'take out' ? `The group lies in the bin ${forSoLong(limits.binsFor)}: "bring back" brings it back as it was. ${people === 1 ? 'Nobody else was in it.' : `${people} people were in it, and have nothing by it now.`}` : 'The group is back, with everybody who was in it, and with what is open to it.' }
+    })
+  }
   const lays = async (one: Known, who: Proven, looksAfter: boolean, tried?: true): Promise<Answer> => {
     const others = (await given.agentsNow(one)).filter(agent => agent !== written(who)), persons = [...new Set((await given.insideNow(one)).map(({ person }) => person))].filter(person => person !== personOf(who))
     if (who.sort === 'ai' && others.length > 0) return no('role', 'An AI takes away no session in which somebody else has a role.', 'Tell the person you come for.')
@@ -233,7 +296,8 @@ export const ownThings = (given: OwnGiven) => {
     whereItLies: (one: Known, who: Proven): Refused =>
       (isTheirs(one, who) ? no('name', 'This session lies in the bin.', `Bring it back first: {"do": "request", "name": "session/${one.name}", "action": "bring back"}.`)
         : no('name', `There is no session ${one.name}.`, 'Look with no "session" to find your sessions.')),
+    ofGroup,
     look: (who: Proven, which: 'mine' | 'bin' | 'everything', after?: string): Promise<Answer> => ({ mine, bin, everything })[which](who, after),
-    request: (who: Proven, sent: NameMessage<BinAction>): Promise<Answer> => (sent.name.startsWith('session/') ? ofSession(who, sent) : ofKept(who, sent)),
+    request: (who: Proven, sent: NameMessage<BinAction>): Promise<Answer> => (isGroupName(sent.name) ? ofGroupItself(who, sent) : sent.name.startsWith('session/') ? ofSession(who, sent) : ofKept(who, sent)),
   }
 }

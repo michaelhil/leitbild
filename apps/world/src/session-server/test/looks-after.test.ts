@@ -36,7 +36,7 @@ test('everything on the server is shown to whoever looks after it, whosever it i
     { name: session, scenario: 'try/room', is: 'running', others: 1, whose: { person: 'one' } },
     { name: 'agent/two/plan#2', numbers: 2, whose: { person: 'two' }, bytes: expect.any(Number) },
   ])
-  expect(answer.tells).toEqual({ running: 1, resting: 0, 'in the bin': 0, 'cannot be read': 0, 'kept and skipped': 0, 'memory in use': expect.any(Number) })
+  expect(answer.tells).toEqual({ running: 1, resting: 0, 'in the bin': 0, groups: 0, 'cannot be read': 0, 'kept and skipped': 0, 'memory in use': expect.any(Number) })
   for (const word of ['secret', '/desk', 'Kari']) expect(JSON.stringify(answer)).not.toContain(word)
   // Nobody else sees it: not the same person where the proof does not say it, and no AI.
   for (const who of [one, eva, ada]) refused(await on.send(who, EVERYTHING), 'role', 'You do not look after this server')

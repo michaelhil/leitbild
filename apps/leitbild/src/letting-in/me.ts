@@ -5,13 +5,15 @@
 //   POST /letting-in/me      {"called": "Kari"}, or {"called": ""} for nothing. Others in a session read it. Nobody checks it, and it lets nobody in
 //   POST /letting-in/out     this browser forgets who it is. A visitor cannot come back under the same name: nothing else says that they are the same.
 //                            Whoever signed in signs in again. {"all": true}: every browser in which they signed in forgets it
-//   POST /letting-in/forget  {"account": "all of it"}: nothing is known here any more of whoever signed in, and nobody can come under that name again
+//   POST /letting-in/forget  {"account": "all of it"}: nothing is known here any more of whoever signed in, and nobody can come under that name again. They
+//                            first sign in again (signed-in-again.ts): the cookie alone does not do, for somebody may have a copy of it
 //
 // All of it is the browser's own: a proof that a program or a page holds itself changes nothing here.
 
 import { type Proven, type Refused, isCalled } from '@leitbild/scenario'
 import { WAITS, answer, cookieWith } from './letting-in.ts'
 import type { People } from './people.ts'
+import { HOLDS_AGAIN, type SignedInAgain } from './signed-in-again.ts'
 import { COOKIE, type WhoComes, cookieFor, cookieOf, fromAnotherSite, fromElsewhere, refused } from './visitor.ts'
 
 export const ME = '/letting-in/me', OUT = '/letting-in/out', FORGET = '/letting-in/forget'
@@ -24,20 +26,21 @@ export const responsibleIn = (said: string): Responsible | undefined => {
   return called === undefined || address === undefined ? undefined : { called, address }
 }
 
-/** `people` left out: there is no file of them. `services`: with what one can sign in. `broken`: why nobody can now, where somebody should. */
+/** `people` left out: there is no file of them. `services`: with what one can sign in, and `hasPasskeys`: with a passkey too. `broken`: why nobody can now, where somebody should.
+ *  `again`: who signed in again a moment ago. */
 export type MeGiven = { readonly who: WhoComes; readonly signing: CryptoKey; readonly now?: () => number; readonly people?: People | undefined
-  readonly services?: readonly { readonly name: string; readonly called: string }[]; readonly broken?: string | undefined; readonly responsible?: Responsible | undefined }
-export const createMe = ({ who, signing, now = Date.now, people, services = [], broken, responsible }: MeGiven) => async (request: Request): Promise<Response | undefined> => {
+  readonly services?: readonly { readonly name: string; readonly called: string }[]; readonly hasPasskeys?: boolean; readonly again?: SignedInAgain | undefined; readonly broken?: string | undefined; readonly responsible?: Responsible | undefined }
+export const createMe = ({ who, signing, now = Date.now, people, services = [], hasPasskeys = false, again, broken, responsible }: MeGiven) => async (request: Request): Promise<Response | undefined> => {
   const { pathname } = new URL(request.url), { method } = request
   if (pathname !== ME && pathname !== OUT && pathname !== FORGET) return undefined
   if (method !== 'POST' && (pathname !== ME || method !== 'GET')) return answer(refused(`${pathname} is not asked with ${method}.`, 'Send POST.', 'message'), 405)
   if (fromAnotherSite(request)) return answer(fromElsewhere(), 403)
   if (request.headers.has('authorization')) return answer(refused('Only the browser itself is asked here, by its cookie.', 'Send no "authorization".'), 401)
   const came = await who.again(cookieOf(request)), its = 'done' in came || came.agent.sort !== 'person' || came.held !== undefined ? undefined : came.agent, { signed } = its ?? {}
-  const looksAfter = ({ name, signed }: Proven): object => { const administers = signed === undefined ? undefined : people?.administers(name); return administers === undefined ? {} : { administers } }
+  const looksAfter = ({ name, signed }: Proven): object => { const administers = signed === undefined ? undefined : people?.administers(name); return administers === undefined ? {} : { administers, ...(hasPasskeys ? { 'accounts with a passkey alone': people!.withPasskeysAlone() } : {}) } }
   const told = (person: Proven): { readonly done: true; readonly [name: string]: unknown } => ({
     done: true, name: person.name, sort: person.sort, ...(person.called === undefined ? {} : { called: person.called }),
-    ...(services.length === 0 && broken === undefined && signed === undefined ? {} : { 'signed in': signed !== undefined, 'sign in with': services.map(({ name, called }) => ({ name, called })), ...(broken === undefined ? {} : { broken }) }),
+    ...(services.length === 0 && !hasPasskeys && broken === undefined && signed === undefined ? {} : { 'signed in': signed !== undefined, 'sign in with': services.map(({ name, called }) => ({ name, called })), ...(hasPasskeys ? { 'with a passkey': true } : {}), ...(broken === undefined ? {} : { broken }) }),
     ...(responsible === undefined ? {} : { responsible }), ...looksAfter(person),
   })
   if (method === 'GET') return its === undefined ? nobody(came) : answer(told(its))
@@ -58,6 +61,7 @@ export const createMe = ({ who, signing, now = Date.now, people, services = [], 
   if (pathname === FORGET) {
     if (signed === undefined) return answer(refused('You did not sign in here, so nothing is written down of you that could be deleted.', 'To be nobody here any more, sign out.', 'message'), 409)
     if (sent === undefined || Object.keys(sent).join() !== 'account' || sent.account !== 'all of it') return answer(refused('An account that is deleted does not come back.', 'Send {"account": "all of it"} if that is what you want.', 'message'), 400)
+    if (again?.holds(request, its) === undefined) return answer(refused('Before an account is deleted you sign in again. It is still there.', `Sign in again on the page of your account, then delete it within ${HOLDS_AGAIN / 60_000} minutes.`), 403)
     try { people!.forgets(its.name) } catch { return answer(refused('It could not be written down now, so the account is still there.', 'Try again later.', 'server'), 503) }
     return answer({ done: true }, 200, [cookieFor(request, COOKIE, '', 0)])
   }
@@ -73,7 +77,7 @@ export const createMe = ({ who, signing, now = Date.now, people, services = [], 
 }
 const nobody = (came: object): Response => answer('done' in came ? came as Refused : refused('This is no visitor of this page.', 'Be let in first.'), 401)
 /** An object, or nothing for an empty text. Undefined: it is neither. */
-const readNamed = (text: string): { readonly [name: string]: unknown } | undefined => {
+export const readNamed = (text: string): { readonly [name: string]: unknown } | undefined => {
   if (text === '') return {}
   try { const said: unknown = JSON.parse(text); return typeof said === 'object' && said !== null && !Array.isArray(said) ? said as { readonly [name: string]: unknown } : undefined } catch { return undefined }
 }
