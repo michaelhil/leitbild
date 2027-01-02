@@ -1299,6 +1299,12 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
     if (!states.length) return { line: 'Starting…' };
     const find = (...names: string[]) => states.filter(([, s]) => names.includes(s.state));
     const bad = find('not_allowed');
+    const lost = bad.find(([, s]) => s.gone);
+    if (lost) {
+      // a screen's own card gives back that screen, the Simulation section all of them
+      const [part, screen] = lost[0].split('/'), source = sourceOf(lost[0]);
+      return { line: 'No longer offered here', detail: lost[1].gone, act: source ? { label: 'Use the built-in picture', run: () => void contentWrite('content.clear', card ? { part, screen } : { source }) } : undefined };
+    }
     if (bad.length) return { line: 'Not allowed here' };
     const ended = find('ended', 'refused');
     if (ended.length) {
@@ -1433,7 +1439,7 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
       const viewPick = select('View', views.map(v => ({ value: v.id, label: v.label })), show.view);
       viewPick.dataset.focus = 'live-view/' + key;
       viewPick.onchange = () => void contentWrite('content.show', { part: item.id, screen: part, source: show.source, view: viewPick.value });
-      box.append(field('View', viewPick));
+      if (views.length) box.append(field('View', viewPick));
     }
     if (show) {
       box.append(statusLine(() => sceneContent().shows[item.id]?.[part] ? [key] : [], true));
@@ -1476,10 +1482,11 @@ function editor(first: Written, releases: RoomRelease[], opened: Opened, demo: b
       // the app's session the screens show, for another room to join by its id
       // (a session the scene names itself is shown at once; one worked out from the room's key comes with the list)
       const session = 'session' in src.run ? src.run.session : l.sources.find(x => x.id === id)?.session;
-      body.append(h('div', 'rm-sim-run', h('strong', null, (app?.label ?? src.app) + ' · ' + src.label),
+      body.append(h('div', 'rm-sim-run', h('strong', null, (app ? app.label + ' · ' : '') + src.label),
         ...(session ? [h('div', 'rm-sim-session', 'Session ' + session)] : []),
         statusLine(keys),
-        h('div', 'rm-live-actions', action('Restart', () => restart(id), undefined, 'rm-text-action'),
+        // what this site offers no more cannot be started again, only stopped
+        h('div', 'rm-live-actions', ...(app?.items.some(i => i.id === src.item) ? [action('Restart', () => restart(id), undefined, 'rm-text-action')] : []),
           action('Stop', () => stopSimulation(src.app, src.label), undefined, 'rm-text-action'))));
     }
     // start or join

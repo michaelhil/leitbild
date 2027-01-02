@@ -1390,7 +1390,8 @@ function contentEdit(draft: Draft, v: SceneView, catalog: RoomCatalog, wire: Roo
     }
     case "simulation.start": return simulationStart(draft, v, catalog, c, a, ctx);
     case "simulation.stop": {
-      if (a.app !== undefined && !ctx.content.apps.apps.some(x => x.id === a.app)) throw new RoomError("unknown_app", "This installation has no app " + a.app + ".", contentHint);
+      // an app that is offered no more can still be stopped where a scene holds it
+      if (a.app !== undefined && !ctx.content.apps.apps.some(x => x.id === a.app) && !Object.values(c.sources).some(s => s.kind === "app" && s.app === a.app)) throw new RoomError("unknown_app", "This installation has no app " + a.app + ".", contentHint);
       const stopped = Object.keys(c.sources).filter(id => { const s = c.sources[id]; return s.kind === "app" && (a.app === undefined || s.app === a.app); });
       if (!stopped.length) throw new RoomError("nothing_to_stop", a.app === undefined ? "The scene runs no simulation." : "The scene runs no simulation of " + a.app + ".", contentHint);
       const cleared = allShows(c).filter(s => stopped.includes(s.show.source)).map(({ part, screen }) => ({ part, screen }));

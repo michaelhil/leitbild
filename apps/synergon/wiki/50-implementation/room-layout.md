@@ -2,7 +2,7 @@
 title: Scene editor
 tldr: Arrange a scene's room, edit its assets and operator, and discover the same instance-qualified controls through HTTP, MCP or the CLI.
 status: living
-updated: 2026-12-24
+updated: 2027-01-02
 tags: [implementation, viewer, server, assets]
 ---
 
@@ -206,7 +206,7 @@ A design change is an undoable edit. A simulation sends its values with `"live":
 
 ## Live screen content
 
-The screens of the placed assets can show a live web page instead of their built-in picture: the views of a Leitbild scenario, any allowed page such as a YouTube clip, and, on the rigs' curved monitors too, pages that send pictures such as Fieldwork's views ([live screen content](live-screen-content.md)). The scene stores which screen shows what, so Undo, versions and transfer apply and every open viewer follows at once.
+The screens of the placed assets can show a live web page instead of their built-in picture: the views of a Leitbild scenario, any allowed page such as a YouTube clip, on the rigs' curved monitors too ([live screen content](live-screen-content.md)). The scene stores which screen shows what, so Undo, versions and transfer apply and every open viewer follows at once.
 
 | Where | What |
 |---|---|

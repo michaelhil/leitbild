@@ -34,6 +34,8 @@ export interface ResolvedShow {
   href?: string; origin?: string;
   /** set when it did not ("Not allowed here") */
   refused?: string;
+  /** set with it when the scene keeps an app or an item that this site offers no more: why nothing runs, and what to do */
+  gone?: string;
   /** the host shown on a "Content from …" plate */
   host?: string;
   /** the app's label, for "Leitbild: <text>" */
@@ -64,6 +66,9 @@ export function readableDetail(text: string | undefined): string | undefined {
   return t;
 }
 
+/** What is said of a screen whose app or scenario this site offers no more. */
+export const goneWords = (label: string) => `Synergon does not offer “${label}” any more. Choose something else, or go back to the built-in picture.`;
+
 /** Every show on an offered screen, with its address checked again here (§3.3: the viewer checks before every load). */
 export function resolveShows(content: SceneContent | undefined, sceneId: string, list: ContentListResult | null,
   self: string, typed: readonly string[]): ResolvedShow[] {
@@ -85,7 +90,7 @@ export function resolveShows(content: SceneContent | undefined, sceneId: string,
         const viewLabel = item?.views.find(v => v.id === view)?.label ?? view;
         const label = item?.label ?? (typeof source.label === "string" ? source.label : show.source);
         const head = { ...base, kind: "app" as const, label, view, viewLabel, app: app?.label };
-        if (!app || !item) { out.push({ ...head, refused: "this app or item is not set up here" }); continue; }
+        if (!app || !item) { out.push({ ...head, refused: "this app or item is not set up here", gone: goneWords(label) }); continue; }
         const name = sourceSession(sceneId, source.run);
         if (!name) { out.push({ ...head, refused: "no run" }); continue; }
         const page = appPage(app, item, view, name);

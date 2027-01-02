@@ -365,9 +365,9 @@ describe("app sessions (the Leitbild wiki's world/scenes-and-sessions.md, screen
   });
   test("it fills the page template", () => {
     const s = appSession("0b6f1c2e-3d4a-4b5c-8d6e-7f8091a2b3c4", "k3m9q2w7x5"), leitbild = loadLiveApps({ public: true }).apps.find(a => a.id === "leitbild")!;
-    // an item whose session is worked out from the room's key: Fieldwork's
-    const fieldwork = loadLiveApps({ public: true }).apps.find(a => a.id === "fieldwork")!, item = fieldwork.items[0]!, page = appPage(fieldwork, item, item.views[0]!.id, s);
-    expect(page.ok && page.href).toBe(fieldwork.origin + "/?room=" + s + "&role=observer&view=" + encodeURIComponent(item.views[0]!.id) + "&embed=1");
+    // an item whose session is worked out from the room's key
+    const yard: LiveApp = { id: "yards", label: "Yards", origin: "https://yards.example.org", items: [{ id: "yard", label: "Yard", page: "/?room={session}&role=observer&view={view}&embed=1", views: [{ id: "camera:EX-04", label: "Camera" }] }] }, item = yard.items[0]!, page = appPage(yard, item, item.views[0]!.id, s);
+    expect(page.ok && page.href).toBe(yard.origin + "/?room=" + s + "&role=observer&view=camera%3AEX-04&embed=1");
     // a started item: the session the app named, the view's kind, its component and the role that only sees
     const started = leitbild.items[0]!, name = "0123-4567-89ab-cdef", at = (view: string) => { const p = appPage(leitbild, started, view, name); return p.ok ? p.href.slice(leitbild.origin.length) : p; };
     expect(at("unit-1")).toBe("/views/display/?session=" + name + "&component=%2Fexercise%2Fhalden-1%2Fdisplays%2Foverview&role=%2Fscreens&theme=dark");
@@ -378,7 +378,7 @@ describe("app sessions (the Leitbild wiki's world/scenes-and-sessions.md, screen
     const bare = { ...started, views: [...started.views, { id: "later", label: "Later" }] };
     expect(appPage(leitbild, bare, "later", name)).toMatchObject({ ok: false, picture: true });
     expect(appPage(leitbild, started, "unit-1", s)).toMatchObject({ ok: false, picture: true });
-    expect(appPage(fieldwork, item, item.views[0]!.id, name)).toEqual({ ok: false, why: "not a session id" });
+    expect(appPage(yard, item, item.views[0]!.id, name)).toEqual({ ok: false, why: "not a session id" });
   });
   test("sha256 of \"\" and \"abc\" against node:crypto", () => {
     expect(hex(sha256(utf8("")))).toBe(node(utf8("")));
@@ -722,8 +722,8 @@ describe("live apps settings", () => {
     // Trusted sites load without the click; YouTube and Vimeo keep it.
     expect(committed.trustedSites).toEqual(["https://ife.no"]);
     expect(committed.trustedSites!.every(t => committed.publicSites.includes(t))).toBe(true);
-    // Fieldwork is an app now: its origin is in the frame policy as an app's
-    expect(frameSrcMeta(committed)).toContain(" https://fieldwork.mightwork.ai ");
+    // Fieldwork is out of the menu (the owner, 2 January 2027): nothing of it is framed any more
+    expect(frameSrcMeta(committed)).not.toContain("fieldwork");
     expect(frameSrcMeta(committed)).toContain(" https://ife.no ");
     expect(committed.format).toBe("live-surfaces/1");
     expect(committed.apps.every(a => a.origin.startsWith("https://"))).toBe(true);
@@ -977,6 +977,23 @@ describe("simulation.start and simulation.stop", () => {
     expect(d.content).toBeUndefined();
     expect(d.refused("simulation.stop").code).toBe("nothing_to_stop");
   });
+  test("an app this site offers no more: the scene still opens and keeps its screens, another app starts beside it, and Stop and Undo work", () => {
+    const now = ctx(), d = demo(now);
+    d.run("simulation.start", { app: "cams", item: "yard" });
+    const was = shows(d); expect(Object.keys(was).length).toBeGreaterThan(0);
+    (now.content as { apps: LiveApps }).apps = { ...layout, apps: [two], demo: layout.demo!.filter(e => e.app !== "cams") };
+    const list = d.run("content.list", {});
+    expect(list.apps.map((a: LiveApp) => a.id)).toEqual([app.id]);
+    expect(shows(d)).toEqual(was);
+    d.run("simulation.start", { app: app.id, item: "process-one" });
+    expect(Object.values(shows(d)).filter(v => v.startsWith("yard:")).length).toBe(Object.keys(was).length);
+    expect(d.run("simulation.stop", { app: "cams" }).stopped).toEqual(["yard"]);
+    expect(Object.values(shows(d)).some(v => v.startsWith("yard:"))).toBe(false);
+    d.run("undo");
+    expect(Object.values(shows(d)).some(v => v.startsWith("yard:"))).toBe(true);
+    // an app that is neither offered nor in the scene is still unknown
+    expect(d.refused("simulation.stop", { app: "nothing" }).code).toBe("unknown_app");
+  });
   test("validateContent takes a joined session, and refuses a bad one", () => {
     const c = (run: unknown) => ({ sources: { s: { kind: "app", app: "cams", item: "yard", label: "Yard", run } }, shows: {} });
     const s = appSession("another room", "abcdefghij");
@@ -984,9 +1001,10 @@ describe("simulation.start and simulation.stop", () => {
     expect(() => validateContent(c({ session: "abcdefghijklmnopqrstuvwxyz" }), ctx().content)).toThrow(/run.session/);
     expect(() => validateContent(c({ session: s, key: "abcdefghij" }), ctx().content)).toThrow(/unknown field key/);
   });
-  test("the committed settings: every Leitbild item a scene of World by its id, with the page of a session; Fieldwork an app of 31 views and no longer a public site; the layout names views the apps offer", () => {
+  test("the committed settings: every Leitbild item a scene of World by its id, with the page of a session; Leitbild is the one app; the layout names views it offers", () => {
     const committed = loadLiveApps({ public: true });
-    const leitbild = committed.apps.find(a => a.id === "leitbild")!, fieldwork = committed.apps.find(a => a.id === "fieldwork")!;
+    const leitbild = committed.apps.find(a => a.id === "leitbild")!;
+    expect(committed.apps.map(a => a.id)).toEqual(["leitbild"]);
     expect(leitbild.items[0]!.id).toBe("halden-offsite-power-restoration");
     expect(leitbild.items.length).toBe(8);
     // all are scenarios Leitbild starts for the room's page, each view at a component
@@ -1011,11 +1029,9 @@ describe("simulation.start and simulation.stop", () => {
     }
     expect(started.map(i => i.starts!.leads)).toEqual(["/instructor", "/instructor", "/instructor", "/desk", "/instructor", "/instructor", "/instructor", "/instructor"]);
     expect(committed.apps.every(a => !("list" in a) && a.items.every(i => !("runs" in i)))).toBe(true);
-    expect(fieldwork).toMatchObject({ origin: "https://fieldwork.mightwork.ai" });
-    expect(fieldwork.items.map(i => [i.id, i.views.length])).toEqual([["quarry-yard", 31]]);
-    expect(committed.publicSites).not.toContain(fieldwork.origin);
     for (const e of committed.demo!) expect(committed.apps.find(a => a.id === e.app)?.items.find(i => i.id === e.item)?.views.some(v => v.id === e.view)).toBe(true);
-    expect(committed.demo!.filter(e => e.screen === "S_mon_screen").map(e => [e.part, e.app, e.view])).toEqual([["station-a", "fieldwork", "camera:EX-04"], ["station-b", "fieldwork", "camera:GC-02"]]);
+    // the two curved monitors are left to their built-in pictures
+    expect(committed.demo!.filter(e => e.screen === "S_mon_screen")).toEqual([]);
   });
   test("LFR-01 started in its control room goes on the middle desk, the supervisor's and the first wall display, and on no other screen", () => {
     const room = standingScenes(lib.catalog).find(s => s.label === "LFR-01, control room")!;

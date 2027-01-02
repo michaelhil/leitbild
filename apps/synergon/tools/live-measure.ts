@@ -14,7 +14,7 @@
 //              not the headless shell the checks draw with); --browser names another executable of the engine.
 //   --screens  how many live frames the scene is expected to make (0 = do not wait for any). A demo opens with its
 //              pictures since 2026-12-05: give the address of a scene whose simulations were started (Leitbild's
-//              offsite-power, then Fieldwork's quarry-yard, fill the 16 screens of the demo)
+//              loss of offsite power)
 //   --out      rows are appended there; default work/live-measure/<engine>.jsonl (work/ is never committed)
 //
 // One visit, about four minutes, always headless and silent (no window, no focus taken, no sound):

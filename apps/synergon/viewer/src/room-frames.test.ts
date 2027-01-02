@@ -127,12 +127,15 @@ describe("resolving the scene's shows", () => {
     const other = resolveShows({ ...content, shows: { wall: { S_screen: { source: "lost", view: "x" } } } }, sceneId, list, "http://127.0.0.1:4173", []);
     expect(other[0]!.refused).toBeTruthy();
     expect(other[0]!.href).toBeUndefined();
+    // it says why nothing runs there, and what to do
+    expect(other[0]!.gone).toBe("Synergon does not offer “Gone” any more. Choose something else, or go back to the built-in picture.");
   });
   test("a page from a site not allowed here is refused, never loaded", () => {
     const evil: SceneContent = { sources: { p: { kind: "page", url: "javascript:alert(1)", label: "x" } }, shows: { wall: { S_screen: { source: "p" } } } };
     const r = resolveShows(evil, sceneId, { ...list, mode: "public" }, "https://synergon.mightwork.ai", []);
     expect(r[0]!.href).toBeUndefined();
     expect(r[0]!.refused).toBeTruthy();
+    expect(r[0]!.gone).toBeUndefined();
   });
   test("no list, no frames", () => expect(resolveShows(content, sceneId, null, "x", [])).toEqual([]));
 });

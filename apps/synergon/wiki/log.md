@@ -5268,3 +5268,10 @@ Each has its page, a cut-open view, a take-apart, one job and one small run. Eac
   one step; on a narrow screen the line above a driven machine's overlay stands above the cog and the fold button, not over them.
 - **In the checks:** their browser shows no device of the computer it runs on (`tools/render.ts`); a check that wants one sets its own. The room's controls are looked for with the cog where it
   stands now, beside the camera. The check of the links presses a key once, for a moment, and waits until the address has taken in the turn; a turn that never comes is a fault.
+
+## 2027-01-02 · Fieldwork is out of the Simulation menu
+
+- **Why:** the owner tried it on the live site, got "This view could not start", and said "Take it out". No new room of it had started since our session names grew to 42 signs (2026-12-21).
+- **What:** Leitbild is the one app (`server/live-apps.json`), its origin is the one that is framed beside the public sites, and the layout leaves the rigs' two curved monitors free.
+- **A scene that still holds it** opens, and says on each of its screens that it is no longer offered here. The card says why and has **Use the built-in picture**; **Stop** and Undo work, and **Restart** is not
+  offered ([live screen content](50-implementation/live-screen-content.md)). The same holds for any app or scenario that is taken out later. Fieldwork's own site is as it was.

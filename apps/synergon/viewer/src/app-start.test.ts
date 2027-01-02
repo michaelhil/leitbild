@@ -2,6 +2,7 @@
 // for the app. The items are the committed list's own, so a scenario renamed there or a role mistyped is seen here.
 import { describe, expect, test } from "bun:test";
 import { loadLiveApps } from "../../server/live-apps.ts";
+import type { LiveApp } from "../../shared/room-content.ts";
 import { proofKey, startAtApp, type StartPage } from "./app-start.ts";
 
 const leitbild = loadLiveApps({ public: true }).apps.find(a => a.id === "leitbild")!;
@@ -104,8 +105,8 @@ describe("starting a session at the app", () => {
   });
   test("an item whose session is worked out from the room's key is not started here", async () => {
     const p = page(app);
-    const fieldwork = loadLiveApps({ public: true }).apps.find(a => a.id === "fieldwork")!;
-    expect((await startAtApp(fieldwork, fieldwork.items[0]!, p.it)).ok).toBe(false);
+    const yard: LiveApp = { id: "yards", label: "Yards", origin: "https://yards.example.org", items: [{ id: "yard", label: "Yard", page: "/?room={session}&view={view}", views: [{ id: "map", label: "Map" }] }] };
+    expect((await startAtApp(yard, yard.items[0]!, p.it)).ok).toBe(false);
     expect(p.sent).toEqual([]);
   });
 });

@@ -1,8 +1,8 @@
 ---
 title: Live screen content
-tldr: Screens of a scene show their built-in pictures until a simulation is started (the panel's Simulation section, or simulation.start), then live app pages (sessions of Leitbild scenes, Fieldwork's cameras, curved monitors included) or any web page; the scene stores what each screen shows, every viewer follows, people operate a screen with Use, and agents use the content.* and simulation.* commands.
+tldr: Screens of a scene show their built-in pictures until a simulation is started (the panel's Simulation section, or simulation.start), then live app pages (sessions of Leitbild scenarios, curved monitors included) or any web page; the scene stores what each screen shows, every viewer follows, people operate a screen with Use, and agents use the content.* and simulation.* commands.
 status: living
-updated: 2027-01-01
+updated: 2027-01-02
 tags: [implementation, viewer, server, agents, security, live-content]
 ---
 
@@ -14,8 +14,8 @@ tags: [implementation, viewer, server, agents, security, live-content]
 - **The scene stores it** (`content`, beside the lighting): which item, view or page each screen shows. Undo, versions and the live channel apply, and it starts again whenever the scene is opened. The simulation itself runs in its app, as a session of one of its scenes; Synergon stores only a random key from which that session's id is worked out.
 - **People** choose a simulation on the object (*Screens*), change one screen on its card (*Shows*, *View*), and operate a screen with *Use*. **Agents** do the same, live, with `simulation.start`, `simulation.stop`, `content.list`, `content.show`, `content.move`, `content.clear`, `content.restart` and `content.set`, and check what the open viewers really show.
 - **Screens that face the operator are offered**, the rigs' curved monitors included (step 2). A curved screen shows any page. Panels that face up are not offered.
-- **Pictures by default, simulations on demand** (2026-12-05): every scene opens with its built-in pictures; the *Simulation* section starts a session of any app scene (Leitbild's eight, Fieldwork's yard) or joins a running one, placed by a layout, and *Stop* brings the pictures back. No limit on sources, shows or live frames.
-- **Safety:** one address check for every frame, a strict frame sandbox, apps only from their configured origins, other sites after one click per site per browser (except a short list of trusted sites), only the listed sites on the public site (YouTube, Vimeo and IFE; Fieldwork is an app), no outbound requests from Synergon's server.
+- **Pictures by default, simulations on demand** (2026-12-05): every scene opens with its built-in pictures; the *Simulation* section starts a session of any of Leitbild's eight scenarios or joins a running one, placed by a layout, and *Stop* brings the pictures back. No limit on sources, shows or live frames.
+- **Safety:** one address check for every frame, a strict frame sandbox, apps only from their configured origins, other sites after one click per site per browser (except a short list of trusted sites), only the listed sites on the public site (YouTube, Vimeo and IFE), no outbound requests from Synergon's server.
 
 Decision: [D-61](../20-decisions/decision-log.md#d-61). Commands: [remote commands](../80-reference/remote-commands.md#live-screen-content). The contract with a framed page, for app authors: [the screen protocol](screen-protocol.md). Measurements: [what live screens cost](live-screen-cost.md). The design and its reviews are in the working folder of the feature, not published.
 
@@ -47,7 +47,7 @@ Whether a screen is **offered** (can show content) comes from the release's own 
 
 **Screens in front of each other.** Where two live screens overlap in the picture, the nearer one covers the other, as in the room. The pages lie under the 3D canvas, and a hole in the canvas shows whatever is there; so on every render Synergon stacks the pages as their screens stand in the room (since 2026-12-03; before, the last one added lay on top: [F-36](../60-lessons/failures-and-fixes.md#f-36)). A page without a background of its own is backed by the stage's colour. Screens that cut through each other, or three that cover each other in a ring, have no such order; no scene has them today.
 
-**Operate a screen.** Double-click a live screen (the pointer shows "Double-click to use"), or press *Use* on its card (it is greyed with "Not showing yet" until the page is live; a page that says it cannot be operated is never offered *Use*; Fieldwork's views can be: on a camera, and on the camera wall for the camera clicked, the machine can be taken over and driven as in Fieldwork's console, and the map and the queue pick a machine and offer the console's actions; leaving *Use* hands a taken machine back, held). The view turns square to the screen, the rest of the stage dims, the view tools hide and a bar says "Using Map · Done"; the footer says "Click outside the screen or press Done to leave", and the card's button becomes *Done*. A floating card (the panel collapsed, or popped out) closes once the screen is in use, so you need not close it by hand; a card in the side panel stays. Click faceplates, step procedures, drag and wheel the map. *Done*, a click anywhere outside the screen (it neither selects nor orbits), Esc, or an Esc the page itself did not use turns the view back and gives the keyboard back to Synergon. Nothing about *Use* is saved or seen by others; what you do in the app is shared, as in the app itself. In the operator's-eye view the camera stays where it is: it is the operator's real view. Outside *Use* every page is inert: drag still orbits, the wheel still zooms the room and a click still selects.
+**Operate a screen.** Double-click a live screen (the pointer shows "Double-click to use"), or press *Use* on its card (it is greyed with "Not showing yet" until the page is live; a page that says it cannot be operated is never offered *Use*). The view turns square to the screen, the rest of the stage dims, the view tools hide and a bar says "Using Map · Done"; the footer says "Click outside the screen or press Done to leave", and the card's button becomes *Done*. A floating card (the panel collapsed, or popped out) closes once the screen is in use, so you need not close it by hand; a card in the side panel stays. Click faceplates, step procedures, drag and wheel the map. *Done*, a click anywhere outside the screen (it neither selects nor orbits), Esc, or an Esc the page itself did not use turns the view back and gives the keyboard back to Synergon. Nothing about *Use* is saved or seen by others; what you do in the app is shared, as in the app itself. In the operator's-eye view the camera stays where it is: it is the operator's real view. Outside *Use* every page is inert: drag still orbits, the wheel still zooms the room and a click still selects.
 
 **The next participant.** *Operator desk › Screens › Restart*. A note says "Restarted Off-site power restoration. A fresh run starts within 30 s." with *Undo*, and the screens say *Starting…* while Leitbild prepares the fresh run, so press it before the participant sits down. *Undo* brings the earlier run back.
 
@@ -67,6 +67,7 @@ Whether a screen is **offered** (can show content) comes from the release's own 
 | The app reports the run ended | *The scenario has ended.* (the app's words) | the same · *Restart* |
 | A site not yet accepted in this browser | the page's name and "Select it, then press Show" | *Content from <host>* · *Show* |
 | Not allowed on this installation (for example an imported address) | *Not allowed here* | *Not allowed here* |
+| The scene keeps an app or a scenario that Synergon offers no more (Fieldwork since 2027-01-02) | its name, *No longer offered here* and "Select it to choose something else" | *No longer offered here*, the reason in a sentence · *Use the built-in picture*; in the *Simulation* section *Stop*, without *Restart* |
 | More than 16 live screens | the item's name, dimmed | — |
 
 When the app adds its own reason (Leitbild's refusal of its map in a foreign frame, for example), it appears as a small second line only if it reads as a plain sentence; error codes, addresses and stack text are never shown. Any page that greets is treated by what it says, not by how the scene stores it: a page of a trusted site that reports its state gets the same plates, and its refusal is shown.
@@ -118,7 +119,7 @@ Since 2026-12-05 **every scene opens with its built-in pictures**, a new session
 **The Simulation section.** With no asset in focus, the side panel has a section *Simulation*:
 
 - for each app running in the scene: the app and its scene, the status line, *Restart* and *Stop*;
-- the menus *App* and *Scenario* (Leitbild's eight scenarios, Fieldwork's quarry yard), **Start new** and **Join…**. *Join…* takes a session of the app as another room's Simulation section shows it (a Leitbild scenario: four groups of four signs; the others: `scene-` and a uuid) and shows it on the screens.
+- the menus *App* and *Scenario* (Leitbild's eight scenarios), **Start new** and **Join…**. *Join…* takes a session of the app as another room's Simulation section shows it (four groups of four signs) and shows it on the screens.
 
 **Started items** (built 2026-12-28, not released: held until Leitbild's new pages are switched on). An item with `starts` in the list is a scenario the app starts for whoever asks: all eight of Leitbild's, LFR-01 among them. For such an item the **room's page**, not Synergon's server, asks the app, in six requests before the edit is stored (`viewer/src/app-start.ts`):
 
@@ -141,16 +142,15 @@ Start new and Join are one undoable edit each (`simulation.start`), with a note 
 | Operator desk B (`desk-b`) | the same five | Leitbild *Unit 2*, *Grid*, the view `dashboard`, *Unit 1*, *Procedures 1* |
 | Wall display (`wall-display`) | `S_screen` | Leitbild *Map* |
 | Station A, Station B | `S_ts_screen` (the touchscreen) | Leitbild *Procedures 1* (A), the view `dashboard` (B) |
-| Station A, Station B | `S_mon_screen` (the curved monitor) | Fieldwork *Camera: excavator EX-04* (A), *Camera: gantry crane GC-02* (B) |
 | LFR-01's control room: the desk of units 3 and 4 (`console-units-3-4`) | `S_screen_1` to `_3` | Leitbild's LFR-01: *Map*, *LFR-01 overview*, *LFR-01 procedures* |
 | LFR-01's control room: the supervisor's desk (`console-supervisor`) | `S_screen_2`, `S_screen_3` | LFR-01: *LFR-01 overview*, the view `dashboard` (*LFR-01 alarms*) |
 | LFR-01's control room: the first wall display (`display-1`) | `S_screen` | LFR-01: *LFR-01 overview* |
 
-So *Start new* with Leitbild's *Off-site power restoration* fills both desks, the touchscreens, the wall and, with a view the layout does not use, the freestanding display; Fieldwork then fills the two curved monitors. The supervisor desk's display faces up and keeps its built-in picture.
+So *Start new* with Leitbild's *Off-site power restoration* fills both desks, the touchscreens, the wall and, with a view the layout does not use, the freestanding display. The two curved monitors are not in the layout: they take a view that is left over (Halden's scenarios: a procedure of unit 2 and of unit 3), and else keep their built-in pictures. The supervisor desk's display faces up and keeps its built-in picture.
 
 **LFR-01 in its control room** (since 2026-12-27, when the plant became public on Leitbild). Leitbild's LFR-01 is one unit; the control room is built for six, and the unit is shown as unit 3. *Start new* with *LFR-01* in the scene *LFR-01, control room* (or in the station) lights three of the four screens of the middle desk, two of the supervisor's and the wall display of units 1 to 3. The layout names all of the item's views, so none is spread further: the desks of the other units, the second wall display and the desk for the grid stay dark. Like every scene it opens dark, and nothing runs in Leitbild until someone starts it. A test starts it on the real scene (`server/live-content.test.ts`), so a renamed desk is noticed.
 
-**Fieldwork is an app** since 2026-12-05 (`fieldwork`, origin `https://fieldwork.mightwork.ai`): one item, the quarry and transfer yard, with the views *Camera wall*, *Fleet map*, *Work queue* and one camera per machine (31). Its page is `/?room={session}&role=observer&view={view}&embed=1`, so the room's app session is a Fieldwork room. It left the public sites. (Until step 5 of the component library, a scene that showed Fieldwork pages had them turned into one Fieldwork source per room when it was read; step 5's scenes of parts never hold them, and that conversion is gone.) `SYNERGON_DEMO_CONTENT` is gone: no server starts a run by itself.
+**Fieldwork was an app** from 2026-12-05 to 2027-01-02, with its quarry yard and 31 views, two of them on the curved monitors. The owner had it taken out of the menu: its rooms take a name of 32 signs at most and ours have 42 since 2026-12-21, so no new one started. Its own site is not touched. A scene that still holds it opens as before, and its screens say why nothing runs there (the table above). `SYNERGON_DEMO_CONTENT` is gone: no server starts a run by itself.
 
 ## What an agent does
 
@@ -253,7 +253,7 @@ The constants live in `shared/room-content.ts` (`LIVE`) and at the top of `viewe
 
 ## Deferred
 
-- **Step 2, still open:** the selection outline (selecting a screen no longer tints its content, but shows no outline either); per-site context budgets for same-site Fieldwork views; the gate on the real public scene in Chrome and Safari at DPR 1, 1.25, 1.5 and 2.
+- **Step 2, still open:** the selection outline (selecting a screen no longer tints its content, but shows no outline either); the gate on the real public scene in Chrome and Safari at DPR 1, 1.25, 1.5 and 2.
 - **Ruled out by the owner (2026-12-03):** pictures of app pages (a screen shows the real web page), and a phone version with one screen at a time or with stills. Pages slim enough for a phone to hold all of them are a written goal for phones only, not started; a measurement at a phone's size comes first ([what live screens cost](live-screen-cost.md#the-whole-demo-measured-again-2026-12-05)).
 - **Until asked for:** panel assets for walls and tabletops; image, video and camera kinds; shared runs between scenes (`share`); synchronised video; per-asset screen resolutions; a scene-level `look` for agents; a check that `S_` ids never disappear between asset editions.
 - **At the next admin run:** the headers listed under [deployment › next admin run](deployment.md#next-admin-run).

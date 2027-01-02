@@ -2,16 +2,16 @@
 title: "Drones and ground robots: eight machines without a driver on board"
 tldr: Six kinds of drone and two ground robots as shared components, each with its facts, a model and a run in which a person flies or drives it. All eight move, have their fine detail and are live since 2026-12-16.
 status: living
-updated: 2026-12-24
+updated: 2027-01-02
 order: 1
-tags: [drones, component, simulation, fieldwork]
+tags: [drones, component, simulation]
 ---
 
 # Drones and ground robots: eight machines without a driver on board
 
 ## TL;DR
 
-- **What:** six aircraft and two ground vehicles that nobody sits in, for flying one through its own camera and, later, for watching many at once in Fieldwork.
+- **What:** six aircraft and two ground vehicles that nobody sits in, for flying one through its own camera and, later, for watching many at once.
 - **Each stands for a kind, not for a make.** Its values come from published sheets of several real machines; where they disagree, the sheet says what was chosen and why.
 - **Where it stands:** facts read against their sources by a second reader, every one flies or drives on its page. All eight have their fine detail, and the owner has approved their outlines. Live since 2026-12-16, after a full check without a failure. One fresh review, the same day, found four of the eight wanting; all were mended and the mended set is live too. A second fresh review, of the mended set, is still to come.
 - **Unarmed tasks only,** for all eight (the owner, 2026-12-15): looking, searching, carrying, spraying a field.
@@ -66,5 +66,5 @@ How they move, and what they do by themselves, is on [its own page](how-they-mov
 - A second fresh review, of the mended set. (What was done after the first release is live: all eight show signs of use, five have turning spoked motors, the other three have none to show, and the worst faults a fresh reviewer found are mended, [how it was done](how-it-was-done.md).)
 - The night dress of the heavy lifter.
 - The heavy lifter's draw calls. Its spec states 98 where an asset may have 80, because each of its sixteen blades is a part of its own in two materials. The owner has not agreed to that yet.
-- A view of many at once. One processor carries a hundred of the aircraft easily (see [how they move](how-they-move.md)), but the picture of a swarm belongs to Fieldwork and is not built.
+- A view of many at once. One processor carries a hundred of the aircraft easily (see [how they move](how-they-move.md)), but the picture of a swarm is not built.
 - A real drone pilot's judgement, above all of the two winged ones.

@@ -2,7 +2,7 @@
 title: Summary
 tldr: Synergon supports work environment layout, design and evaluation, in scenes (one file each, with an edit token) that people and AI agents play and edit together in sessions, and shows a library of components, each with its facts, its model and the work done on it. Its first example is a photo-estimated remote operator’s station with an adjustable rig and a seated person.
 status: living
-updated: 2026-12-24
+updated: 2027-01-02
 tags: [overview, summary, results]
 ---
 
@@ -49,7 +49,7 @@ tags: [overview, summary, results]
 Synergon has **scenes and sessions** ([scenes and sessions](../50-implementation/scenes-and-sessions.md)): a scene is one file with an id and an edit token, a session one playing copy of it. A scene holds a room, its placed assets and its people; the scene editor supports independent placements, component and operator editing, and modular ergonomic screening. Every version of a scene is kept. [Scene editor](../50-implementation/room-layout.md) · [Screening criteria](../85-standards/workstation-screening.md)
 
 
-**Live screen content** (released; since 2026-11-28): the screens of a scene's assets show a live web page instead of their built-in picture, such as the displays of a Leitbild scenario on the operator desk or a YouTube clip on the wall display; the rigs' curved monitors show real pages too. Scenes open with their built-in pictures; the *Simulation* section starts or joins a run of any Leitbild scenario or Fieldwork's yard (16 screens in the demo) and stops it. People also choose content on the object or the screen and operate a screen with *Use*; AI agents start and stop simulations, configure what every screen shows, move views between screens, restart and clear, all live and undoable, and read back what each open viewer reports. [Live screen content](../50-implementation/live-screen-content.md) · [The screen protocol](../50-implementation/screen-protocol.md) (the contract with a framed page) · [What live screens cost](../50-implementation/live-screen-cost.md)
+**Live screen content** (released; since 2026-11-28): the screens of a scene's assets show a live web page instead of their built-in picture, such as the displays of a Leitbild scenario on the operator desk or a YouTube clip on the wall display; the rigs' curved monitors show real pages too. Scenes open with their built-in pictures; the *Simulation* section starts or joins a run of any Leitbild scenario and stops it. People also choose content on the object or the screen and operate a screen with *Use*; AI agents start and stop simulations, configure what every screen shows, move views between screens, restart and clear, all live and undoable, and read back what each open viewer reports. [Live screen content](../50-implementation/live-screen-content.md) · [The screen protocol](../50-implementation/screen-protocol.md) (the contract with a framed page) · [What live screens cost](../50-implementation/live-screen-cost.md)
 
 Synergon is a tool for the layout, design and evaluation of work environments. Its first example is a seated remote operator’s station.
 

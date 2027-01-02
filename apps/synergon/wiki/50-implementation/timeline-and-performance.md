@@ -2,7 +2,7 @@
 title: Timeline and performance
 tldr: How long everything took on 2026-11-23, phase by phase - about 3.5 hours of planning with 16 agents, then 2 hours 46 minutes from the first implementation step to the round-2 verdict with 14 agent runs - with every agent run's duration, tokens and tool calls, the measured run times of every tool, and the model's size at each stage. All figures come from one machine, the project's laptop, and one run.
 status: living
-updated: 2026-12-24
+updated: 2027-01-02
 tags: [performance, timeline, agents, implementation]
 ---
 
@@ -400,7 +400,7 @@ bun tools/live-measure.ts table work/live-measure/chromium.jsonl   # one line pe
 - **Always headless and silent**, with a fresh profile per visit; macOS only. Rows go to `work/live-measure/`, which is
   never committed.
 - **A demo opens with its built-in pictures** (since 2026-12-05). To measure live screens, start the simulations in a
-  scene (Leitbild's *loss of offsite power*, then Fieldwork's yard: 16 screens) and give that scene's address; for the
+  scene (Leitbild's *loss of offsite power*) and give that scene's address; for the
   room alone pass `--screens 0`. On the public site at most three visits in a row, with nothing
   else measuring the shared server.
 - **With every figure say** the engine, the number of visits and the machine's load, and compare before and after on

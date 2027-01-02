@@ -2,7 +2,7 @@
 title: The screen protocol
 tldr: The whole contract between Synergon and a page it frames on a screen (`live-surfaces/1`) - six messages, one address template, one list, one framing header, the frame's attributes, the timings and the behaviour rules - written once, here. Changes are additive only. An app tests its page against the reference host page `tools/live-host.html`; Synergon probes the apps with `bun run live-apps check`.
 status: living
-updated: 2026-12-21
+updated: 2027-01-02
 tags: [implementation, live-content, contract, apps, security]
 ---
 
@@ -100,7 +100,7 @@ None of these changed a message's shape; each was a screen that stayed awake, st
 2. **Tolerant readers.** Take each known field when it is there and ignore the rest; never drop a message for a field you did not expect. Synergon always sends all four fields of `hello`.
 3. **Esc.** Send `leave` only for an Esc nothing in the page used (decide after the key's listeners have run).
 4. **Drags end** on `pointerleave`, `pointercancel`, `lostpointercapture` and `blur`: the frame can become inert under the pointer.
-5. **No notices of your own outside *Use*.** Report a state and one sentence; Synergon draws the plate. What belongs to the app's own content stays: Fieldwork greys a camera picture its exercise has frozen or delayed and says so on the picture, as its console does, while the page itself is `live`.
+5. **No notices of your own outside *Use*.** Report a state and one sentence; Synergon draws the plate. What belongs to the app's own content stays: a camera picture that an exercise has frozen or delayed is greyed and says so on the picture, while the page itself is `live`.
 
 Not decided (the owner's, 2026-12-05): whether a screen may be audible never, only in *Use*, or after one press. Until then: Synergon delegates no autoplay, and an app should stay silent outside `use {active: true}`.
 
@@ -134,7 +134,7 @@ Serve it from a loopback address and give the page's address URL-encoded: `http:
 - the list each app serves **equals the committed copy** in `server/live-apps.json`;
 - each app's page answers 200 with a `frame-ancestors` that **names Synergon's origin** (`--site <origin>`; by default the origin of `publicUrl` in `deploy.config.json`).
 
-It prints one line per check and exits 1 if one fails. Run it by hand before a deploy and whenever a screen says *Not answering*. It is a tool, not part of the server (which makes no outbound requests), and not part of `bun run check`, which must pass with every other site down; its logic is unit-tested there against stand-in answers (`tools/live-apps.test.ts`). On 2026-12-05 the lines passed against the public apps; with this branch's eight Leitbild items and the Fieldwork app, the list lines fail until both apps release (Leitbild's eight scenarios, Fieldwork's list).
+It prints one line per check and exits 1 if one fails. Run it by hand before a deploy and whenever a screen says *Not answering*. It is a tool, not part of the server (which makes no outbound requests), and not part of `bun run check`, which must pass with every other site down; its logic is unit-tested there against stand-in answers (`tools/live-apps.test.ts`).
 
 ## Where it is in code
 
@@ -142,9 +142,8 @@ It prints one line per check and exits 1 if one fails. Run it by hand before a d
 |---|---|
 | Synergon | `viewer/src/room-content.ts` (reading messages, a screen's state), `viewer/src/room-frames.ts` (the frame, `hello`, the rate rule `frameRate`), `shared/room-content.ts` (addresses, limits), `shared/run-name.ts`, `server/live-apps.json`, `tools/live-apps.ts`, `tools/live-host.html`, `tools/live-provider.ts` |
 | Leitbild | `apps/world/src/ui/external-screen/greeting.ts`, `core/external-screens.ts` (origins, the run-name pattern, the framing header), `scenes/live-surfaces.ts` and `core/api/external-screens-api.ts` (the list, making a run) |
-| Fieldwork | `public/surface.mjs` (the greeting), `public/surface-use.mjs` (its controls in *Use*), `server.mjs` (the framing header), `docs/surface-views.md` |
 
-Known differences from this page on 2026-12-07, none of which breaks a screen today: Leitbild's reader drops a `hello` that lacks any of its four fields (against "tolerant readers"), and Leitbild still has its own table of the messages, to be replaced by a link to this page and a copy of the host page. Fieldwork keeps the whole contract since its releases of 2026-12-05 to 2026-12-07 and links here instead of keeping a table.
+Known differences from this page on 2026-12-07, none of which breaks a screen today: Leitbild's reader drops a `hello` that lacks any of its four fields (against "tolerant readers"), and Leitbild still has its own table of the messages, to be replaced by a link to this page and a copy of the host page.
 
 ## Related
 

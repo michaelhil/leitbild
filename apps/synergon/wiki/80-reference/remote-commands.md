@@ -2,7 +2,7 @@
 title: Remote commands
 tldr: Make a scene, send it with its edit token, start sessions, edit or measure a scene or session and configure what its screens show over HTTP, MCP or the command line. The same paths work locally and on the public site.
 status: living
-updated: 2026-12-24
+updated: 2027-01-02
 tags: [reference, agents, mcp, commands, discovery]
 ---
 
@@ -161,8 +161,7 @@ POST /api/scenes/{scene}/command
 {"id":"content.show","args":{"part":"wall-display","url":"https://youtu.be/<video id>"}}
 {"id":"content.move","args":{"from":{"part":"desk-a","screen":"S_big_screen_L"},"to":{"part":"desk-a","screen":"S_big_screen_R"}}}
 {"id":"content.restart","args":{"source":"halden-offsite-power-restoration"}}
-{"id":"simulation.start","args":{"app":"fieldwork","item":"quarry-yard"}}   → the layout's screens first, the rest spread; a session of the app of this room's own
-{"id":"simulation.start","args":{"app":"leitbild","item":"supply-run","join":"<the session's name>"}}   → a Leitbild scenario is started at Leitbild (the viewer's Start new does it); the command takes its name
+{"id":"simulation.start","args":{"app":"leitbild","item":"supply-run","join":"<the session's name>"}}   → a Leitbild scenario is started at Leitbild (the viewer's Start new does it); the command takes its name; the layout's screens first, the rest spread
 {"id":"simulation.stop","args":{"app":"leitbild"}}
 ```
 

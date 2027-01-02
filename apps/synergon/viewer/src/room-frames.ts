@@ -281,14 +281,14 @@ function drawPlate(canvas: HTMLCanvasElement, t: PlateText) {
 
 /** Synergon's own sentence for a state (the app's line is only ever a smaller detail). */
 export const SENTENCES = {
-  starting: "Starting…", startingApp: "Starting… (up to 30 s)", notAnswering: "Not answering", notAllowed: "Not allowed here",
+  starting: "Starting…", startingApp: "Starting… (up to 30 s)", notAnswering: "Not answering", notAllowed: "Not allowed here", gone: "No longer offered here", goneDo: "Select it to choose something else",
   refused: "This view could not start.", ended: "The scenario has ended.", awaiting: "Select it, then press Show",
   reconnecting: "Reconnecting…", headset: "Live page: shown outside the headset",
 } as const;
 
 // ---- the layer -----------------------------------------------------------------------------------------------------
 
-export interface ContentState { state: SeenState; text?: string; host?: string; operable: boolean }
+export interface ContentState { state: SeenState; text?: string; /** what it shows is not offered here any more: why, and what to do */ gone?: string; host?: string; operable: boolean }
 /** What the configurator (room-app.ts) uses. */
 export interface ContentApi {
   state(key: string): ContentState | null;
@@ -472,7 +472,7 @@ export function mountLiveContent(o: LiveContentOptions) {
   function plateText(entry: Entry): PlateText {
     const s = entry.show, state = stateOf(entry);
     if (state === "awaiting_click") return { title: s.label, line: SENTENCES.awaiting };
-    if (state === "not_allowed") return { title: s.label, line: SENTENCES.notAllowed };
+    if (state === "not_allowed") return s.gone ? { title: s.label, line: SENTENCES.gone, detail: SENTENCES.goneDo } : { title: s.label, line: SENTENCES.notAllowed };
     if (state === "not_answering") return { title: s.label, line: SENTENCES.notAnswering };
     if (state === "refused") return { title: s.label, line: SENTENCES.refused, detail: readableDetail(entry.status?.text) };
     if (state === "ended") return { title: s.label, line: SENTENCES.ended, detail: readableDetail(entry.status?.text) };
@@ -894,7 +894,7 @@ export function mountLiveContent(o: LiveContentOptions) {
       const entry = entries.get(key);
       if (!entry) return null;
       const state = stateOf(entry), text = readableDetail(entry.status?.text);
-      return { state, ...(text ? { text } : {}),
+      return { state, ...(text ? { text } : {}), ...(state === "not_allowed" && entry.show.gone ? { gone: entry.show.gone } : {}),
         ...(entry.show.host ? { host: entry.show.host } : {}), operable: !framed && !!entry.status?.operable && !!entry.status.hole };
     },
     onChange(cb) { listeners.add(cb); return () => listeners.delete(cb); },
