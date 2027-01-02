@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts", "./set-up": "./src/set-up.ts" },
+  "exports": { ".": "./src/index.ts", "./set-up": "./src/set-up.ts", "./checklist": "./src/checklist.ts" },
   "scripts": { "check": "tsc --noEmit", "test": "bun test" },
   "dependencies": { "@leitbild/scenario": "workspace:*" },
   "devDependencies": { "@types/bun": "1.4.0", "typescript": "^6.0.3" },

@@ -8,7 +8,8 @@ import { type Answer, checkData, checkEngine, type Data, type Definition, defini
 import { anchorAt, lonLat, mercator, toGrid } from '@leitbild/workplace'
 import { metresBetween } from '../laws/task.ts'
 import { KEYBOARD, type Held, SHIPPED, helpOf, inSentence } from '@leitbild/view'
-import { inHandOf } from '../../../views/in-hand.ts'
+import { LINES } from '@leitbild/view/checklist'
+import { inHandOf, listsOf } from '../../../views/in-hand.ts'
 import { definitionsOnDisk } from '../../../scenarios/store.ts'
 import { filesIn } from '../../../session-server/engine-code.ts'
 import { engine as guide } from '../../guide/engine.ts'
@@ -374,6 +375,10 @@ test('the driver\'s panel says what each key does with the machine, its bucket o
   expect(loader).toEqual(expect.arrayContaining(['Hold I: Raise the bucket', 'Hold K: Lower the bucket', 'Hold J: Roll the bucket back', 'Hold L: Tip the bucket out', 'Press 1: Dig']))
   expect(truck).toEqual(expect.arrayContaining(['Hold I: Raise the body', 'Hold K: Lower the body']))
   expect([loader.length, truck.length]).toEqual([12, 9])
+  // The lists of the loader come from its component, and what says which lever a line asks for names only lines that are there.
+  const ofLoader = await read('quarry/wheel-loader'), lists = listsOf('/loader', new Map([['/loader', { name: '/loader', of: 'quarry/wheel-loader' } as Held]]), new Map([['quarry/wheel-loader', ofLoader]])), lines = lists.flatMap(one => one.lines)
+  expect(lists.map(({ label }) => label)).toEqual(['Before it drives off', 'Before it is left alone', 'Before it is driven from a distance'])
+  for (const set of LINES.filter(one => one.for?.includes('machine/wheel-loader'))) expect(Object.values(set.works).flat().filter(line => !lines.includes(line))).toEqual([])
 })
 
 test('a brake that was pressed stays on when whoever pressed it is gone, until somebody drives or moves it; one that is let go is off', async () => {

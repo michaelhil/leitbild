@@ -1,0 +1,18 @@
+{
+  "form": "definition/1",
+  "name": "input/wheel-loader-lines",
+  "means": "The lines of a wheel loader's lists that ask for a lever, under the word for it. A line that no lever makes true is not here.",
+  "parameters": {
+    "label": {"means": "What it is called where it is shown.", "is": "The lines of a wheel loader"},
+    "for": {"means": "The definitions of what it is for.", "sort": ["text"], "is": ["machine/wheel-loader", "wheel-loader"]},
+    "lift": {"means": "The lines that ask for it.", "sort": ["text"], "is": ["Bucket and steering tried over their whole way", "Bucket flat on the ground"]},
+    "tilt": {"means": "The lines that ask for it.", "sort": ["text"], "is": ["Bucket and steering tried over their whole way", "Bucket flat on the ground"]},
+    "turn": {"means": "The lines that ask for it.", "sort": ["text"], "is": ["Bucket and steering tried over their whole way"]},
+    "wheel": {"means": "The lines that ask for it.", "sort": ["text"], "is": ["Bucket and steering tried over their whole way"]},
+    "direction": {"means": "The lines that ask for it.", "sort": ["text"], "is": ["Neutral, brake set"]},
+    "parking brake": {"means": "The lines that ask for it.", "sort": ["text"], "is": ["Parking brake holds, brake pedals firm", "Neutral, brake set"]},
+    "brake": {"means": "The lines that ask for it.", "sort": ["text"], "is": ["Parking brake holds, brake pedals firm"]},
+    "left pedal": {"means": "The lines that ask for it.", "sort": ["text"], "is": ["Parking brake holds, brake pedals firm"]},
+    "horn": {"means": "The lines that ask for it.", "sort": ["text"], "is": ["Horn, lamps and reverse alarm work", "Looked all round again, horn sounded"]}
+  }
+}

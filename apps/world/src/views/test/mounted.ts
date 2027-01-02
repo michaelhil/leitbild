@@ -24,6 +24,7 @@ class Node {
   }
   appendChild(one: Node): Node { return this.insertBefore(one, null) }
   append(...all: (Node | string)[]): void { for (const one of all) this.appendChild(typeof one === 'string' ? new Text(one) : one) }
+  replaceChildren(...all: (Node | string)[]): void { for (const one of [...this.childNodes]) one.remove(); this.append(...all) }
   // As in a browser: beside what stands nowhere nothing is put.
   before(...all: (Node | string)[]): void { for (const one of all) this.parentNode?.insertBefore(typeof one === 'string' ? new Text(one) : one, this) }
   after(...all: (Node | string)[]): void { const next = this.nextSibling; for (const one of all) this.parentNode?.insertBefore(typeof one === 'string' ? new Text(one) : one, next) }

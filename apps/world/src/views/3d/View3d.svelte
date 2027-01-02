@@ -2,7 +2,7 @@
   import { untrack } from 'svelte'
   import { type Answer, type Data, type Definition, type Named, type SessionForm, scenarioOf, timeInWords } from '@leitbild/scenario'
   import { AWAY, type Client, type Held, type InSession, type Screen, type Watch, asSentence, eyeInHand, mineIn, ofThisProgram, placeOf, saidBy, seenIn, untilAnswered } from '@leitbild/view'
-  import { inHandOf } from '../in-hand.ts'
+  import { inHandOf, listsOf } from '../in-hand.ts'
   import Levers from '../Levers.svelte'
   import { addressOf, themeHere } from '../scenario/address.ts'
   import { LOOKS_AGAIN, hearsEarlier } from '../scenario/back.ts'
@@ -171,7 +171,7 @@
     {#if missing.length > 0}<details><summary>Not drawn here</summary>{#each missing as means (means)}<p class="quiet">{means}</p>{/each}</details>{/if}
   </aside>{/if}
   {#if near !== undefined && inHand !== undefined && inHand.works.length > 0 && from !== undefined}{#key `${near.name} ${from}`}
-    <div class="hands"><Levers hand={inHand} called={calledIn(near, nearOf)} beside={eye} hold={(component, action, sent, hears) => session.hold(from, component, action, sent, hears)} request={asks} refused={answer => { said = answer }} /></div>
+    <div class="hands"><Levers hand={inHand} lists={listsOf(near.name, all, definitions)} called={calledIn(near, nearOf)} beside={eye} hold={(component, action, sent, hears) => session.hold(from, component, action, sent, hears)} request={asks} refused={answer => { said = answer }} /></div>
   {/key}{/if}
 </div>
 

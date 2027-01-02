@@ -3,9 +3,9 @@
 (globalThis as { Element?: unknown }).Element ??= class {}
 
 export class Made extends EventTarget {
-  kids: (Made | string)[] = []; above: Made | undefined; className = ''; value = ''; disabled = false; open = false; onclick: (() => void) | undefined; onchange: ((event: unknown) => void) | undefined
+  kids: (Made | string)[] = []; above: Made | undefined; className = ''; value = ''; disabled = false; hidden = false; open = false; onclick: (() => void) | undefined; onchange: ((event: unknown) => void) | undefined
   readonly said = new Map<string, string>(); readonly dataset: Record<string, string> = {}; readonly style: Record<string, string> = {}
-  readonly classList = { toggle: (name: string, is: boolean): void => { const all = new Set(this.className.split(' ').filter(one => one !== '')); if (is) all.add(name); else all.delete(name); this.className = [...all].join(' ') } }
+  readonly classList = { toggle: (name: string, is: boolean): void => { const all = new Set(this.className.split(' ').filter(one => one !== '')); if (is) all.add(name); else all.delete(name); this.className = [...all].join(' ') }, add: (name: string): void => { this.classList.toggle(name, true) }, remove: (name: string): void => { this.classList.toggle(name, false) } }
   constructor(readonly tag: string, readonly page: MadePage) { super() }
   get tagName(): string { return this.tag.toUpperCase() }
   get isConnected(): boolean { return this === this.page.body || this.above?.isConnected === true }
@@ -14,6 +14,8 @@ export class Made extends EventTarget {
   append(...all: (Made | string)[]): void { for (const one of all) { if (one instanceof Made) one.above = this; this.kids.push(one) } }
   replaceChildren(...all: (Made | string)[]): void { for (const one of this.kids) if (one instanceof Made) one.remove(); this.kids = []; this.append(...all) }
   remove(): void { if (this.page.activeElement !== undefined && this.has(this.page.activeElement)) this.page.activeElement = undefined; if (this.above !== undefined) this.above.kids = this.above.kids.filter(one => one !== this); this.above = undefined }
+  contains(other: Made): boolean { return this.has(other) }
+  setPointerCapture(): void { /* No finger here leaves what it is on. */ }
   has(other: Made): boolean { return other === this || this.kids.some(one => one instanceof Made && one.has(other)) }
   setAttribute(name: string, is: string): void { this.said.set(name, is) }
   all(tag?: string): readonly Made[] { return this.kids.flatMap(one => (one instanceof Made ? [...(tag === undefined || one.tag === tag ? [one] : []), ...one.all(tag)] : [])) }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { inHandOf } from '../../../views/in-hand.ts'
+  import { inHandOf, listsOf } from '../../../views/in-hand.ts'
   import Levers from '../../../views/Levers.svelte'
   import type { PanelGiven } from '../../../views/panel.ts'
   import { inWords } from '../../../views/visuals.ts'
@@ -11,6 +11,7 @@
   const { held, all, definitions, may, request, hold }: PanelGiven = $props()
   const machine = $derived(held.name.slice(0, held.name.lastIndexOf('/'))), work = $derived(`${machine}/stone-work`), now = $derived(all.get(machine)?.variables ?? {}), does = $derived(all.get(work)?.variables?.does), came = $derived(all.get(work)?.variables?.['came to'])
   const hand = $derived(inHandOf(machine, all, definitions, may))
+  const lists = $derived(listsOf(machine, all, definitions))
   /** Where it points, from north and clockwise, as a compass has it; `turn` goes the other way round. */
   const heading = $derived.by(() => { const turn = (now.at as { readonly turn?: number } | null | undefined)?.turn; return turn === undefined ? undefined : Math.round(360 - turn) % 360 })
 </script>
@@ -22,7 +23,7 @@
   <div><dt>Load</dt><dd>{inWords(typeof now.load === 'number' ? Math.round(now.load * 10) / 10 : undefined, 't')}</dd></div>
   <div><dt>Points</dt><dd>{inWords(heading, 'deg')}{#if heading !== undefined}{' '}<span class="way" aria-hidden="true" style:transform={`rotate(${heading}deg)`}>↑</span>{/if}</dd></div>
 </dl>
-<div><Levers {hand} {hold} {request} called={inWords(all.get(machine)?.parameters?.label)} about="Hold a button, or the key on it. Let go, and it stays as high as it is." /></div>
+<div><Levers {hand} {lists} {hold} {request} called={inWords(all.get(machine)?.parameters?.label)} about="Hold a button, or the key on it. Let go, and it stays as high as it is." /></div>
 {#if typeof came === 'string'}<p aria-live="polite">{came}</p>{/if}
 
 <style>

@@ -14,7 +14,7 @@ import { ARROW, DriveInput, EASY, easily, onKeyboard, stickOf, type Wishes } fro
 import css from "./bar.css" with { type: "text" };
 import { padSign } from "./gamepad.ts";
 import { type Glyph, icon, isGlyph } from "./icons.ts";
-import { asksSetUp, deviceNames, type Keys, ownKeys, ownMouse } from "@leitbild/view"; import { openSetUp } from "@leitbild/view/set-up"; import { controlNamed } from "./levers.ts"; import { kept, shownOf } from "./own.ts";
+import { asksSetUp, deviceNames, type Helps, type Keys, ownKeys, ownMouse } from "@leitbild/view"; import { type Checklist, createChecklist, keysOfLine, type Listed, wordsOf } from "@leitbild/view/checklist"; import { openSetUp } from "@leitbild/view/set-up"; import { controlNamed } from "./levers.ts"; import { kept, shownOf } from "./own.ts";
 
 /** At most so many readings in the overlay (the first four while it is small). */
 const READINGS = 6;
@@ -86,6 +86,7 @@ export interface Driven {
   /** The page's own buttons: to go and to wait; to start again from somewhere; what else one can be, at its end; and to start again at once. */ go?: readonly Node[]; again?: readonly (Node | undefined)[]; ways?: readonly Node[]; anew?(): void;
   /** Seconds a key takes to move a lever to its end, and back; left out: as a hand does it. */ pace?: { readonly rise: number; readonly fall: number };
   /** One line on top of it. */ above?: HTMLElement; /** The longest a reading can be written, where that is not a number on its scale. */ widest?: Readonly<Record<string, readonly string[]>>;
+  /** Lists of what has to be so, which somebody may open: none is there by itself. */ lists?: readonly Listed[];
   /** Something on it has changed. */ fresh?(): void;
 }
 /** What every bar has on a key of its own, which nothing else can be given; the sound where there is one. */
@@ -93,23 +94,32 @@ const ALWAYS = (o: Driven) => [{ does: "Go on, or wait", by: ["Enter", "button9"
 /** The line above the picture: a warning, the place in what is learned, what is told, and that C looks from elsewhere. It stays while the bar is made anew. */
 const lineOf = () => { const warn = h("strong"), place = h("b"), line = h("span"), next = fixed("KeyC", "button8"), says = h("div", "dr-says", warn, place, line, next); says.hidden = true; return { says, warn, place, line, next }; };
 /** The bar, and "Set up controls" behind its cog. When somebody gives a key to something else the bar is made anew with what works now, and stands as it stood. */
-export function openBar(o: Driven) {
-  const own = ownKeys(window), names = deviceNames(window), told = lineOf(), kinds = o.kinds ?? [o.called], was: { size?: readonly [number, number, number?]; changed?: string; light?: Parameters<Bar["light"]>; begun?: boolean; ready?: true } = {}; let bar = make(o, own.read(), kinds, told, () => setUp()), closes: (() => void) | undefined;
+export function openBar(given: Driven) {
+  let list: Checklist | undefined, unfolds: boolean | undefined; const o: Driven = { ...given, fresh() { given.fresh?.(); list?.draws(); } }, lists = o.lists?.length ? () => list?.opens(!list.isOpen()) : undefined;
+  const own = ownKeys(window), names = deviceNames(window), told = lineOf(), kinds = o.kinds ?? [o.called], was: { size?: readonly [number, number, number?]; changed?: string; light?: Parameters<Bar["light"]>; begun?: boolean; ready?: true } = {}; let bar = make(o, own.read(), kinds, told, () => setUp(), lists), closes: (() => void) | undefined;
   const setUp = () => {
     if (closes) return; bar.input.leave(); const { kept: { real, simple } } = bar, easy = !!simple && !bar.isOpen(), { hand, ours } = easy ? simple : real;
     closes = openSetUp({ page: window, hand: () => hand, called: easy ? `${o.called}, the simple way` : o.called, ...(simple ? { note: easy ? "Its real levers have keys of their own: make the overlay larger first, then open this again." : "These are its real levers. The simple way has keys of its own: make the overlay smaller first, then open this again." } : {}), sets: [ours], besides: [...ALWAYS(o), { does: "Set up controls", controls: ["?"] }], own, names, mouse: { own: ownMouse(window) }, closed: () => { closes = undefined; } });
   };
   const asks = (e: KeyboardEvent) => { if (asksSetUp(window, e)) { e.preventDefault(); setUp(); } }; addEventListener("keydown", asks);
-  const ends = own.heard(() => { const isOpen = bar.isOpen(), isFolded = bar.isFolded(); bar.stop(); bar = make(o, own.read(), kinds, told, setUp); if (was.size) bar.size(...was.size); if (was.changed !== undefined) bar.changed(was.changed); if (was.begun !== undefined) bar.begun(was.begun); if (was.ready) bar.ready(); bar.open(isOpen); bar.fold(isFolded); if (was.light) bar.light(...was.light); o.fresh?.(); });
+  const ends = own.heard(() => { const isOpen = bar.isOpen(), isFolded = bar.isFolded(); bar.stop(); bar = make(o, own.read(), kinds, told, setUp, lists); bar.listed(!!list?.isOpen()); if (was.size) bar.size(...was.size); if (was.changed !== undefined) bar.changed(was.changed); if (was.begun !== undefined) bar.begun(was.begun); if (was.ready) bar.ready(); bar.open(isOpen); bar.fold(isFolded); if (was.light) bar.light(...was.light); o.fresh?.(); });
+  if (o.lists?.length) {
+    // joined, a line has the keys of its levers as they are now, and the overlay is folded for as long; separate, it stays as it is
+    const word = (one: Helps) => { const { action, held } = one.reach.work; return held ? o.controls.find((c) => c.signal === action)?.lever ?? action : action.replaceAll("-", " "); };
+    list = createChecklist({ page: window, lists: o.lists,
+      keys: (line) => { const { input, kept: { real, simple } } = bar, { hand, ours } = simple && !bar.isOpen() ? simple : real; return keysOfLine(wordsOf(line, kinds), hand, [...own.read(), ours], input.device === "Game controller", (one, far) => bar.works(one, far), word); },
+      changed() { const isOpen = !!list?.isOpen(), joins = isOpen && !!list?.isJoined(); if (joins && unfolds === undefined) { unfolds = !bar.isFolded(); bar.fold(true); } else if (!joins && unfolds !== undefined) { bar.fold(!unfolds); unfolds = undefined; } o.root.dataset.list = joins ? "joined" : isOpen ? "separate" : ""; bar.listed(isOpen); } });
+    o.root.append(list.at);
+  }
   return {
     /** What the hands ask, of the bar that is there now. */ input: new Proxy({} as DriveInput, { get: (_, k) => { const v = Reflect.get(bar.input, k, bar.input) as unknown; return typeof v === "function" ? v.bind(bar.input) : v; } }), says: told.says,
     named: () => bar.named(), changed(otherwise = "") { bar.changed(was.changed = otherwise); }, moved() { bar.moved(); }, size(w: number, d: number, foot = 0) { was.size = [w, d, foot]; bar.size(w, d, foot); }, ready() { was.ready = true; bar.ready(); },
     step: (real: number, playing: boolean) => bar.step(real, playing), show(...a: Parameters<Bar["show"]>) { bar.show(...a); }, say(...a: Parameters<Bar["say"]>) { bar.say(...a); }, light(...a: Parameters<Bar["light"]>) { was.light = a; bar.light(...a); }, begun(on: boolean) { was.begun = on; bar.begun(on); }, begin() { was.begun = false; bar.begin(); },
-    stop() { removeEventListener("keydown", asks); ends(); closes?.(); bar.stop(); told.says.remove(); },
+    stop() { removeEventListener("keydown", asks); ends(); closes?.(); list?.stops(); bar.stop(); told.says.remove(); },
   };
 }
 type Bar = ReturnType<typeof make>;
-function make(o: Driven, own: readonly Keys[], kinds: readonly string[], { says, warn, place, line, next }: ReturnType<typeof lineOf>, setUp: () => void) {
+function make(o: Driven, own: readonly Keys[], kinds: readonly string[], { says, warn, place, line, next }: ReturnType<typeof lineOf>, setUp: () => void, lists?: () => void) {
   const mine = kept(o, kinds, own), { controls } = mine, shown = shownOf(mine), isOwn = shown.controls !== controls;
   const { root, guided = false } = o, simple = controls.some((c) => c.simple || c.by.flat().some((k) => k.startsWith("Arrow"))), input = new DriveInput(controls, mine.settings, { ...o.wishes, choose: (id, among) => choose(id, among) }, undefined, o.pace, mine);
   const reads = h("div", "dr-reads"), old = h("em", "dr-old", "Last known"); old.hidden = true; let wide = 1, high = 1, under = 0;
@@ -136,8 +146,8 @@ function make(o: Driven, own: readonly Keys[], kinds: readonly string[], { says,
     /* in the simple way a picture says what it does, and its name is said only to those who cannot see it */ if (isGlyph(s.glyph) && k) Object.assign(b.dataset, { long: b.title, short: `${s.short ?? s.label} (${k.at(-1)})` }); return reach(b, s.options.flatMap((x) => x.by ?? [])); }), alone = [...two, ...rounds.map((r) => r.b)] as HTMLElement[], marks = [...many.flatMap((p) => [...p.children] as HTMLElement[]), ...each, ...alone];
   // whoever drives may have nothing left to do, have tipped it over, or walk away: the same start again is one press, away from the four
   const anew = o.anew && button("", o.anew, "dr-anew"); if (anew) { anew.append(icon("turn"), h("span", null, "Start again")); anew.title = "Start again"; anew.setAttribute("aria-label", anew.title); }
-  const odd = h("div", "dr-odd"); odd.hidden = true; const marks4 = h("div", "dr-marks", ...each, ...alone, ...presses), more = button("", () => open(!hud.classList.contains("dr-open")), "dr-more"), /* it opens where it has something more to show */ opens = !!switches.length || !!o.again, size = h("div", "dr-size"), cog = button("", setUp), folder = button("", () => { fold(!hud.classList.contains("dr-folded")); store(FOLDED, hud.classList.contains("dr-folded") ? "yes" : ""); }), edge = h("div", "dr-edge", cog, folder), hud = h("section", "dr-hud", o.go || many.length ? h("div", "dr-go", ...o.go ? [...o.go, fixed("Enter", "button0")] : [], ...many) : null, h("div", "dr-hands", ...stick(2), ...stick(0), ...feet, ...stick(1), ...left), slides.length ? h("div", "dr-slides", ...slides) : null, reads, odd, o.eye ? h("div", "dr-eyes", h("div", "dr-called", cam, h("small", "dr-name", "View")), fixed("KeyC", "button8")) : null,
-    marks4, right.length ? h("div", "dr-second", ...right) : null, o.again ? h("div", "dr-again", h("small", null, "Start again"), ...o.again) : null, anew ?? null, o.ways ? h("div", "dr-ways", ...o.ways) : null, opens && more, size, o.above, edge); more.append(icon("chevron")); cog.append(icon("settings")); cog.title = "Set up controls: what every key and button does, and your devices. Key: ?"; cog.setAttribute("aria-label", "Set up controls"); hud.classList.toggle("dr-whole", !opens); hud.setAttribute("aria-label", "Levers and readings"); root.append(hud); hud.addEventListener("pointermove", (e) => e.stopPropagation());
+  const odd = h("div", "dr-odd"); odd.hidden = true; const marks4 = h("div", "dr-marks", ...each, ...alone, ...presses), more = button("", () => open(!hud.classList.contains("dr-open")), "dr-more"), /* it opens where it has something more to show */ opens = !!switches.length || !!o.again, size = h("div", "dr-size"), cog = button("", setUp), folder = button("", () => { fold(!hud.classList.contains("dr-folded")); store(FOLDED, hud.classList.contains("dr-folded") ? "yes" : ""); }), lister = lists && button("", lists, "dr-lister"), edge = h("div", "dr-edge", lister, cog, folder), hud = h("section", "dr-hud", o.go || many.length ? h("div", "dr-go", ...o.go ? [...o.go, fixed("Enter", "button0")] : [], ...many) : null, h("div", "dr-hands", ...stick(2), ...stick(0), ...feet, ...stick(1), ...left), slides.length ? h("div", "dr-slides", ...slides) : null, reads, odd, o.eye ? h("div", "dr-eyes", h("div", "dr-called", cam, h("small", "dr-name", "View")), fixed("KeyC", "button8")) : null,
+    marks4, right.length ? h("div", "dr-second", ...right) : null, o.again ? h("div", "dr-again", h("small", null, "Start again"), ...o.again) : null, anew ?? null, o.ways ? h("div", "dr-ways", ...o.ways) : null, opens && more, size, o.above, edge); more.append(icon("chevron")); cog.append(icon("settings")); if (lister) { lister.append(icon("ticks")); lister.title = "Checklist"; lister.setAttribute("aria-label", "Checklist"); lister.setAttribute("aria-expanded", "false"); } cog.title = "Set up controls: what every key and button does, and your devices. Key: ?"; cog.setAttribute("aria-label", "Set up controls"); hud.classList.toggle("dr-whole", !opens); hud.setAttribute("aria-label", "Levers and readings"); root.append(hud); hud.addEventListener("pointermove", (e) => e.stopPropagation());
   // a button that is clicked does not take the keyboard: Space and Enter stay what they are for the machine
   hud.addEventListener("mousedown", (e) => e.preventDefault());
   let asked = false; const open = (on: boolean, by = true) => { asked = by && on; hud.classList.toggle("dr-open", on); more.title = on ? "Smaller" : "All levers and switches"; more.setAttribute("aria-label", more.title); more.setAttribute("aria-expanded", String(on)); dress(); lie(); };
@@ -149,7 +159,7 @@ function make(o: Driven, own: readonly Keys[], kinds: readonly string[], { says,
   const usual = () => ({ x: .5, y: .018, k: Math.max(LEAST, Math.min(1.7, high / LOW, Math.max(matchMedia("(pointer: coarse)").matches ? 1.25 : .95, wide / 1350))) }); let at: { x: number; y: number; k?: number } = { x: .5, y: .018 };
   try { const was = JSON.parse(stored(KEPT) ?? "") as typeof at; if ([was.x, was.y].every(Number.isFinite)) at = was; } catch { /* as usual */ }
   /** Its size and rows, then its place; `moved`: only its place has changed. */
-  const lie = (moved = false) => { if (!moved) { hud.classList.toggle("dr-sized", !!at.k); hud.style.fontSize = LETTERS * (root.dataset.hand === "easy" ? GUEST(wide) : 1) * (at.k ?? usual().k) + "px"; fit(); } const w = hud.offsetWidth / 2 + 6, t = hud.offsetHeight + 6 + (Math.max(o.above ? o.above.offsetHeight + 6 : 0, hud.classList.contains("dr-folded") ? 0 : edge.offsetHeight)); hud.style.left = Math.min(Math.max(wide - w, wide / 2), Math.max(Math.min(w, wide / 2), at.x * wide)) + "px"; hud.style.bottom = Math.max(6 + under, Math.min(high - t, at.y * high)) + "px"; };
+  const lie = (moved = false) => { if (!moved) { hud.classList.toggle("dr-sized", !!at.k); hud.style.fontSize = LETTERS * (root.dataset.hand === "easy" ? GUEST(wide) : 1) * (at.k ?? usual().k) + "px"; fit(); } const w = hud.offsetWidth / 2 + 6, t = hud.offsetHeight + 6 + (Math.max(o.above ? o.above.offsetHeight + 6 : 0, hud.classList.contains("dr-folded") ? 0 : edge.offsetHeight)); /* a list that is open ends above it */ root.style.setProperty("--dr-tall", `${t}px`); hud.style.left = Math.min(Math.max(wide - w, wide / 2), Math.max(Math.min(w, wide / 2), at.x * wide)) + "px"; hud.style.bottom = Math.max(6 + under, Math.min(high - t, at.y * high)) + "px"; };
   // closed and too long for the window: closer together first, then as much smaller as it takes (more than once, as a button for a finger keeps its least size). For a guest
   // the first way to lie in which the words he sees on its buttons keep WORDS, else the last: in one row; the four on a row of their own; the rest above the four between
   // the levers. All three with every sign first; then all three without the keys' signs round the sticks, where they have pictures; then also without Start again's word
@@ -184,7 +194,13 @@ function make(o: Driven, own: readonly Keys[], kinds: readonly string[], { says,
   const style = h("style", null, css); root.prepend(style); root.classList.add("dr"); root.insertBefore(says, hud); /* its words change after it is laid: it is laid again at its new size */ const laid = new ResizeObserver(() => lie()); laid.observe(hud);
 
   return {
-    input, kept: mine, named, changed, fold, isOpen: () => !simple || hud.classList.contains("dr-open"), isFolded: () => hud.classList.contains("dr-folded"), open(on: boolean) { if (on !== hud.classList.contains("dr-open")) open(on); }, /** Its place again, where the line on top of it has other words. */ moved() { lie(true); }, /** The picture is so large now, px; `foot`: so much of it below is somebody else's. */ size(w: number, d: number, foot = 0) { wide = w; high = d; under = foot; lie(); },
+    input, kept: mine, named, changed, fold, listed(on: boolean) { lister?.setAttribute("aria-expanded", String(on)); },
+    /** Somebody works one thing from elsewhere on the page: a lever for as long as it is held, as a key does it, or a switch. */
+    works({ reach: { work, end } }: Helps, far: 0 | 1) {
+      if (work.held) input.pull(work.action, far ? Number(work.ends![end]) : undefined, "Mouse", true);
+      else if (far) { const all = o.settings.find((s) => s.id === work.action)!.options, to = work.id.slice(`set ${work.action} `.length), has = all.filter((x) => x.by?.length); input.wake(); choose(work.action, to ? [to] : (has.length ? has : all).map((x) => x.id)); }
+    },
+    isOpen: () => !simple || hud.classList.contains("dr-open"), isFolded: () => hud.classList.contains("dr-folded"), open(on: boolean) { if (on !== hud.classList.contains("dr-open")) open(on); }, /** Its place again, where the line on top of it has other words. */ moved() { lie(true); }, /** The picture is so large now, px; `foot`: so much of it below is somebody else's. */ size(w: number, d: number, foot = 0) { wide = w; high = d; under = foot; lie(); },
     /** It is there from now on: the pictures and the words are as things stand. */ ready() { named(); open(!simple, false); /* whoever has no key and no controller has only what is drawn: for a finger it is never folded at first */ fold(!!stored(FOLDED) && !matchMedia("(pointer: coarse)").matches); },
     /** Reads the hands, and says what they ask of every lever. */
     step(real: number, playing: boolean) { const was = input.device, now = input.step(real, playing); if (input.device !== was && input.device !== "Mouse") for (const l of levers) l.free(); dress(); return now; },

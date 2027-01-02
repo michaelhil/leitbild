@@ -26,3 +26,18 @@ test('folded, the keys go on and what is asked now stays there; a key that is gi
     one.close()
   } finally { await page.end(); if (was === undefined) delete (globalThis as { localStorage?: unknown }).localStorage; else Object.defineProperty(globalThis, 'localStorage', was) }
 })
+test('a list is there for whoever opens it: joined, the buttons are gone and its keys work the same levers; closed, they are back', async () => {
+  const loader: InHand = { ofs: ['machine/wheel-loader'], works: worksOf('/loader', { drive: { means, with: { lift: { ...both, lever: 'lift', says: ['Lower it', 'Raise it'] } } } }) }, lists = [{ label: 'Before it drives off', lines: ['Belt on', 'Bucket and steering tried over their whole way'] }]
+  const page = await pageOf(join(import.meta.dir, '../Levers.svelte')), did: string[] = []
+  try {
+    Object.assign(document, { hasFocus: () => true, querySelector: () => null })
+    const hold = (_: string, action: string, sent: unknown) => { did.push(`holds ${action} ${JSON.stringify(sent)}`); return { change: () => undefined, close: () => void did.push('lets go') } }
+    const one = page.mounted({ hand: loader, lists, hold, request: () => undefined })
+    expect([one.text().includes('Checklist'), one.text().includes('Belt on'), one.text().includes('Raise it')]).toEqual([true, false, true])
+    one.does('click', 'Checklist'); await Promise.resolve(); one.change({ lists: structuredClone(lists) })
+    expect([one.text().includes('Belt on'), one.text().includes('0 of 2 done'), one.text().includes('Raise it')]).toEqual([true, true, false])
+    key('keydown', 'KeyI'), key('keyup', 'KeyI'); expect(did).toEqual(['holds drive {"lift":1}', 'lets go'])
+    one.does('click', 'Checklist'); await Promise.resolve(); one.change({}); expect(one.text()).toContain('Raise it')
+    one.close()
+  } finally { await page.end() }
+})

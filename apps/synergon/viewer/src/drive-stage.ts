@@ -4,6 +4,7 @@ import type { BoxModel } from "../../packages/place/cargo.ts";
 import * as THREE from "three";
 import { standing, STANDS, type Control, type Read, type Run, type Setting, type Settings, type Simulation } from "../../shared/simulation.ts";
 import { OUTSIDE, type ManifestJoint } from "../../shared/manifest.ts";
+import type { ComponentCard } from "../../shared/component-card.ts";
 import type { RoomRelease } from "../../shared/room.ts";
 import { Yard } from "./component-drive.ts";
 import type { Lesson } from "./component-lesson.ts";
@@ -15,7 +16,7 @@ import css from "./drive.css" with { type: "text" };
 import { byProcessor, drawer, Pace, paceLine } from "./drive-pace.ts";
 import type { Picture } from "./drive-picture.ts";
 import { driveSound } from "./drive-sound.ts";
-import { ownMouse, turnsBy, wheelBy } from "@leitbild/view"; import { PAD_STRANGE } from "../../packages/bar/gamepad.ts";
+import { ownMouse, turnsBy, wheelBy } from "@leitbild/view"; import { listsIn } from "@leitbild/view/checklist"; import { PAD_STRANGE } from "../../packages/bar/gamepad.ts";
 import { disposeRoomAsset, loadRoomAsset, PlacedAsset } from "./room-assets-renderer.ts";
 import { icon } from "../../packages/bar/icons.ts";
 
@@ -33,7 +34,7 @@ export interface Drive {
   stop(): void;
 }
 /** What it needs of the page. `lesson`: what is learned here; the line above tells its steps. `bar`, `again`: the page's own buttons, which stand in the overlay: to go on and wait, to start again. `joints`: which reading moves which joint, as the component's card says; `turns`: which reading, in revolutions a minute, turns which nodes of the model. */
-export interface Asks { stage: HTMLElement; /** whether the picture may be drawn coarser by itself, and its row in the panel */ picture: Picture; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; /** The box it carries, if it carries any. */ box?: Promise<BoxModel | undefined> | undefined; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; turns: readonly { by: string; nodes: readonly string[] }[]; eye?: string; lesson?: Lesson; /** the settings it began with */ usual(): Settings; /** from where it began, once more */ anew(): void; run(): Run; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: string | undefined): void }
+export interface Asks { stage: HTMLElement; /** What its card says of the component as a whole: its lists are there too. */ facts: ComponentCard["facts"]; /** whether the picture may be drawn coarser by itself, and its row in the panel */ picture: Picture; bar: readonly Node[]; again: readonly Node[]; release: RoomRelease; /** The box it carries, if it carries any. */ box?: Promise<BoxModel | undefined> | undefined; sim: Simulation; joints: Readonly<Record<string, { by: string; times: number }>>; turns: readonly { by: string; nodes: readonly string[] }[]; eye?: string; lesson?: Lesson; /** the settings it began with */ usual(): Settings; /** from where it began, once more */ anew(): void; run(): Run; choose(setting: string, option: string): void; play(on?: boolean): void; seen(eye: string | undefined): void }
 
 export async function openDrive(o: Asks): Promise<Drive> {
   // a lesson teaches the real levers: there the simple way is not there at all, unless the lesson is driven by it
@@ -50,7 +51,7 @@ export async function openDrive(o: Asks): Promise<Drive> {
   // what can act by itself says above the overlay who has it, why, and when it acts next; what nobody hears from any more keeps its last numbers
   const who = sim.settings.find((s) => s.id === ITSELF.who), acts = sim.readings.find((r) => r.id === ITSELF.acts), has = h("b"), why = h("span"), soon = h("span"), state = who && h("div", "dr-state", has, why, soon); let heard: Read | undefined;
   const words = who ? { begin: "Press ▶, or take the levers.", again: "Paused. Press ▶, or take the levers.", pad: "To use a controller, press a button on it.", away: "Click the picture, then the controller works." } : { begin: "Press ▶, or just drive.", again: "Paused. Press ▶, or just drive.", pad: "To drive with a controller, press a button on it.", away: "Click the picture, then the controller drives." };
-  const bar = openBar({ root, called: o.release.label, kinds: [o.release.asset], controls, settings: table, readings: sim.readings, guided, whole: sim.controls, now: () => o.run().settings, cannot: (id, option) => o.run().cannot(id, option), go: o.bar, again: [...o.again, sound?.at], anew: () => o.anew(), above: state, fresh() { fresh = true; },
+  const bar = openBar({ root, called: o.release.label, kinds: [o.release.asset], controls, settings: table, readings: sim.readings, guided, whole: sim.controls, now: () => o.run().settings, cannot: (id, option) => o.run().cannot(id, option), go: o.bar, again: [...o.again, sound?.at], anew: () => o.anew(), above: state, lists: listsIn(o.facts.map((f) => ({ name: f.name, called: f.label, is: f.value }))), fresh() { fresh = true; },
     eye: () => { const now = yard.view; return { label: now.label, next: after().label, icon: now.id === OUTSIDE ? "view-around" : now.head ? "view-cab" : "view-camera" }; }, wishes: { choose: o.choose, play: (on) => o.play(on), view: () => look(after().id), look: turnHead } }), { input, says } = bar;
 
   /** A lever stands where the run says: its own reading, which comes after any delay, or else what was asked. The model's own levers and switches stand so too: a joint that carries the name of a control or of a setting. */
